@@ -100,3 +100,19 @@ Stian fikk hvit side når han trykket «Ny tur» i live-modus.
 
 ### Åpne punkter
 - Nettlesertestene dekker ikke live-modus; feil som bare skjer i live, fanges ikke automatisk.
+
+## 2026-11-29 kl. 19:48 — StianKnollSkole
+
+### Oppgave
+Stian bekreftet at alt virker, og ba om push.
+
+### Plan
+- Pushe rettingen til PR #34 og branchen for 2.5, og lage pull request for 2.5.
+
+### Resultat
+- Stian testet i nettleseren: Ny tur og redigering av utkast virker i live.
+- `story-2-4-claude-edge-function` pushet med rettingen (`e73e79e`), så PR #34 har den.
+- `story-2-5-live-redigering` pushet, og [PR #35](https://github.com/IBE160-2026/G128-johansen-rena/pull/35) laget med base `story-2-4-claude-edge-function`. Rekkefølge for merging: #33 → #34 → #35.
+
+### Åpne punkter
+Ingen nye.
