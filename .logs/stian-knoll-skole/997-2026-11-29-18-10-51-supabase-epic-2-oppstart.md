@@ -19,11 +19,12 @@ Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2
   - `npm run test:live` (`tests/live/rls.live.js`): to arrangører; B kan ikke lese, endre eller slette turen til A; anonym bruker kan ikke lage tur; reservenavnet «Arrangør».
 - Supabase: prosjektet `tripbuilder-ai` er koblet til, Supabase CLI 3.4.0 er installert, alle 10 migrasjoner er kjørt med `supabase db push`. Anonym innlogging er på. `.env` har URL, publishable key og `SUPABASE_SECRET_KEY` (ikke i git).
 - Verifisert: `npm test` 836/836, `npm run build` grønt, secret key finnes ikke i `dist/`, `npm run test:e2e` 41/41, `npm run test:live` 9/9. Databasen er tom etter testen.
+- Stian testet innloggingen for hånd på `http://localhost:5173`: magisk lenke førte til Mine turer. (Port 5173 var opptatt av en gammel Vite-server for et annet prosjekt, som ble stoppet.)
 - Review med tre reviewere: sju funn rettet, to utsatt i `deferred-work.md`, resten avvist med begrunnelse i spesifikasjonen.
 - Sprint-status: 2.1 står som `review`.
 
 ### Åpne punkter
-- Test innloggingen for hånd i nettleseren: magisk lenke fra `http://localhost:5173` til Mine turer, logg ut, og en utløpt eller brukt lenke (skal vise «Lenken er utløpt …» på innloggingssiden).
+- Prøv en utløpt eller brukt magisk lenke; innloggingssiden skal vise «Lenken er utløpt …».
 - Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`) er neste.
 - Anthropic-nøkkel mangler; det ekte Claude-kallet i 2.4 kan ikke prøves før den finnes.
 - Velkomstsiden viser engelsk feiltekst fra den magiske lenken (utsatt i `deferred-work.md`).
