@@ -9,7 +9,7 @@ import { changedItems, isChanged as isItemChanged, loadSeen, markAllSeen as mark
 import { hasSubmissions } from '../lib/scoring.js'
 import { moveMember as applyMove } from '../lib/teams.js'
 import { CHANNEL_NAME, createStoredMarks, isRelevant, makeMessage, shouldRefreshNow } from '../lib/signal.js'
-import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDemoUser, writeDemoUser, loadTrip, removeRecord, resetDemo as resetDemoStore, saveDemo, uploadPhoto } from '../lib/api.js'
+import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDemoUser, writeDemoUser, loadTrip, removeRecord, resetDemo as resetDemoStore, saveDemo, sendMagicLink, uploadPhoto } from '../lib/api.js'
 import { acceptsSubmissions, demoOwn, demoUserForRole, findTripBySlug, roleHome, standings, tripPath, validateImage } from '../lib/core.js'
 import { demoImageDataUrl } from '../lib/demoImage.js'
 
@@ -265,8 +265,7 @@ export function TripProvider({ slug, children }) {
   }
 
   async function organizerEmail(email) {
-    const { error: otpError } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}${tripPath(slug)}` } })
-    if (otpError) throw otpError
+    await sendMagicLink(email, `${window.location.origin}${tripPath(slug)}`)
   }
 
   async function write(collection, record, id = null) {

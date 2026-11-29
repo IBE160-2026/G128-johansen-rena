@@ -4,6 +4,7 @@ import { applySignedUrls, pathsToSign } from './media.js'
 import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
+import { organizerTrips } from './auth.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -21,6 +22,48 @@ function unwrap({ data, error }) {
   return data
 }
 
+// Kolonnene i trips som authenticated kan lese (kolonnevis grant). destination hentes via get_trip_destination.
+const TRIP_COLUMNS = 'id,slug,name,description,start_date,end_date,announcement,destination_revealed,created_at,status,area,theme'
+
+/** Sender en magisk lenke til arrangøren (Story 2.1). `redirectTo` er adressen lenken sender brukeren tilbake til. */
+export async function sendMagicLink(email, redirectTo) {
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: redirectTo } })
+  if (error) throw error
+}
+
+/** Gjeldende økt, eller null. */
+export async function getSession() {
+  return unwrap(await supabase.auth.getSession()).session ?? null
+}
+
+/** Lytter på endringer i økten. Returnerer en funksjon som stopper lyttingen. */
+export function onAuthChange(callback) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session ?? null))
+  return () => data.subscription.unsubscribe()
+}
+
+/** Logger ut. `{ scope: 'local' }` fjerner bare økten i nettleseren (brukes når utloggingen mot serveren feiler). */
+export async function signOutUser(options) {
+  const { error } = await supabase.auth.signOut(options)
+  if (error) throw error
+}
+
+/** Turene der brukeren er arrangør (en trip_members-rad med role = 'organizer'), nyeste først. */
+export async function listMyTrips(userId) {
+  const rows = unwrap(await supabase.from('trip_members').select('role, trips(id,slug,name,start_date,end_date,status,created_at)').eq('user_id', userId).eq('role', 'organizer'))
+  return organizerTrips(rows)
+}
+
+/**
+ * Oppretter en tur (status draft). Klienten lager id selv og setter inn uten returning, fordi lesepolicyen
+ * krever medlemskap. Arrangørraden lages av en trigger i databasen. Returnerer id-en.
+ */
+export async function createTrip(trip) {
+  const id = crypto.randomUUID()
+  unwrap(await supabase.from('trips').insert({ ...trip, id }))
+  return id
+}
+
 /** Henter turen med gitt slug. Returnerer null når turen ikke finnes eller brukeren ikke er medlem (RLS). */
 export async function loadTrip(userId, slug) {
   const tripRow = unwrap(await supabase.from('trips').select('id').eq('slug', slug).maybeSingle())
@@ -29,7 +72,7 @@ export async function loadTrip(userId, slug) {
   if (!own) return null
   const tripId = tripRow.id
   const [trip, members, teams, program, checkpoints, submissions, photos] = await Promise.all([
-    supabase.from('trips').select('id,slug,name,description,start_date,end_date,announcement,destination_revealed,created_at').eq('id', tripId).single(),
+    supabase.from('trips').select(TRIP_COLUMNS).eq('id', tripId).single(),
     supabase.from('trip_members').select('*').eq('trip_id', tripId),
     supabase.from('teams').select('*').eq('trip_id', tripId),
     supabase.from('program_items').select('*').eq('trip_id', tripId).order('event_date').order('start_time'),
@@ -69,7 +112,7 @@ export async function createRecord(table, record) {
 export async function changeRecord(table, id, patch) {
   const query = supabase.from(table).update(patch).eq('id', id)
   if (table === 'trips') {
-    return unwrap(await query.select('id,slug,name,description,start_date,end_date,announcement,destination_revealed,created_at').single())
+    return unwrap(await query.select(TRIP_COLUMNS).single())
   }
   return unwrap(await query.select().single())
 }

@@ -141,3 +141,14 @@
 - source_spec: `implementation-artifacts/spec-2-7-arrangoren-publiserer-turen.md`
   summary: Er oversikten over publiserte turer ødelagt, overskrives den ved neste publisering, og eldre turer forsvinner fra Mine turer. Delvis ødelagte turer (for eksempel uten turkode) oppdages ikke.
   evidence: Funnet i review. Krever at localStorage er endret utenfor appen. Turene ligger fortsatt under egne nøkler og kan åpnes på adressen.
+
+- source_spec: none
+  summary: Story 2.4 (utkast genereres med Claude i Edge Function, med program_items, checkpoints og teams) tas etter Story 2.1.
+  evidence: Delt fra ønsket om «Supabase-delene i Epic 2» 2026-11-29. 2.4 bygger på trips, trip_members og RLS fra 2.1 og kan merges hver for seg.
+
+- source_spec: `implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md`
+  summary: Velkomstsiden (`Welcome.jsx`) viser rå engelsk feiltekst fra Supabase når den magiske lenken feiler, i stedet for `authErrorMessage`.
+  evidence: Funnet i review av 2.1. `handleSubmit` gjør `setError(err.message)`. Login viser norsk tekst for samme feil.
+- source_spec: `implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md`
+  summary: RLS-sjekkene i `tests/live/` kjøres bare for hånd med `npm run test:live`, ikke i `npm test` eller CI.
+  evidence: Funnet i review av 2.1. Bevisst valg for å holde secret key utenfor CI; bør stå i definisjonen av ferdig for stories som endrer migrasjoner.

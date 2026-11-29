@@ -52,6 +52,9 @@ _bmad/custom/*.user.toml
 _bmad/render/
 .claude/settings.local.json
 
+# Supabase CLI: lokal tilstand fra supabase link
+supabase/.temp/
+
 # Operating system / editors
 .DS_Store
 Thumbs.db
