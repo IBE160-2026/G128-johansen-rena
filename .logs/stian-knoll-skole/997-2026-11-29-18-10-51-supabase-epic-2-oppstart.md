@@ -83,3 +83,20 @@ Bygge live-delen av Story 2.5: redigere et utkast som ligger i Supabase. Demo-ve
 - Prøv redigering i live for hånd: Mine turer → utkast → endre en post → last siden på nytt.
 - Redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner.
 - Autolagringen (`useDraftAutosave`) har ingen tester (krever oppsett for hook-tester).
+
+## 2026-11-29 kl. 19:44 — StianKnollSkole
+
+### Oppgave
+Stian fikk hvit side når han trykket «Ny tur» i live-modus.
+
+### Plan
+- Fant årsaken i koden og bekreftet rettingen i en nettleser i live-modus med en innlogget testbruker.
+
+### Resultat
+- Årsak: `DemoBanner` kalte `useTrip()` før sjekken av `demoMode`. Ny tur i live (Story 2.4) har ingen `TripProvider`, så siden krasjet.
+- Retting i `src/components/DemoBanner.jsx`: banneret bruker ikke `useTrip()` utenfor demo. Commit `e73e79e` på `story-2-4-claude-edge-function` (PR #34), flettet inn i `story-2-5-live-redigering` (`ab87b6d`). Ikke pushet.
+- Verifisert: Ny tur viser skjemaet i headless Chrome i live mot `tripbuilder-ai`, uten feil i konsollen (testbrukeren slettet etterpå). `npm test` 895/895, `npm run test:e2e` 42/42.
+- Nettlesertestene kjører bare demo, og fanget derfor ikke feilen.
+
+### Åpne punkter
+- Nettlesertestene dekker ikke live-modus; feil som bare skjer i live, fanges ikke automatisk.

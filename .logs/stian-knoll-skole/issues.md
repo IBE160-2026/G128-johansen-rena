@@ -28,3 +28,4 @@
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — live-publisering med turkode (2.7 live) mangler
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv redigering av utkast i live for hånd (Mine turer → utkast → endre en post → last siden på nytt)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — nettlesertestene dekker ikke live-modus (hvit side på Ny tur i live ble ikke fanget)
