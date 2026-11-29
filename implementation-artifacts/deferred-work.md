@@ -156,3 +156,10 @@
 - source_spec: `implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md`
   summary: Uten `post_count` eller `team_count` kan et Claude-utkast ha null poster eller lag og likevel passere `validateTrip`.
   evidence: Funnet i review av 2.4 (maybe-false, ville vært medium). Prompten ber om 6 poster og omtrent ett lag per fire deltakere, men validatoren krever ikke minst én når antallet mangler. Avgjøres når det ekte Claude-kallet kan prøves.
+
+- source_spec: `implementation-artifacts/spec-2-5-live-redigering-av-utkast.md`
+  summary: Redigering av et utkast fra to enheter samtidig (AD-16, Realtime på `trips`, `program_items`, `checkpoints` og `teams`) er ikke bygget. Siste lagring vinner, og den andre enheten ser endringen først etter omlasting.
+  evidence: Beslutning 3 (Stian, 2026-11-29). AD-17 aksepterer siste skriving vinner; signalet fra AD-16 kommer senere.
+- source_spec: `implementation-artifacts/spec-2-5-live-redigering-av-utkast.md`
+  summary: Autolagringen i live (`useDraftAutosave`) og live-varianten av Utkast har ingen komponenttester.
+  evidence: Ingen DOM-testoppsett. `draftSync.js` og `liveApi.js` er testet som rene funksjoner og med falsk klient; mot databasen dekkes de av `tests/live/draftEdit.live.js`.

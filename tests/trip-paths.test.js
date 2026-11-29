@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { findTripBySlug, slugFromPath, tripPath } from '../src/lib/core.js'
+import { findTripBySlug, openTripPath, slugFromPath, tripPath } from '../src/lib/core.js'
 import { initialDemoData } from '../src/data/demo.js'
 
 test('adressen til en tur bygges fra slug', () => {
@@ -27,4 +27,10 @@ test('kjent tur finnes, ukjent tur gir null (I/O-matrisen: kjent og ukjent tur)'
 test('turen har sin egen tittel og sine egne datoer i dataene', () => {
   const { trip } = initialDemoData()
   assert.ok(trip.name && trip.start_date && trip.end_date)
+})
+
+test('openTripPath: utkast åpnes i redigeringen, publiserte turer på turen', () => {
+  assert.equal(openTripPath({ slug: 'tur-abc', status: 'draft' }), '/utkast/tur-abc')
+  assert.equal(openTripPath({ slug: 'tur-abc', status: 'published' }), '/t/tur-abc')
+  assert.equal(openTripPath({ slug: 'a b', status: 'draft' }), '/utkast/a%20b')
 })

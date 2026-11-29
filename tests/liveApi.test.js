@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLiveWith, saveDraftTripWith } from '../src/lib/liveApi.js'
+import { generateLiveWith, loadDraftTripWith, saveDraftChangesWith, saveDraftTripWith } from '../src/lib/liveApi.js'
+import { draftErrors } from '../src/lib/draftEdit.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
 import { seedDraft } from '../src/data/demo.js'
 
@@ -110,4 +111,122 @@ test('ugyldig utkast gir VALIDATION_FAILED uten innsetting', async () => {
   assert.equal(result.error.code, 'VALIDATION_FAILED')
   assert.ok(result.error.issues.length > 0)
   assert.equal(client.inserts.length, 0)
+})
+
+/** Falsk klient for henting: `tables[table]` er radene, filtrert på eq(). `fail[table]` gir en feil. */
+function loadClient({ tables, fail = {}, userId = 'u1', destination = 'Budapest', sessionError = null }) {
+  const calls = []
+  const query = (table) => {
+    const filters = []
+    const q = {
+      select: () => q,
+      eq: (col, val) => { filters.push([col, val]); return q },
+      order: () => q,
+      maybeSingle: async () => { const r = await q; return { data: r.data?.[0] ?? null, error: r.error } },
+      then: (resolve) => {
+        calls.push({ table, filters: [...filters] })
+        if (fail[table]) return resolve({ data: null, error: fail[table] })
+        resolve({ data: (tables[table] ?? []).filter((row) => filters.every(([c, v]) => row[c] === v)), error: null })
+      },
+    }
+    return q
+  }
+  return {
+    calls,
+    auth: { getSession: async () => ({ data: { session: userId ? { user: { id: userId } } : null }, error: sessionError }) },
+    from: query,
+    rpc: async () => ({ data: destination, error: null }),
+  }
+}
+
+const tripRow = { id: 'trip-1', slug: 'tur-abc', name: 'Budapest', description: '', start_date: '2027-06-01', end_date: '2027-06-01', announcement: '', destination_revealed: false, created_at: 'x', status: 'draft', area: { center: { lat: 47.5, lng: 19.04 }, radius_m: 3000 }, theme: null }
+const tables = () => ({
+  trips: [tripRow, { ...tripRow, id: 'trip-2', slug: 'publisert', status: 'published' }],
+  trip_members: [{ id: 'm1', trip_id: 'trip-1', user_id: 'u1', role: 'organizer' }, { id: 'm2', trip_id: 'trip-2', user_id: 'u1', role: 'organizer' }, { id: 'm3', trip_id: 'trip-1', user_id: 'u3', role: 'participant' }],
+  program_items: [{ id: 'p1', trip_id: 'trip-1', event_date: '2027-06-01', start_time: '10:00:00', title: 'Frokost', description: '' }],
+  checkpoints: [{ id: 'c1', trip_id: 'trip-1', title: 'Broen', description: 'Ta bilde', points: 100, latitude: 47.5, longitude: 19.04, radius_m: 50, requires_location: true, status: 'active', position: 1 }],
+  teams: [{ id: 't1', trip_id: 'trip-1', name: 'Rød', emoji: '🔴', color: 'team-1' }],
+})
+
+test('loadDraftTripWith bygger en TripDraft fra radene', async () => {
+  const client = loadClient({ tables: tables() })
+  const result = await loadDraftTripWith(client, 'tur-abc')
+  assert.equal(result.ok, true)
+  const d = result.data
+  assert.equal(d.trip.id, 'trip-1')
+  assert.equal(d.trip.destination, 'Budapest')
+  assert.equal('theme' in d.trip, false) // null betyr ikke valgt
+  assert.equal(d.program_items[0].start_time, '10:00')
+  assert.equal(d.program_items[0].trip_id, undefined)
+  assert.deepEqual(d.teams, [{ id: 't1', name: 'Rød', emoji: '🔴', color: 'team-1' }])
+  assert.equal(draftErrors(d).count, 0)
+  assert.deepEqual(client.calls[0].filters, [['slug', 'tur-abc'], ['status', 'draft']])
+})
+
+test('loadDraftTripWith: publisert tur, fremmed tur og manglende økt gir NOT_FOUND', async () => {
+  assert.deepEqual(await loadDraftTripWith(loadClient({ tables: tables() }), 'publisert'), { ok: false, error: { code: 'NOT_FOUND' } })
+  assert.deepEqual(await loadDraftTripWith(loadClient({ tables: { ...tables(), trips: [] } }), 'tur-abc'), { ok: false, error: { code: 'NOT_FOUND' } })
+  assert.deepEqual(await loadDraftTripWith(loadClient({ tables: tables(), userId: 'u2' }), 'tur-abc'), { ok: false, error: { code: 'NOT_FOUND' } })
+  assert.deepEqual(await loadDraftTripWith(loadClient({ tables: tables(), userId: null }), 'tur-abc'), { ok: false, error: { code: 'NOT_FOUND' } })
+  // deltaker (medlem, men ikke arrangør) får ikke redigere
+  assert.deepEqual(await loadDraftTripWith(loadClient({ tables: tables(), userId: 'u3' }), 'tur-abc'), { ok: false, error: { code: 'NOT_FOUND' } })
+})
+
+test('loadDraftTripWith: feil fra databasen gir LOAD_FAILED', async (t) => {
+  quiet(t)
+  const session = await loadDraftTripWith(loadClient({ tables: tables(), sessionError: { message: 'nett' } }), 'tur-abc')
+  assert.deepEqual(session, { ok: false, error: { code: 'LOAD_FAILED' } })
+  const result = await loadDraftTripWith(loadClient({ tables: tables(), fail: { checkpoints: { message: 'nett' } } }), 'tur-abc')
+  assert.deepEqual(result, { ok: false, error: { code: 'LOAD_FAILED' } })
+})
+
+/** Falsk klient for oppdatering: `rows(table, id)` gir antall rader som treffes, eller en feil. */
+function updateClient(outcome = () => 1) {
+  const updates = []
+  return {
+    updates,
+    from: (table) => ({
+      update: (patch) => ({
+        eq: (_col, id) => ({
+          select: async () => {
+            updates.push({ table, id, patch })
+            const r = outcome(table, id)
+            return typeof r === 'number' ? { data: Array.from({ length: r }, () => ({ id })), error: null } : { data: null, error: r }
+          },
+        }),
+      }),
+    }),
+  }
+}
+
+test('saveDraftChangesWith sender én oppdatering per rad', async () => {
+  const client = updateClient()
+  const patches = [{ table: 'checkpoints', id: 'c1', patch: { title: 'Ny' } }, { table: 'trips', id: 'trip-1', patch: { name: 'Ny tur' } }]
+  assert.deepEqual(await saveDraftChangesWith(client, patches), { ok: true, saved: patches })
+  assert.deepEqual(client.updates, patches)
+})
+
+test('saveDraftChangesWith: avvist av databasen gir SAVE_FAILED, ingen rad (RLS) gir NOT_FOUND', async (t) => {
+  quiet(t)
+  const patches = [{ table: 'checkpoints', id: 'c1', patch: { points: 9999 } }, { table: 'teams', id: 't1', patch: { name: 'X' } }]
+  const failed = await saveDraftChangesWith(updateClient((table) => (table === 'checkpoints' ? { code: '23514' } : 1)), patches)
+  assert.deepEqual(failed, { ok: false, saved: [patches[1]], error: { code: 'SAVE_FAILED' } })
+  const hidden = await saveDraftChangesWith(updateClient(() => 0), patches.slice(1))
+  assert.deepEqual(hidden, { ok: false, saved: [], error: { code: 'NOT_FOUND' } })
+  const thrown = await saveDraftChangesWith({ from: () => { throw new TypeError('Failed to fetch') } }, patches.slice(1))
+  assert.deepEqual(thrown, { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+})
+
+test('loadDraftTripWith beholder et valgt tema', async () => {
+  const t = tables()
+  t.trips[0] = { ...tripRow, theme: { accent: 'fjord', icon: 'fjell' } }
+  const result = await loadDraftTripWith(loadClient({ tables: t }), 'tur-abc')
+  assert.deepEqual(result.data.trip.theme, { accent: 'fjord', icon: 'fjell' })
+})
+
+test('saveDraftChangesWith: NOT_FOUND går foran SAVE_FAILED uansett rekkefølge', async (t) => {
+  quiet(t)
+  const patches = [{ table: 'checkpoints', id: 'c1', patch: { title: 'A' } }, { table: 'teams', id: 't1', patch: { name: 'B' } }, { table: 'trips', id: 'trip-1', patch: { name: 'C' } }]
+  const outcome = (table) => (table === 'checkpoints' ? { code: '23514' } : table === 'teams' ? 0 : 1)
+  assert.deepEqual(await saveDraftChangesWith(updateClient(outcome), patches), { ok: false, saved: [patches[2]], error: { code: 'NOT_FOUND' } })
 })

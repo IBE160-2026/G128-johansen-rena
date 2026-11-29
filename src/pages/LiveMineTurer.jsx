@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import useSession from '../hooks/useSession.js'
 import { listMyTrips, signOutUser } from '../lib/api.js'
-import { formatDate, tripPath } from '../lib/core.js'
+import { formatDate, openTripPath } from '../lib/core.js'
 
-// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» (Story 2.4) lager et utkast med KI.
+// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» (Story 2.4) lager et utkast med KI. «Åpne» på et utkast går til redigeringen (Story 2.5).
 export default function LiveMineTurer() {
   const { session, loading } = useSession()
   const navigate = useNavigate()
@@ -50,7 +50,7 @@ export default function LiveMineTurer() {
                 <small>{trip.status === 'published' ? 'Publisert · ' : 'Utkast · '}{formatDate(trip.start_date, { day: 'numeric', month: 'long' })} – {formatDate(trip.end_date, { day: 'numeric', month: 'long', year: 'numeric' })}</small>
               </div>
               <div className="trip-actions">
-                <Link className="button gold role-button" to={tripPath(trip.slug)} aria-label={`Åpne ${trip.name}`}>Åpne</Link>
+                <Link className="button gold role-button" to={openTripPath(trip)} aria-label={`Åpne ${trip.name}`}>Åpne</Link>
               </div>
             </li>
           ))}
