@@ -14,7 +14,7 @@ import Gallery from './pages/Gallery.jsx'
 import Admin from './pages/Admin.jsx'
 import Start from './pages/Start.jsx'
 import MineTurer from './pages/MineTurer.jsx'
-import NyTur from './pages/NyTur.jsx'
+import NyTur, { LiveNyTur } from './pages/NyTur.jsx'
 import Utkast from './pages/Utkast.jsx'
 import Del from './pages/Del.jsx'
 import LiveStart from './pages/LiveStart.jsx'
@@ -27,7 +27,7 @@ export default function App() {
       <Route path="/" element={demoMode ? <DemoOnly><Start /></DemoOnly> : <LiveStart />} />
       <Route path="/mine-turer" element={demoMode ? <DemoOnly><MineTurer /></DemoOnly> : <LiveMineTurer />} />
       {!demoMode && <Route path="/logg-inn" element={<Login />} />}
-      <Route path="/ny-tur" element={<DemoOnly><NyTur /></DemoOnly>} />
+      <Route path="/ny-tur" element={demoMode ? <DemoOnly><NyTur /></DemoOnly> : <LiveNyTur />} />
       <Route path="/utkast" element={<DemoOnly><Utkast /></DemoOnly>} />
       <Route path="/del/:slug" element={<DemoOnly><Del /></DemoOnly>} />
       <Route path="/t/:slug/*" element={<TripRoute />} />
@@ -37,7 +37,7 @@ export default function App() {
 }
 
 // I demo-modus får Start og Mine turer en provider for prøveturen (banneret og rollene trenger den).
-// I live-modus har / og /mine-turer egne sider (Story 2.1); resten av generatoren kommer senere i Epic 2.
+// I live-modus har /, /mine-turer (Story 2.1) og /ny-tur (Story 2.4) egne sider; resten av generatoren kommer senere i Epic 2.
 function DemoOnly({ children }) {
   if (demoMode) return <TripProvider slug={seedDraft.trip.slug}>{children}</TripProvider>
   return (

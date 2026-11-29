@@ -4,7 +4,7 @@ import useSession from '../hooks/useSession.js'
 import { listMyTrips, signOutUser } from '../lib/api.js'
 import { formatDate, tripPath } from '../lib/core.js'
 
-// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» kommer i Story 2.4.
+// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» (Story 2.4) lager et utkast med KI.
 export default function LiveMineTurer() {
   const { session, loading } = useSession()
   const navigate = useNavigate()
@@ -39,6 +39,7 @@ export default function LiveMineTurer() {
       <div className="start-panel">
         <span className="eyebrow">ARRANGØR</span>
         <h1>Mine turer</h1>
+        <Link className="button gold role-button" to="/ny-tur">Ny tur</Link>
         {error && <div className="notice danger" role="alert">{error}</div>}
         {tripsLoading ? <p className="muted">Henter turene …</p> : !error && trips.length === 0 && <p>Ingen turer ennå.</p>}
         <ul className="trip-list">

@@ -27,7 +27,17 @@ Live-modus slås på med `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` 
 
 Flyten i live: Start → «Lag en tur» → «Send lenke» → Mine turer (turene der du er arrangør) → «Logg ut». En tur lages med `status = 'draft'`, og arrangørraden i `trip_members` lages av en trigger i databasen.
 
-**Utsatt:** «Ny tur» er skjult på Mine turer i live-modus til Story 2.4. Live-oppretting av tur i skjermbildet, generering med Claude, live-redigering og live-publisering kommer i Story 2.4, 2.5 og 2.7.
+## Generering med Claude i live-modus (Story 2.4)
+
+I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonnet-5-5`) i Edge Function `generate-trip`. Funksjonen sjekker at kallet kommer fra en innlogget e-postbruker (ikke anonym), validerer svaret med `validateTrip` og gjør ett nytt forsøk med feilene i prompten. Den skriver ingenting. Klienten lagrer utkastet som en tur med `status = 'draft'` (tur, programposter, poster og lag) og sender arrangøren til Mine turer, der turen står som «Utkast». Feiler lagringen, slettes turen igjen, og beskrivelsen beholdes.
+
+1. **Migrasjon:** `npx supabase db push` (kjører `202611290003_story_2_4_draft_delete.sql`, som lar arrangøren slette sin egen tur mens den er et utkast).
+2. **Utlegging:** `npm run sync:edge` (kopierer de rene filene til `supabase/functions/_shared/`) og deretter `npx supabase functions deploy generate-trip`. `verify_jwt` er slått av i `supabase/config.toml`, fordi funksjonen sjekker innloggingen selv.
+3. **Nøkkel:** `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>`. Nøkkelen settes bare som Supabase-secret, har aldri `VITE_`-prefiks og står aldri i repoet eller i `.env.example`. `grep -rI "ANTHROPIC" dist/` skal ikke gi treff.
+4. **Uten nøkkel:** `npx supabase secrets set GENERATE_TRIP_MOCK=1` får funksjonen til å bruke mock-agenten (prøveturen) i stedet for Claude, med samme validering og svarform. Klienten kan ikke slå dette på. Uten nøkkel og uten mock svarer funksjonen `AI_NOT_CONFIGURED`. Fjern det med `npx supabase secrets unset GENERATE_TRIP_MOCK`.
+5. **Live-test:** `npm run test:live` kjører også `tests/live/generate.live.js` (avviser kall uten innlogging og fra anonym bruker, lagrer et utkast og rydder opp etter en feilet innsetting). Sett `GENERATE_TRIP_MOCK=1` i `.env` lokalt når secret-en er satt, så kjøres også mock-genereringen.
+
+**Utsatt:** Redigering av utkastet i live (Story 2.5), publisering og turkode i live (Story 2.7) og å bli med med kode (Story 3.1). «Åpne» på Mine turer viser foreløpig arrangørvisningen av turen. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
 ## Medlemmer
 
