@@ -22,6 +22,7 @@ Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2
 - Stian testet innloggingen for hånd på `http://localhost:5173`: magisk lenke førte til Mine turer. (Port 5173 var opptatt av en gammel Vite-server for et annet prosjekt, som ble stoppet.)
 - Review med tre reviewere: sju funn rettet, to utsatt i `deferred-work.md`, resten avvist med begrunnelse i spesifikasjonen.
 - Sprint-status: 2.1 står som `review`.
+- Begge branchene er pushet: [PR #32](https://github.com/IBE160-2026/G128-johansen-rena/pull/32) (BMAD-språket og notatet til Kevin) og [PR #33](https://github.com/IBE160-2026/G128-johansen-rena/pull/33) (Story 2.1).
 
 ### Åpne punkter
 - Prøv en utløpt eller brukt magisk lenke; innloggingssiden skal vise «Lenken er utløpt …».
