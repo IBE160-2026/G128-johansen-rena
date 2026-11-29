@@ -116,3 +116,17 @@ Stian bekreftet at alt virker, og ba om push.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-11-29 kl. 19:49 — StianKnollSkole
+
+### Oppgave
+Legge PR-ene og rekkefølgen for merging til i beskjeden til Kevin, og skrive en kort beskrivelse av dagen.
+
+### Plan
+- Oppdatere `docs/til-kevin-2026-11-29.md` på `bmad-sprak-norsk` (PR #32).
+
+### Resultat
+- Beskjeden har nå «Kort om i dag» (2.1, 2.4, 2.5 live, rettingen av hvit side, testene), PR-ene #32–#35 i rekkefølge med hva Kevin bør se på, oppsett for Supabase og live-tester, og hva som gjenstår i Epic 2. Commit `f4d9793`, pushet; tittelen på PR #32 er oppdatert.
+
+### Åpne punkter
+Ingen nye.
