@@ -42,7 +42,7 @@ Bygge Story 2.4: utkast genereres med Claude i Edge Function, med lagring av utk
 - [Spesifikasjonen](../../implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md) (status `done`, med reviewlogg).
 
 ### Resultat
-- Commit `27c52e0` på `story-2-4-claude-edge-function`. Ikke pushet.
+- Commit `27c52e0` på `story-2-4-claude-edge-function`.
   - Edge Function `supabase/functions/generate-trip`: bare innloggede e-postbrukere, strukturert output fra `claude-sonnet-5-5`, ett nytt forsøk med `issues`, server-side fallback ved avslag, 60 s tidsgrense per kall. Skriver ingenting.
   - Rene moduler `aiDraft.js` (prompt, skjema, normalisering, nytt forsøk, tolkning av svaret) og `draftRows.js`; kopier i `supabase/functions/_shared/` med `npm run sync:edge`.
   - Lagring fra klienten (`liveApi.js`, `draftSave.js`) med opprydding ved feil, migrasjon `202611290003_story_2_4_draft_delete.sql` (arrangøren kan slette egne utkast).
@@ -51,6 +51,7 @@ Bygge Story 2.4: utkast genereres med Claude i Edge Function, med lagring av utk
 - Verifisert: `npm test` 873/873, bygg grønt, ingen `ANTHROPIC` eller secret key i `dist/`, `npm run test:e2e` 42/42, `npm run test:live` 16/16. Uten mock og nøkkel svarer funksjonen `AI_NOT_CONFIGURED` (sjekket ved å fjerne secreten et øyeblikk). Databasen er tom etter testene.
 - Review med tre reviewere: 27 funn, 14 rettet, 1 utsatt i `deferred-work.md`, resten avvist med begrunnelse.
 - Sprint-status: 2.4 står som `review`.
+- Pushet og [PR #34](https://github.com/IBE160-2026/G128-johansen-rena/pull/34) laget med base `story-2-1-magisk-lenke` (må merges etter #33).
 
 ### Åpne punkter
 - Det ekte Claude-kallet er ikke prøvd; krever Anthropic-nøkkel (`supabase secrets set ANTHROPIC_API_KEY=…` og fjern `GENERATE_TRIP_MOCK`).
