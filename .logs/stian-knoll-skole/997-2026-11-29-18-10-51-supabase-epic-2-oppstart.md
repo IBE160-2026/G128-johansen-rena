@@ -58,3 +58,28 @@ Bygge Story 2.4: utkast genereres med Claude i Edge Function, med lagring av utk
 - Prøv Ny tur i live for hånd i nettleseren (med mock).
 - Uten `post_count`/`team_count` kan et Claude-utkast i teorien ha null poster eller lag (utsatt i `deferred-work.md`).
 - Live-redigering av utkastet (2.5) og live-publisering med turkode (2.7) mangler.
+
+## 2026-11-29 kl. 19:40 — StianKnollSkole
+
+### Oppgave
+Bygge live-delen av Story 2.5: redigere et utkast som ligger i Supabase. Demo-versjonen av 2.5 var ferdig fra før.
+
+### Plan
+- `bmad-build` på ny branch `story-2-5-live-redigering` fra `story-2-4-claude-edge-function`.
+- Valg fra Stian: «Åpne» på et utkast går til redigeringen; endringer databasen godtar, lagres selv om utkastet har andre feil; redigering fra to enheter samtidig er utsatt.
+- [Spesifikasjonen](../../implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) (status `done`, med reviewlogg).
+
+### Resultat
+- Commit `c161850` på `story-2-5-live-redigering`. Ikke pushet.
+  - `/utkast/:slug` i live henter utkastet med `loadDraftTrip` og lagrer hver endring i raden som ble endret (`draftSync.js`, `liveApi.js`, `useDraftAutosave.js`), med pause på 700 ms mellom tastetrykk og «Lagrer …»/«Lagret».
+  - Visningen er delt ut i `DraftEditor.jsx` og brukes av både demo og live. Demo er uendret.
+  - Verdier databasen eller appens tekstgrenser avviser, holdes tilbake som «Ikke lagret».
+  - Ingen ny migrasjon.
+- Verifisert: `npm test` 895/895, bygg grønt, `npm run test:e2e` 42/42, `npm run test:live` 22/22 (6 nye for redigering). Databasen er tom etter testene.
+- Review med tre reviewere: 22 funn, 13 rettet, 1 utsatt (tester av autolagringen, står i `deferred-work.md`), resten avvist med begrunnelse.
+- Sprint-status: 2.5 sto alt som `done` (demo); ikke endret.
+
+### Åpne punkter
+- Prøv redigering i live for hånd: Mine turer → utkast → endre en post → last siden på nytt.
+- Redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner.
+- Autolagringen (`useDraftAutosave`) har ingen tester (krever oppsett for hook-tester).
