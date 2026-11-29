@@ -13,7 +13,11 @@
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — avklar GPS-konflikten: malens README krever serververifisering, mens AD-6 holder posisjon kun på enheten
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — dokumenter hvordan autoritativ validering og atomisk lagring (AD-17) videreføres eller eksplisitt erstattes ved tilpasning til malen
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — verifiser produksjonsbygg, mobilflyter og live Auth/RLS/Storage/sanntid med separate brukerøkter; fem hjelpetester er ikke integrasjonsgodkjenning
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — lag nytt Supabase-prosjekt og legg URL og publishable key i lokal `.env`
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — installer Supabase CLI og kjør `supabase login`
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — lag nytt Supabase-prosjekt og legg URL og publishable key i lokal `.env` (løst 2026-11-29)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — installer Supabase CLI og kjør `supabase login` (løst 2026-11-29)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2) (2.1 løst 2026-11-29; 2.4 står i nytt punkt)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — skaff Anthropic-nøkkel for å prøve det ekte Claude-kallet i 2.4
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — test innloggingen med magisk lenke for hånd i nettleseren, også med en utløpt eller brukt lenke
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — `service_role` får ikke rettigheter til tabeller fra senere migrasjoner; gjenta grant ved nye tabeller
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — velkomstsiden viser engelsk feiltekst når den magiske lenken feiler (utsatt i deferred-work.md)
