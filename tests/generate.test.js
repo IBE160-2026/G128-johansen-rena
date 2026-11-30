@@ -48,3 +48,18 @@ test('forespørsel som utkastet ikke kan oppfylle gir VALIDATION_FAILED', async 
   const result = await generateDraft(req(), { ...seedDraft, program_items: bad.program_items }, { stepMs: 0 }).catch((e) => ({ threw: true, e }))
   assert.ok(result.threw || result.ok === false) // tom seed gir en feil, ikke et gyldig utkast
 })
+
+test('feilkodene har norske tekster uten tekniske ord, og «Prøv igjen» bare der det hjelper', async () => {
+  const { canRetryGenerate, generateFailureText } = await import('../src/lib/generate.js')
+  const codes = ['VALIDATION_FAILED', 'AI_REFUSED', 'AI_NOT_CONFIGURED', 'AI_FAILED', 'UNAUTHORIZED', 'INVALID_REQUEST', 'NETWORK_ERROR', 'SAVE_FAILED', 'storage', 'MOCK_FAILURE', '']
+  for (const code of codes) {
+    const text = generateFailureText(code)
+    assert.ok(text.length > 20)
+    assert.doesNotMatch(text, /[A-Z]{2,}_|JSON|API|Edge|HTTP|null|undefined/)
+  }
+  assert.match(generateFailureText('MOCK_FAILURE'), /Noe gikk galt da vi lagde utkastet/)
+  assert.equal(canRetryGenerate('VALIDATION_FAILED'), true)
+  assert.equal(canRetryGenerate('AI_FAILED'), true)
+  assert.equal(canRetryGenerate('storage'), false)
+  assert.equal(canRetryGenerate('AI_NOT_CONFIGURED'), false)
+})

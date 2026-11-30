@@ -4,10 +4,14 @@ import { demoMode } from '../lib/supabase.js'
 import { resetTexts } from '../lib/api.js'
 import { tripPath } from '../lib/core.js'
 
+// I live-modus vises ingen banner, og sider uten TripProvider (som Ny tur i live) kan bruke den trygt.
 export default function DemoBanner() {
+  return demoMode ? <DemoBannerContent /> : null
+}
+
+function DemoBannerContent() {
   const { resetDemo, switchRole, own, data } = useTrip()
   const navigate = useNavigate()
-  if (!demoMode) return null
   // Fra en publisert tur skal man bli på turen, ikke havne på prøveturens startside
   const home = data?.trip?.demo_published ? tripPath(data.trip.slug) : '/'
   return (

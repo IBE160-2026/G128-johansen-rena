@@ -110,6 +110,17 @@ describe('utseende på mobil (390 px)', () => {
     }
   })
 
+  step('Ny tur: feiltilstanden har norsk tekst og «Prøv igjen»', async () => {
+    await page.goto('/ny-tur?mock=feil')
+    const date = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10)
+    const fields = { destination: 'Budapest', start_date: date(30), end_date: date(31), participant_count: '4', team_count: '', post_count: '', description: 'En blåtur med rebus, middag og byvandring for hele gjengen.' }
+    for (const [name, value] of Object.entries(fields)) await page.fill(`#nytur-${name}`, value)
+    await page.tap('.new-trip-form button', 'Lag utkast')
+    await page.waitFor(() => document.querySelector('[role=alert]')?.textContent.includes('Noe gikk galt da vi lagde utkastet'), [], { timeout: 15000, message: 'feilteksten' })
+    const retry = await page.run(() => [...document.querySelectorAll('button')].some((b) => b.textContent === 'Prøv igjen' && !b.disabled))
+    assert.equal(retry, true, '«Prøv igjen» mangler')
+  })
+
   step('Mine turer, Ny tur, Utkast og delingssiden', async () => {
     await visit('/mine-turer', '.trip-list', 'mine-turer')
     await visit('/ny-tur', '.new-trip-form', 'ny-tur')

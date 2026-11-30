@@ -141,3 +141,25 @@
 - source_spec: `implementation-artifacts/spec-2-7-arrangoren-publiserer-turen.md`
   summary: Er oversikten over publiserte turer ødelagt, overskrives den ved neste publisering, og eldre turer forsvinner fra Mine turer. Delvis ødelagte turer (for eksempel uten turkode) oppdages ikke.
   evidence: Funnet i review. Krever at localStorage er endret utenfor appen. Turene ligger fortsatt under egne nøkler og kan åpnes på adressen.
+
+- source_spec: none
+  summary: Story 2.4 (utkast genereres med Claude i Edge Function, med program_items, checkpoints og teams) tas etter Story 2.1.
+  evidence: Delt fra ønsket om «Supabase-delene i Epic 2» 2026-11-29. 2.4 bygger på trips, trip_members og RLS fra 2.1 og kan merges hver for seg.
+
+- source_spec: `implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md`
+  summary: Velkomstsiden (`Welcome.jsx`) viser rå engelsk feiltekst fra Supabase når den magiske lenken feiler, i stedet for `authErrorMessage`.
+  evidence: Funnet i review av 2.1. `handleSubmit` gjør `setError(err.message)`. Login viser norsk tekst for samme feil.
+- source_spec: `implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md`
+  summary: RLS-sjekkene i `tests/live/` kjøres bare for hånd med `npm run test:live`, ikke i `npm test` eller CI.
+  evidence: Funnet i review av 2.1. Bevisst valg for å holde secret key utenfor CI; bør stå i definisjonen av ferdig for stories som endrer migrasjoner.
+
+- source_spec: `implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md`
+  summary: Uten `post_count` eller `team_count` kan et Claude-utkast ha null poster eller lag og likevel passere `validateTrip`.
+  evidence: Funnet i review av 2.4 (maybe-false, ville vært medium). Prompten ber om 6 poster og omtrent ett lag per fire deltakere, men validatoren krever ikke minst én når antallet mangler. Avgjøres når det ekte Claude-kallet kan prøves.
+
+- source_spec: `implementation-artifacts/spec-2-5-live-redigering-av-utkast.md`
+  summary: Redigering av et utkast fra to enheter samtidig (AD-16, Realtime på `trips`, `program_items`, `checkpoints` og `teams`) er ikke bygget. Siste lagring vinner, og den andre enheten ser endringen først etter omlasting.
+  evidence: Beslutning 3 (Stian, 2026-11-29). AD-17 aksepterer siste skriving vinner; signalet fra AD-16 kommer senere.
+- source_spec: `implementation-artifacts/spec-2-5-live-redigering-av-utkast.md`
+  summary: Autolagringen i live (`useDraftAutosave`) og live-varianten av Utkast har ingen komponenttester.
+  evidence: Ingen DOM-testoppsett. `draftSync.js` og `liveApi.js` er testet som rene funksjoner og med falsk klient; mot databasen dekkes de av `tests/live/draftEdit.live.js`.
