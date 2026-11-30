@@ -31,11 +31,11 @@ npm run test:e2e   # nettlesertester, se e2e/README.md
 **Ikke kjør migrasjonen på databasen fra den gamle Blåtur-appen.** Den nye modellen erstatter ikke de gamle tabellene automatisk. Opprett et separat Supabase-prosjekt først.
 
 1. Installer Supabase CLI (`npm install --save-dev supabase` eller global installasjon), og ha Docker/OrbStack tilgjengelig for lokal Supabase.
-2. Kjør `npx supabase start` for å teste lokalt. Migrasjonene i `supabase/migrations/` kjøres i rekkefølge. De to første oppretter tabeller, RLS, en privat bilde-bucket og krever bildebevis på nye rebusinnsendinger, og de senere legger til regler fra storyene. Ingen av dem er prøvd mot et Supabase-prosjekt ennå. `supabase/seed.sql` lager **kun lokalt** en prøvetur med invitasjonskode `demo-2026`.
+2. Kjør `npx supabase start` for å teste lokalt. Migrasjonene i `supabase/migrations/` kjøres i rekkefølge. De to første oppretter tabeller, RLS, en privat bilde-bucket og krever bildebevis på nye rebusinnsendinger, og de senere legger til regler fra storyene. Gruppen har et eget utviklingsprosjekt, `tripbuilder-ai`, der migrasjonene er kjørt (29. november). Se «Live-modus med Supabase» i [README](../README.md) for innlogging, KI-funksjonen og live-testene. `supabase/seed.sql` lager **kun lokalt** en prøvetur med invitasjonskode `demo-2026`.
 3. Lag `.env.local` fra `.env.example`. Sett `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` til URL og publishable key for utviklingsprosjektet (for lokale nøkler: `npx supabase status`). Start Vite på nytt.
 4. For en hostet Supabase-instans: kjør migrasjonen som en migrasjon via CLI mot **utviklingsinstansen**. Opprett tur/lag og kodehash for denne instansen; **ikke bruk demokoden i produksjon**.
 5. Under **Authentication**: aktiver Anonymous Sign-Ins for deltakerflyten og Email OTP/magic links for arrangøren. Sett riktig Site URL/redirect URL til lokal Vite/Vercel-URL. Anonymous Sign-Ins bør ha bot-beskyttelse (CAPTCHA/Turnstile) før offentlig deploy.
-6. Arrangøren logger inn via e-postlenke. Knytt deretter brukerens Supabase Auth-UUID til turen manuelt i SQL Editor (under). Arrangøren får da tilgang til Admin-siden. Deltakere bruker invitasjonskoden og velger navn. Arrangøren fordeler deltakerne på lag.
+6. Arrangøren logger inn via e-postlenke. En tur arrangøren selv oppretter i appen, får arrangørraden automatisk (en trigger i databasen). Bare for en tur som er lagt inn på annen måte, for eksempel fra seed, må du knytte brukeren til turen i SQL Editor (under). Deltakere bruker invitasjonskoden og velger navn, men nye turer får ingen kode før live-publisering er laget.
 7. For sanntid må du aktivere Postgres Changes for `trips`, `trip_members`, `teams`, `program_items`, `checkpoints`, `submissions` og `photos` i Supabase Realtime-publication. Uten dette kan deltakerne oppdatere siden manuelt for å se nye data.
 
 Eksempel (kjør etter at arrangøren har logget inn, med **ekte** bruker-UUID):
@@ -70,12 +70,12 @@ Et gyldig utkast kan publiseres fra **Utkast**. Turen får turkode, lenke og QR-
 
 ## Ikke implementert ennå
 
-- Publisering i live-modus (venter på Supabase og Story 2.1).
-- Generering med en ekte språkmodell (Story 2.4) og nye KI-forslag for deler av turen (Epic 6). KI-en er simulert i demo.
-- Innlogging for arrangør (Story 2.1) og å bli med med turkode og navn (Story 3.1).
+- Publisering i live-modus med turkode, og å bli med med turkode og navn (Story 3.1).
+- Et ekte kall til språkmodellen er aldri prøvd. Funksjonen kjører med mock til gruppen har en nøkkel. Før det må det finnes en grense for hvor mange utkast hver bruker kan be om.
+- Nye KI-forslag for deler av turen (Epic 6).
 - Opplåsing med GPS er laget (Story 3.2), men ikke felttestet. Den skjer i klienten, og posisjonen sendes aldri til serveren (AD-6). Arrangørens godkjenning er kontrollen.
 - Automatisk migrering fra dagens produksjonsdatabase.
-- Manuell gjennomgang og test mot en faktisk Supabase-instans må gjøres før dette kan kalles produksjonsklart.
+- Sanntid, innsendinger, poeng og bilder er ikke prøvd mot Supabase, og det må gjøres før dette kan kalles produksjonsklart.
 
 ## Foreslått samarbeid i repoet
 

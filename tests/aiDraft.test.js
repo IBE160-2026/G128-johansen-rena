@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { TRIP_DRAFT_SCHEMA, aiError, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse } from '../src/lib/aiDraft.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
-import { THEME_ACCENTS, THEME_ICONS, validateTrip } from '../src/lib/validate.js'
+import { THEME_ACCENTS, THEME_ICONS, validateTrip, MAX_DESCRIPTION, MAX_DESTINATION, validateTripRequest } from '../src/lib/validate.js'
 import { seedDraft } from '../src/data/demo.js'
 
 const req = (over = {}) => ({ destination: 'Budapest', start_date: '2026-06-01', end_date: '2026-06-02', participant_count: 8, team_count: 2, post_count: 3, description: 'To dager i Budapest med rebus, middag og felles program for hele gjengen.', ...over })
@@ -166,4 +166,24 @@ test('readClaudeResponse kobles til generateWithRetry: avslag gir AI_REFUSED, av
   const result = await generateWithRetry(req(), async () => readClaudeResponse(answers[calls++]), uuid)
   assert.equal(result.ok, true)
   assert.equal(calls, 2)
+})
+
+// Kostnadsvern: teksten sendes til Claude slik den kommer, så grensene må gjelde det som faktisk sendes
+test('for lang destinasjon eller beskrivelse avvises før modellen kalles', async () => {
+  const base = { destination: 'Bergen', start_date: '2026-06-01', end_date: '2026-06-03', participant_count: 8, description: 'Tre dager i Bergen med rebus, middag og felles program.' }
+  const padding = ' '.repeat(100000)
+  const cases = {
+    destinasjon: { destination: 'B'.repeat(MAX_DESTINATION + 1) },
+    'destinasjon med mellomrom rundt': { destination: `${padding}Bergen${padding}` },
+    'beskrivelse med mellomrom rundt': { description: `${padding}${base.description}${padding}` },
+    beskrivelse: { description: 'x'.repeat(MAX_DESCRIPTION + 1) },
+  }
+  for (const [name, change] of Object.entries(cases)) {
+    let calls = 0
+    const result = await generateWithRetry({ ...base, ...change }, async () => { calls += 1 }, () => 'id')
+    assert.equal(result.error?.code, 'INVALID_REQUEST', name)
+    assert.equal(calls, 0, name)
+  }
+  assert.equal(validateTripRequest({ ...base, destination: 'B'.repeat(MAX_DESTINATION) }).ok, true)
+  assert.equal(validateTripRequest({ ...base, description: 'x'.repeat(MAX_DESCRIPTION) }).ok, true)
 })

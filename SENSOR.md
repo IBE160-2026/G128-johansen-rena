@@ -1,15 +1,15 @@
 # Sensorstøtte for TripBuilder AI
 
-Gruppe G128, IBE160 Programmering med KI. Status per 26. november 2026.
+Gruppe G128, IBE160 Programmering med KI. Status per 30. november 2026.
 
 TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program og rebus, redigere og publisere det, og følge deltakerne underveis.
 
 **Det viktigste å vite før du starter:**
 
 - Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
-- **KI-en i appen er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Kall til en ekte språkmodell (Story 2.4) er ikke laget ennå.
-- **Live-modus med Supabase er ikke prøvd.** Det finnes ikke noe Supabase-prosjekt ennå. Kode og databasemigrasjoner for deler av live-modus ligger i repoet, men er ikke kjørt.
-- Alt du gjør, lagres bare i nettleseren din.
+- **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Kode for å kalle en ekte språkmodell finnes for live-modus, men **det ekte kallet er aldri prøvd**, siden gruppen ikke har noen API-nøkkel ennå.
+- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock) og redigering av utkastet, men ikke publisering. Se del 4.
+- I demomodus lagres alt du gjør, bare i nettleseren din.
 
 ## 1. Start appen
 
@@ -67,11 +67,13 @@ npm run build       # produksjonsbygg
 npm run test:e2e    # nettlesertester i headless Chrome
 ```
 
+Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge sesjonsloggen og [pull request 35](https://github.com/IBE160-2026/G128-johansen-rena/pull/35) besto 22 av 22 live-tester 29. november.
+
 `npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er bare kjørt på macOS. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
-26. november 2026 besto 825 enhetstester og alle 41 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
+30. november 2026 besto 896 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
 
-**Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). Kontrollene er hittil bare brukt på prøveturen og mock-KI-en, ikke på svar fra en ekte språkmodell.
+**Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). I live-modus kjører KI-funksjonen den samme kontrollen og ber om ett nytt forsøk med feilene hvis utkastet avvises. Se [aiDraft.js](src/lib/aiDraft.js), [funksjonen generate-trip](supabase/functions/generate-trip/index.ts) og [tests/aiDraft.test.js](tests/aiDraft.test.js). Kontrollene er hittil bare brukt på prøveturen, mock-KI-en og falske svar i testene, ikke på svar fra en ekte språkmodell.
 
 **Opplåsing uten å gå ut i felt** testes med posisjonssimulatoren og med faste koordinater i enhetstestene. Det er ikke gjort noen felttest med ekte GPS.
 
@@ -84,12 +86,14 @@ npm run test:e2e    # nettlesertester i headless Chrome
 | Geolåste poster, simulator, bilde som svar, godkjenning og poeng (Story 3.2–3.6) | Ferdig i demo |
 | Lag, ledertavle, oppdatering mellom faner og bildegalleri (Epic 4) | Ferdig i demo |
 | Endre, legge til og deaktivere under turen, med varsel til deltakerne (Epic 5) | Ferdig i demo |
-| Innlogging for arrangør (2.1) og generering med ekte språkmodell (2.4) | Ikke laget |
-| Bli med med turkode og navn (3.1) | Ikke ferdig |
+| Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Status `review` |
+| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Status `review` |
+| Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
+| Publisering i live-modus og bli med med turkode og navn (Story 3.1) | Ikke ferdig |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Samlet sluttkontroll, måling av suksesskriterier og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
-«Ferdig i demo» betyr testet i nettleseren uten database. Databaseregler, tilgangskontroll, sanntid og bildelagring i live-modus er ikke prøvd mot Supabase.
+«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november at live-testene besto, og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
 Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.yaml).
 
@@ -98,6 +102,8 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
+- I live-modus er det ingen grense for hvor mange utkast en innlogget bruker kan be om. Det må på plass før en ekte API-nøkkel tas i bruk.
+- I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
 - Suksesskriteriene i PRD er ikke målt samlet.
@@ -160,7 +166,7 @@ Start med [løsningsbeskrivelsen](planning-artifacts/architecture/architecture-G
 | `src/context/` | Felles tilstand og handlinger |
 | `src/pages/` og `src/components/` | Skjermbildene |
 | `src/seed/` | Prøveturen |
-| `supabase/` | Databasemigrasjoner og lokal seed for live-modus |
+| `supabase/` | Databasemigrasjoner, KI-funksjonen (`functions/`) og lokal seed for live-modus |
 | `tests/` og `e2e/` | Enhetstester og nettlesertester |
 
 ### README og kjørbarhet

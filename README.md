@@ -6,9 +6,9 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 > **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
 
-## Status (26. november 2026)
+## Status (30. november 2026)
 
-- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. KI-en er simulert, og live-modus med Supabase er ikke prøvd. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen og redigering av utkastet. KI-en er fortsatt simulert (det ekte kallet er ikke prøvd), og live-publisering mangler. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
@@ -33,9 +33,11 @@ I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonne
 
 1. **Migrasjon:** `npx supabase db push` (kjører `202611290003_story_2_4_draft_delete.sql`, som lar arrangøren slette sin egen tur mens den er et utkast).
 2. **Utlegging:** `npm run sync:edge` (kopierer de rene filene til `supabase/functions/_shared/`) og deretter `npx supabase functions deploy generate-trip`. `verify_jwt` er slått av i `supabase/config.toml`, fordi funksjonen sjekker innloggingen selv.
-3. **Nøkkel:** `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>`. Nøkkelen settes bare som Supabase-secret, har aldri `VITE_`-prefiks og står aldri i repoet eller i `.env.example`. `grep -rI "ANTHROPIC" dist/` skal ikke gi treff.
+3. **Nøkkel:** Ikke legg inn en ekte nøkkel før det finnes en grense for hvor mange utkast hver bruker kan be om. Deretter: `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>`. Nøkkelen settes bare som Supabase-secret, har aldri `VITE_`-prefiks og står aldri i repoet eller i `.env.example`. `grep -rI "ANTHROPIC" dist/` skal ikke gi treff.
 4. **Uten nøkkel:** `npx supabase secrets set GENERATE_TRIP_MOCK=1` får funksjonen til å bruke mock-agenten (prøveturen) i stedet for Claude, med samme validering og svarform. Klienten kan ikke slå dette på. Uten nøkkel og uten mock svarer funksjonen `AI_NOT_CONFIGURED`. Fjern det med `npx supabase secrets unset GENERATE_TRIP_MOCK`.
 5. **Live-test:** `npm run test:live` kjører også `tests/live/generate.live.js` (avviser kall uten innlogging og fra anonym bruker, lagrer et utkast og rydder opp etter en feilet innsetting). Sett `GENERATE_TRIP_MOCK=1` i `.env` lokalt når secret-en er satt, så kjøres også mock-genereringen.
+
+Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av teksten slik den sendes. Etter en endring i reglene må funksjonen legges ut på nytt (steg 2) før den gjelder i Supabase.
 
 **Utsatt:** Publisering og turkode i live (Story 2.7) og å bli med med kode (Story 3.1). Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
