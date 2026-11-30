@@ -107,7 +107,7 @@
 - [x] 2026-11-26 [rapport-til-stian](962-2026-11-26-22-24-47-rapport-til-stian.md) — `sensorstotte` er ikke merget inn i `main` (løst 2026-11-26)
 - [ ] 2026-11-26 [rapport-til-stian](962-2026-11-26-22-24-47-rapport-til-stian.md) — send Stian lenken til rapporten
 - [ ] 2026-11-26 [todo-neste-steg](961-2026-11-26-22-30-27-todo-neste-steg.md) — `todo-neste-steg` er ikke merget inn i `main`
-- [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — Stians PR #32 til #35 venter på at jeg leser og merger dem i rekkefølge; migrasjonene 202611290001 og 202611290002 (tilgang og rettigheter) skal leses av en til
+- [x] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — Stians PR #32 til #35 venter på at jeg leser og merger dem i rekkefølge; migrasjonene 202611290001 og 202611290002 (tilgang og rettigheter) skal leses av en til (merget 2026-11-30; lesing av migrasjonene står i nytt punkt)
 - [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — TODO.md på `todo-neste-steg` er utdatert etter Stians arbeid (Supabase finnes, 2.1, 2.4 og live-redigering er bygget) og må oppdateres før merging
 - [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — SENSOR.md, README og rapporten til Stian må oppdateres når #33 til #35 er merget
 - [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — før ekte Claude-nøkkel (PR #34): destinasjonen har ingen lengdegrense, og det er ingen grense per bruker, selv om alle med e-post kan registrere seg
@@ -115,3 +115,5 @@
 - [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — sletteregelen i migrasjon 202611290003 kan omgås ved at arrangøren setter turen tilbake til utkast; må tettes før live-publisering
 - [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — KI-utkastet kjenner ikke tekstgrensene i Utkast (500 tegn for beskrivelse og beskjed), så lange tekster kan bare lagres etter forkorting
 - [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — lagring av et nytt utkast i live skjer i flere kall og kan etterlate et halvt utkast hvis nettet faller ut
+- [ ] 2026-11-30 [merge-pr-32-35](958-2026-11-30-19-47-38-merge-pr-32-35.md) — de tre migrasjonene 202611290001–003 skal leses av et menneske (AGENTS.md); de er merget, og jeg må bekrefte at det er gjort
+- [ ] 2026-11-30 [merge-pr-32-35](958-2026-11-30-19-47-38-merge-pr-32-35.md) — SENSOR.md, README, docs, TODO.md og rapporten til Stian er utdatert etter mergingen av Supabase-arbeidet
