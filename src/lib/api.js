@@ -5,7 +5,7 @@ import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
-import { generateLiveWith, saveDraftTripWith } from './liveApi.js'
+import { generateLiveWith, loadDraftTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -137,4 +137,14 @@ export function generateTrip(req, options = {}) {
 /** Lagrer et validert utkast som en tur med `status = 'draft'` (Story 2.4, live). Se `saveDraftTripWith` i liveApi.js. */
 export function saveDraftTrip(draft, req) {
   return saveDraftTripWith(supabase, draft, req, cryptoRandom)
+}
+
+/** Henter et utkast fra databasen som TripDraft (Story 2.5, live). Se `loadDraftTripWith` i liveApi.js. */
+export function loadDraftTrip(slug) {
+  return loadDraftTripWith(supabase, slug)
+}
+
+/** Lagrer endringer i utkastet per rad (Story 2.5, live). Patchene kommer fra `draftChanges` i draftSync.js. */
+export function saveDraftChanges(patches) {
+  return saveDraftChangesWith(supabase, patches)
 }

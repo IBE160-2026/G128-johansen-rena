@@ -45,6 +45,11 @@ export function tripPath(slug, sub = '') {
   return `/t/${encodeURIComponent(slug)}${sub ? `/${sub.replace(/^\/+/, '')}` : ''}`
 }
 
+/** Hvor «Åpne» i Mine turer går (live): et utkast til redigeringen (Story 2.5), en publisert tur til turen. */
+export function openTripPath(trip) {
+  return trip?.status === 'draft' ? `/utkast/${encodeURIComponent(trip.slug)}` : tripPath(trip.slug)
+}
+
 export function slugFromPath(pathname) {
   const match = /^\/t\/([^/]+)/.exec(pathname || '')
   if (!match) return null

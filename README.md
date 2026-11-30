@@ -37,7 +37,17 @@ I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonne
 4. **Uten nøkkel:** `npx supabase secrets set GENERATE_TRIP_MOCK=1` får funksjonen til å bruke mock-agenten (prøveturen) i stedet for Claude, med samme validering og svarform. Klienten kan ikke slå dette på. Uten nøkkel og uten mock svarer funksjonen `AI_NOT_CONFIGURED`. Fjern det med `npx supabase secrets unset GENERATE_TRIP_MOCK`.
 5. **Live-test:** `npm run test:live` kjører også `tests/live/generate.live.js` (avviser kall uten innlogging og fra anonym bruker, lagrer et utkast og rydder opp etter en feilet innsetting). Sett `GENERATE_TRIP_MOCK=1` i `.env` lokalt når secret-en er satt, så kjøres også mock-genereringen.
 
-**Utsatt:** Redigering av utkastet i live (Story 2.5), publisering og turkode i live (Story 2.7) og å bli med med kode (Story 3.1). «Åpne» på Mine turer viser foreløpig arrangørvisningen av turen. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
+**Utsatt:** Publisering og turkode i live (Story 2.7) og å bli med med kode (Story 3.1). Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
+
+## Redigering av utkast i live-modus (Story 2.5)
+
+«Åpne» på et utkast i Mine turer går til `/utkast/<slug>`, der utkastet hentes fra databasen og redigeres med de samme fanene som i demo (Turen, Program, Poster, Lag, Poeng og Tema). Publiserte turer åpnes som før på `/t/<slug>`. Siden krever innlogget arrangør. Turen må ha `status = 'draft'` og brukeren må være arrangør, ellers vises «Fant ikke utkastet.».
+
+Endringer lagres uten lagre-knapp: etter en kort pause sendes bare radene som er endret (én `update` per rad med supabase-js, AD-17), og statusen viser «Lagrer …», «Lagret» eller en feil. Endringer databasen godtar, lagres selv om `validateTrip` har andre feil (for eksempel en post utenfor området), og feilene telles i «N ting må rettes før publisering». Verdier databasen eller appens tekstgrenser ville avvist (poeng utenfor 0–500, tom tittel eller beskrivelse på en post, radius under 1 eller ikke et helt tall, koordinater utenfor kartet, for lang tekst (beskrivelse og velkomstbeskjed har appens grense på 500 tegn) eller et lagnavn et annet lag har nøyaktig likt) vises med «Ikke lagret» ved feltet og sendes ikke før de er rettet. RLS sørger for at bare turens arrangør kan lese og skrive. Ingen ny migrasjon.
+
+`npm run test:live` kjører også `tests/live/draftEdit.live.js` (arrangøren henter og endrer sitt utkast, en annen arrangør får ingen rad og kan ikke endre, og en publisert tur hentes ikke som utkast).
+
+**Utsatt:** Publisering i live (knappen er deaktivert med «Publisering kommer i neste steg», Story 2.7). Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Det legges ikke til eller slettes programposter, poster eller lag.
 
 ## Medlemmer
 

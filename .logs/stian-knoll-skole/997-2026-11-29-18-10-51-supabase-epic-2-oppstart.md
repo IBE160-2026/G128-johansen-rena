@@ -58,3 +58,75 @@ Bygge Story 2.4: utkast genereres med Claude i Edge Function, med lagring av utk
 - Prøv Ny tur i live for hånd i nettleseren (med mock).
 - Uten `post_count`/`team_count` kan et Claude-utkast i teorien ha null poster eller lag (utsatt i `deferred-work.md`).
 - Live-redigering av utkastet (2.5) og live-publisering med turkode (2.7) mangler.
+
+## 2026-11-29 kl. 19:40 — StianKnollSkole
+
+### Oppgave
+Bygge live-delen av Story 2.5: redigere et utkast som ligger i Supabase. Demo-versjonen av 2.5 var ferdig fra før.
+
+### Plan
+- `bmad-build` på ny branch `story-2-5-live-redigering` fra `story-2-4-claude-edge-function`.
+- Valg fra Stian: «Åpne» på et utkast går til redigeringen; endringer databasen godtar, lagres selv om utkastet har andre feil; redigering fra to enheter samtidig er utsatt.
+- [Spesifikasjonen](../../implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) (status `done`, med reviewlogg).
+
+### Resultat
+- Commit `c161850` på `story-2-5-live-redigering`. Ikke pushet.
+  - `/utkast/:slug` i live henter utkastet med `loadDraftTrip` og lagrer hver endring i raden som ble endret (`draftSync.js`, `liveApi.js`, `useDraftAutosave.js`), med pause på 700 ms mellom tastetrykk og «Lagrer …»/«Lagret».
+  - Visningen er delt ut i `DraftEditor.jsx` og brukes av både demo og live. Demo er uendret.
+  - Verdier databasen eller appens tekstgrenser avviser, holdes tilbake som «Ikke lagret».
+  - Ingen ny migrasjon.
+- Verifisert: `npm test` 895/895, bygg grønt, `npm run test:e2e` 42/42, `npm run test:live` 22/22 (6 nye for redigering). Databasen er tom etter testene.
+- Review med tre reviewere: 22 funn, 13 rettet, 1 utsatt (tester av autolagringen, står i `deferred-work.md`), resten avvist med begrunnelse.
+- Sprint-status: 2.5 sto alt som `done` (demo); ikke endret.
+
+### Åpne punkter
+- Prøv redigering i live for hånd: Mine turer → utkast → endre en post → last siden på nytt.
+- Redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner.
+- Autolagringen (`useDraftAutosave`) har ingen tester (krever oppsett for hook-tester).
+
+## 2026-11-29 kl. 19:44 — StianKnollSkole
+
+### Oppgave
+Stian fikk hvit side når han trykket «Ny tur» i live-modus.
+
+### Plan
+- Fant årsaken i koden og bekreftet rettingen i en nettleser i live-modus med en innlogget testbruker.
+
+### Resultat
+- Årsak: `DemoBanner` kalte `useTrip()` før sjekken av `demoMode`. Ny tur i live (Story 2.4) har ingen `TripProvider`, så siden krasjet.
+- Retting i `src/components/DemoBanner.jsx`: banneret bruker ikke `useTrip()` utenfor demo. Commit `e73e79e` på `story-2-4-claude-edge-function` (PR #34), flettet inn i `story-2-5-live-redigering` (`ab87b6d`). Ikke pushet.
+- Verifisert: Ny tur viser skjemaet i headless Chrome i live mot `tripbuilder-ai`, uten feil i konsollen (testbrukeren slettet etterpå). `npm test` 895/895, `npm run test:e2e` 42/42.
+- Nettlesertestene kjører bare demo, og fanget derfor ikke feilen.
+
+### Åpne punkter
+- Nettlesertestene dekker ikke live-modus; feil som bare skjer i live, fanges ikke automatisk.
+
+## 2026-11-29 kl. 19:48 — StianKnollSkole
+
+### Oppgave
+Stian bekreftet at alt virker, og ba om push.
+
+### Plan
+- Pushe rettingen til PR #34 og branchen for 2.5, og lage pull request for 2.5.
+
+### Resultat
+- Stian testet i nettleseren: Ny tur og redigering av utkast virker i live.
+- `story-2-4-claude-edge-function` pushet med rettingen (`e73e79e`), så PR #34 har den.
+- `story-2-5-live-redigering` pushet, og [PR #35](https://github.com/IBE160-2026/G128-johansen-rena/pull/35) laget med base `story-2-4-claude-edge-function`. Rekkefølge for merging: #33 → #34 → #35.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-11-29 kl. 19:49 — StianKnollSkole
+
+### Oppgave
+Legge PR-ene og rekkefølgen for merging til i beskjeden til Kevin, og skrive en kort beskrivelse av dagen.
+
+### Plan
+- Oppdatere `docs/til-kevin-2026-11-29.md` på `bmad-sprak-norsk` (PR #32).
+
+### Resultat
+- Beskjeden har nå «Kort om i dag» (2.1, 2.4, 2.5 live, rettingen av hvit side, testene), PR-ene #32–#35 i rekkefølge med hva Kevin bør se på, oppsett for Supabase og live-tester, og hva som gjenstår i Epic 2. Commit `f4d9793`, pushet; tittelen på PR #32 er oppdatert.
+
+### Åpne punkter
+Ingen nye.
