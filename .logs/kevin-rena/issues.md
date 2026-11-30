@@ -118,5 +118,5 @@
 - [ ] 2026-11-30 [merge-pr-32-35](958-2026-11-30-19-47-38-merge-pr-32-35.md) — de tre migrasjonene 202611290001–003 skal leses av et menneske (AGENTS.md); de er merget, og jeg må bekrefte at det er gjort
 - [x] 2026-11-30 [merge-pr-32-35](958-2026-11-30-19-47-38-merge-pr-32-35.md) — SENSOR.md, README, docs, TODO.md og rapporten til Stian er utdatert etter mergingen av Supabase-arbeidet (løst 2026-11-30)
 - [ ] 2026-11-30 [lengdegrense-og-dokumenter](957-2026-11-30-19-52-36-lengdegrense-og-dokumenter.md) — KI-funksjonen må legges ut på nytt i Supabase før lengdegrensen gjelder der (`npm run sync:edge` og `npx supabase functions deploy generate-trip`)
-- [ ] 2026-11-30 [lengdegrense-og-dokumenter](957-2026-11-30-19-52-36-lengdegrense-og-dokumenter.md) — `grense-og-dokumenter` er ikke pushet eller merget; den inneholder også TODO.md og loggene fra `todo-neste-steg`
+- [x] 2026-11-30 [lengdegrense-og-dokumenter](957-2026-11-30-19-52-36-lengdegrense-og-dokumenter.md) — `grense-og-dokumenter` er ikke pushet eller merget; den inneholder også TODO.md og loggene fra `todo-neste-steg` (løst 2026-11-30)
 - [ ] 2026-11-30 [lengdegrense-og-dokumenter](957-2026-11-30-19-52-36-lengdegrense-og-dokumenter.md) — grense for hvor mange utkast hver bruker kan be om, før en ekte Claude-nøkkel tas i bruk
