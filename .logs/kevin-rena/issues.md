@@ -107,3 +107,6 @@
 - [x] 2026-11-26 [rapport-til-stian](962-2026-11-26-22-24-47-rapport-til-stian.md) — `sensorstotte` er ikke merget inn i `main` (løst 2026-11-26)
 - [ ] 2026-11-26 [rapport-til-stian](962-2026-11-26-22-24-47-rapport-til-stian.md) — send Stian lenken til rapporten
 - [ ] 2026-11-26 [todo-neste-steg](961-2026-11-26-22-30-27-todo-neste-steg.md) — `todo-neste-steg` er ikke merget inn i `main`
+- [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — Stians PR #32 til #35 venter på at jeg leser og merger dem i rekkefølge; migrasjonene 202611290001 og 202611290002 (tilgang og rettigheter) skal leses av en til
+- [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — TODO.md på `todo-neste-steg` er utdatert etter Stians arbeid (Supabase finnes, 2.1, 2.4 og live-redigering er bygget) og må oppdateres før merging
+- [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — SENSOR.md, README og rapporten til Stian må oppdateres når #33 til #35 er merget
