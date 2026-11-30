@@ -71,7 +71,7 @@ Et gyldig utkast kan publiseres fra **Utkast**. Turen får turkode, lenke og QR-
 ## Ikke implementert ennå
 
 - Publisering i live-modus med turkode, og å bli med med turkode og navn (Story 3.1).
-- Et ekte kall til språkmodellen er aldri prøvd. Funksjonen kjører med mock til gruppen har en nøkkel. Før det må det finnes en grense for hvor mange utkast hver bruker kan be om.
+- Et ekte kall til språkmodellen er aldri prøvd. Funksjonen kjører med mock til gruppen har en nøkkel. Hver bruker kan be om høyst 10 utkast (se README).
 - Nye KI-forslag for deler av turen (Epic 6).
 - Opplåsing med GPS er laget (Story 3.2), men ikke felttestet. Den skjer i klienten, og posisjonen sendes aldri til serveren (AD-6). Arrangørens godkjenning er kontrollen.
 - Automatisk migrering fra dagens produksjonsdatabase.

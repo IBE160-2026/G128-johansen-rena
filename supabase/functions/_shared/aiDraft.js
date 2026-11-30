@@ -9,6 +9,24 @@ import { THEME_ACCENTS, THEME_ICONS, MAX_POINTS, MAX_TEAMS, validateTrip, valida
 /** Feilkoder som `callModel` kan kaste videre med `aiError(code)`. Andre feil blir AI_FAILED. */
 export const AI_ERROR_CODES = ['AI_REFUSED', 'AI_FAILED', 'AI_NOT_CONFIGURED']
 
+/** Så mange utkast kan hver bruker be om foreløpig (live). Samme tall som i migrasjonen 202611300001. */
+export const MAX_AI_DRAFTS_PER_USER = 10
+
+/**
+ * Tar en plass i brukerens grense før KI-en kalles. `client` er en supabase-klient med brukerens egen innlogging.
+ * Kan grensen ikke sjekkes, sies det nei, så en feil i oppsettet aldri gir ubegrenset bruk.
+ * @returns {Promise<{ ok: true } | { ok: false, code: 'LIMIT_REACHED' | 'AI_FAILED', error?: unknown }>}
+ */
+export async function claimGeneration(client) {
+  try {
+    const { data, error } = await client.rpc('claim_ai_generation')
+    if (error) return { ok: false, code: 'AI_FAILED', error }
+    return data === true ? { ok: true } : { ok: false, code: 'LIMIT_REACHED' }
+  } catch (error) {
+    return { ok: false, code: 'AI_FAILED', error }
+  }
+}
+
 /** En feil med kode, kastet av `callModel` (for eksempel ved avslag). */
 export function aiError(code, message = code) {
   const error = new Error(message)

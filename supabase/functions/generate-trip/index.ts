@@ -9,7 +9,7 @@
 //   GENERATE_TRIP_MOCK  "1" bruker mock-agenten i stedet for Claude (prøving uten nøkkel)
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0'
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
-import { aiError, generateWithRetry, readClaudeResponse, TRIP_DRAFT_SCHEMA } from '../_shared/aiDraft.js'
+import { aiError, claimGeneration, generateWithRetry, readClaudeResponse, TRIP_DRAFT_SCHEMA } from '../_shared/aiDraft.js'
 import { validateTripRequest } from '../_shared/validate.js'
 import { buildMockDraft } from '../_shared/mockAgent.js'
 import seed from '../_shared/demo-trip.json' with { type: 'json' }
@@ -27,6 +27,7 @@ const STATUS: Record<string, number> = {
   INVALID_REQUEST: 400,
   AI_NOT_CONFIGURED: 503,
   AI_REFUSED: 422,
+  LIMIT_REACHED: 429,
   VALIDATION_FAILED: 422,
   AI_FAILED: 502,
 }
@@ -124,6 +125,18 @@ Deno.serve(async (req) => {
       const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
       if (!apiKey) return fail('AI_NOT_CONFIGURED')
       callModel = claudeCaller(apiKey)
+    }
+
+    // Grensen per bruker: tas rett før KI-en kalles, med brukerens egen innlogging, så databasen vet hvem det er.
+    // Ugyldige forespørsler og manglende oppsett har da ikke brukt noen plass.
+    const asUser = createClient(url, anonKey, {
+      global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const claim = await claimGeneration(asUser)
+    if (!claim.ok) {
+      if (claim.error) console.error('Kunne ikke sjekke grensen for utkast', claim.error)
+      return fail(claim.code!)
     }
 
     const result = await generateWithRetry(body, callModel, () => crypto.randomUUID())

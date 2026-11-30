@@ -102,7 +102,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
-- I live-modus er det ingen grense for hvor mange utkast en innlogget bruker kan be om. Det må på plass før en ekte API-nøkkel tas i bruk.
+- I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Grensen er testet i en lokal testdatabase, ikke i gruppens Supabase-prosjekt ennå.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.

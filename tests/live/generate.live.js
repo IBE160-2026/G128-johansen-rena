@@ -78,6 +78,30 @@ describe('generate-trip og lagring av utkast', { skip }, () => {
     }
   })
 
+  // Migrasjon 202611300001. Egen bruker, så de andre testene ikke bruker av grensen.
+  test('grensen for utkast: 10 plasser, så nei', async () => {
+    const email = `grense-${run}@example.com`
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
+    if (created.error) throw created.error
+    userIds.push(created.data.user.id)
+    const user = client()
+    const signIn = await user.auth.signInWithPassword({ email, password })
+    if (signIn.error) throw signIn.error
+    const answers = []
+    for (let i = 0; i < 11; i += 1) {
+      const { data, error } = await user.rpc('claim_ai_generation')
+      assert.equal(error, null)
+      answers.push(data)
+    }
+    assert.deepEqual(answers, [...Array(10).fill(true), false])
+    // med mock går funksjonen helt fram til grensen, og skal stoppe der
+    if (!mockSkip) {
+      const { status, body } = await invoke(user)
+      assert.equal(status, 429)
+      assert.equal(body?.error?.code, 'LIMIT_REACHED')
+    }
+  })
+
   test('kall uten innlogging avvises', async () => {
     const { status, body } = await invoke(client())
     assert.equal(status, 401)

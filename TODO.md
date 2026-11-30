@@ -22,14 +22,18 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 
 ### 1. Må gjøres nå
 
-- [ ] Bekrefte at et menneske har lest migrasjonene `202611290001`–`003` (kravet i [AGENTS.md](AGENTS.md)). De er kjørt, så feil rettes med en ny migrasjon
-- [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
+- [x] Migrasjonene `202611290001`–`003` er lest (bekreftet 30. november)
+- [ ] Lese migrasjonen `202611300001_ai_generation_limit.sql` (grensen på 10 utkast)
+- [ ] Kjøre migrasjonen med `npx supabase db push` **før** funksjonen legges ut
+- [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
+- [ ] Kjøre `npm run test:live`, som nå også prøver grensen
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
 - [ ] Bestemme om 2.1 og 2.4 skal settes til `done`
 
 ### 2. Før en ekte Claude-nøkkel
 
-- [ ] Grense for hvor mange utkast hver bruker kan be om (alle med e-post kan registrere seg)
+- [x] Grense på 10 utkast per bruker er bygget (ikke prøvd mot Supabase ennå)
+- [ ] Begrense hvem som kan registrere seg, og sette en kostnadsgrense hos Anthropic (en ny e-postadresse gir i dag 10 nye utkast)
 - [ ] Prøve en stor bestilling (lang tur, mange poster): 16 000 tokens og 60 sekunder per kall kan være for lite
 - [ ] Prøve det ekte kallet, og sjekke utkastene mot `validateTrip`
 - [ ] La KI-en få vite tekstgrensene i Utkast (500 tegn for beskrivelse og velkomstbeskjed), eller kutte tekstene ved lagring

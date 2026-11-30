@@ -1,3 +1,4 @@
+import { MAX_AI_DRAFTS_PER_USER } from './aiDraft.js'
 import { buildMockDraft } from './mockAgent.js'
 import { validateTrip, validateTripRequest } from './validate.js'
 
@@ -43,6 +44,7 @@ const FAILURE_TEXTS = {
   SAVE_FAILED: 'Utkastet ble laget, men vi fikk ikke lagret det. Beskrivelsen din er beholdt, så du kan prøve igjen.',
   VALIDATION_FAILED: 'KI-en klarte ikke å lage et utkast som holdt mål denne gangen. Beskrivelsen din er lagret, så du kan prøve igjen eller skrive den litt om.',
   AI_REFUSED: 'KI-en ville ikke lage en tur ut fra denne beskrivelsen. Skriv beskrivelsen om og prøv igjen.',
+  LIMIT_REACHED: `Du har brukt opp de ${MAX_AI_DRAFTS_PER_USER} utkastene du kan lage foreløpig. Beskrivelsen din er lagret.`,
   AI_NOT_CONFIGURED: 'KI-en er ikke satt opp ennå. Kontakt den som drifter appen. Beskrivelsen din er lagret.',
   UNAUTHORIZED: 'Du må være logget inn som arrangør for å lage en tur. Logg inn på nytt. Beskrivelsen din er lagret.',
   INVALID_REQUEST: 'Noe i skjemaet ble ikke godtatt. Gå tilbake og sjekk feltene. Beskrivelsen din er lagret.',
@@ -56,5 +58,5 @@ export function generateFailureText(code) {
 
 /** Om «Prøv igjen» gir mening for feilkoden (ikke når nettleseren ikke kan lagre, eller skjemaet må endres). */
 export function canRetryGenerate(code) {
-  return !['storage', 'INVALID_REQUEST', 'AI_NOT_CONFIGURED', 'UNAUTHORIZED'].includes(code)
+  return !['storage', 'LIMIT_REACHED', 'INVALID_REQUEST', 'AI_NOT_CONFIGURED', 'UNAUTHORIZED'].includes(code)
 }
