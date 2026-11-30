@@ -182,6 +182,7 @@ export function validateTrip(draft, req) {
 
 export const MIN_DESCRIPTION = 30
 export const MAX_DESCRIPTION = 4000
+export const MAX_DESTINATION = 200
 export const MAX_TEAMS = 6
 export const MAX_PARTICIPANTS = 1000
 export const MAX_POSTS = 100
@@ -201,7 +202,9 @@ export function validateTripRequest(req) {
   if (!isObject(req)) return { ok: false, issues: [{ path: '', message: 'Forespørselen mangler eller har feil format.' }] }
 
   const isInt = (v) => typeof v === 'number' && Number.isSafeInteger(v)
+  // Lengdegrensene gjelder teksten slik den kommer: den sendes uendret til KI-en, og en lang tekst koster penger
   if (!isText(req.destination)) add('destination', 'Skriv inn en destinasjon.')
+  else if (req.destination.length > MAX_DESTINATION) add('destination', `Destinasjonen kan ikke være lengre enn ${MAX_DESTINATION} tegn.`)
   const startOk = validDate(req.start_date)
   const endOk = validDate(req.end_date)
   if (!startOk) add('start_date', req.start_date ? 'Fra må være en gyldig dato (ÅÅÅÅ-MM-DD).' : 'Velg en fradato.')
@@ -219,7 +222,7 @@ export function validateTripRequest(req) {
   if (req.post_count !== undefined && (!isInt(req.post_count) || req.post_count < 1 || req.post_count > MAX_POSTS)) add('post_count', `Antall poster må være et helt tall fra 1 til ${MAX_POSTS}.`)
   const text = typeof req.description === 'string' ? req.description.trim() : ''
   if (text.length < MIN_DESCRIPTION) add('description', DESCRIPTION_HINT, 'TOO_SHORT')
-  else if (text.length > MAX_DESCRIPTION) add('description', `Beskrivelsen kan ikke være lengre enn ${MAX_DESCRIPTION} tegn.`)
+  else if (req.description.length > MAX_DESCRIPTION) add('description', `Beskrivelsen kan ikke være lengre enn ${MAX_DESCRIPTION} tegn.`)
 
   return issues.length === 0 ? { ok: true } : { ok: false, issues }
 }

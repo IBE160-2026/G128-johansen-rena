@@ -1,5 +1,7 @@
 # Rapport til Stian: 25.–26. november
 
+> **Historisk.** Rapporten viser status 26. november, før Supabase var satt opp. Status nå står i [SENSOR.md](../SENSOR.md), [TODO.md](../TODO.md) og [notatet fra Stian 29. november](til-kevin-2026-11-29.md).
+
 ## Kortversjonen
 
 - Hele kjerneflyten virker nå i **demomodus**: lag en tur, publiser den, spill den og følg opp underveis.
