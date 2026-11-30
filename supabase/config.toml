@@ -3,3 +3,8 @@ project_id = "blatur-ren"
 [db.seed]
 enabled = true
 sql_paths = ["./seed.sql"]
+
+# Story 2.4: generate-trip sjekker selv at kallet kommer fra en innlogget e-postbruker (ikke anonym),
+# så gatewayens JWT-sjekk (som ikke virker med de nye JWT-signeringsnøklene) er slått av.
+[functions.generate-trip]
+verify_jwt = false

@@ -13,7 +13,19 @@
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — avklar GPS-konflikten: malens README krever serververifisering, mens AD-6 holder posisjon kun på enheten
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — dokumenter hvordan autoritativ validering og atomisk lagring (AD-17) videreføres eller eksplisitt erstattes ved tilpasning til malen
 - [ ] 2026-11-11 [blatur-mal-gjennomgang – Codex QA](998-2026-11-11-22-19-11-blatur-mal-gjennomgang.md) — verifiser produksjonsbygg, mobilflyter og live Auth/RLS/Storage/sanntid med separate brukerøkter; fem hjelpetester er ikke integrasjonsgodkjenning
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — lag nytt Supabase-prosjekt og legg URL og publishable key i lokal `.env`
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — installer Supabase CLI og kjør `supabase login`
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — lag nytt Supabase-prosjekt og legg URL og publishable key i lokal `.env` (løst 2026-11-29)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — installer Supabase CLI og kjør `supabase login` (løst 2026-11-29)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2) (2.1 løst 2026-11-29; 2.4 står i nytt punkt)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — skaff Anthropic-nøkkel for å prøve det ekte Claude-kallet i 2.4
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — test innloggingen med magisk lenke for hånd i nettleseren, også med en utløpt eller brukt lenke (løst 2026-11-29 for vanlig innlogging; utløpt lenke står i nytt punkt)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`) (løst 2026-11-29, commit 27c52e0; det ekte Claude-kallet står i punktet om nøkkel)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — `service_role` får ikke rettigheter til tabeller fra senere migrasjoner; gjenta grant ved nye tabeller
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — velkomstsiden viser engelsk feiltekst når den magiske lenken feiler (utsatt i deferred-work.md)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv en utløpt eller brukt magisk lenke; innloggingssiden skal si at lenken er utløpt
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv Ny tur i live for hånd i nettleseren (med mock): skal ende på Mine turer med turen som «Utkast» (løst 2026-11-29, Stian testet i nettleseren)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — et Claude-utkast uten `post_count`/`team_count` kan i teorien ha null poster eller lag (utsatt i deferred-work.md)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — live-redigering av utkastet (2.5) og live-publisering med turkode (2.7) mangler (2.5 løst 2026-11-29, commit c161850; 2.7 står i nytt punkt)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — live-publisering med turkode (2.7 live) mangler
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv redigering av utkast i live for hånd (Mine turer → utkast → endre en post → last siden på nytt) (løst 2026-11-29, Stian testet i nettleseren)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — nettlesertestene dekker ikke live-modus (hvit side på Ny tur i live ble ikke fanget)
