@@ -110,3 +110,8 @@
 - [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — Stians PR #32 til #35 venter på at jeg leser og merger dem i rekkefølge; migrasjonene 202611290001 og 202611290002 (tilgang og rettigheter) skal leses av en til
 - [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — TODO.md på `todo-neste-steg` er utdatert etter Stians arbeid (Supabase finnes, 2.1, 2.4 og live-redigering er bygget) og må oppdateres før merging
 - [ ] 2026-11-30 [pull-stians-pr-er](960-2026-11-30-19-40-17-pull-stians-pr-er.md) — SENSOR.md, README og rapporten til Stian må oppdateres når #33 til #35 er merget
+- [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — før ekte Claude-nøkkel (PR #34): destinasjonen har ingen lengdegrense, og det er ingen grense per bruker, selv om alle med e-post kan registrere seg
+- [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — før ekte Claude-nøkkel: prøv en stor bestilling; 16 000 tokens og 60 sekunder per kall kan være for lite (ikke testet)
+- [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — sletteregelen i migrasjon 202611290003 kan omgås ved at arrangøren setter turen tilbake til utkast; må tettes før live-publisering
+- [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — KI-utkastet kjenner ikke tekstgrensene i Utkast (500 tegn for beskrivelse og beskjed), så lange tekster kan bare lagres etter forkorting
+- [ ] 2026-11-30 [gjennomgang-pr-32-35](959-2026-11-30-19-43-19-gjennomgang-pr-32-35.md) — lagring av et nytt utkast i live skjer i flere kall og kan etterlate et halvt utkast hvis nettet faller ut
