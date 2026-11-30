@@ -16,6 +16,19 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 - **Planleggingsdokumenter:** PRD, UX, arkitektur og epics/stories ligger i [planning-artifacts/](planning-artifacts/).
 - **QA:** Uavhengig QA i [OpenAI_QA/](OpenAI_QA/), og oppfølgingen av den i [planning-artifacts/qa-oppfolging-2026-10-28.md](planning-artifacts/qa-oppfolging-2026-10-28.md).
 
+## Live-modus med Supabase (Story 2.1)
+
+Live-modus slås på med `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` i `.env` (se `.env.example`). Bruk utviklingsprosjektet `tripbuilder-ai`, aldri «CharterFeber AI».
+
+1. **Supabase-prosjekt:** Under Authentication slår du på e-post (magisk lenke). Anonym innlogging trengs for deltakerne og for én av RLS-sjekkene.
+2. **Redirect-URL:** Legg `http://localhost:5173/**` (og Vercel-adressen + `/**`) til under Authentication → URL Configuration. Lenken fra innloggingen sender arrangøren til `/mine-turer`, og lenken fra innloggingen inne i en tur sender tilbake til `/t/<slug>`.
+3. **Migrasjoner:** `npx supabase link --project-ref <ref>` og deretter `npx supabase db push`. Seed (`supabase/seed.sql`) er bare for lokal bruk og kjøres ikke mot prosjektet.
+4. **RLS-test:** Sett `SUPABASE_SECRET_KEY` i `.env` (uten `VITE_`-prefiks) og kjør `npm run test:live`. Testen lager to arrangører med hver sin tur, sjekker at B ikke kan lese, endre eller slette turen til A, og at en anonym bruker ikke kan lage en tur. Den sletter testbrukerne og turene etterpå. Uten nøklene hoppes den over.
+
+Flyten i live: Start → «Lag en tur» → «Send lenke» → Mine turer (turene der du er arrangør) → «Logg ut». En tur lages med `status = 'draft'`, og arrangørraden i `trip_members` lages av en trigger i databasen.
+
+**Utsatt:** «Ny tur» er skjult på Mine turer i live-modus til Story 2.4. Live-oppretting av tur i skjermbildet, generering med Claude, live-redigering og live-publisering kommer i Story 2.4, 2.5 og 2.7.
+
 ## Medlemmer
 
 - Stian Knoll Johansen
