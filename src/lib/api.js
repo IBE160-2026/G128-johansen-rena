@@ -5,6 +5,7 @@ import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
+import { generateLiveWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -123,7 +124,17 @@ export async function removeRecord(table, id) {
 
 export { GENERATE_STEPS } from './generate.js'
 
-/** Lager et utkast fra en TripRequest (demo, Story 2.3; live kommer i 2.4). Se `generateDraft` i generate.js. */
-export function generateTrip(req, options) {
-  return generateDraft(req, seedDraft, options)
+/**
+ * Lager et utkast fra en TripRequest. Demo: mock-agenten (Story 2.3, `generateDraft` i generate.js).
+ * Live: Edge Function `generate-trip` (Story 2.4, se liveApi.js). Lagrer ingenting.
+ * Feil gis som `{ ok: false, error: { code, issues? } }`. Avbrutt `signal` gir en AbortError.
+ */
+export function generateTrip(req, options = {}) {
+  if (!supabase) return generateDraft(req, seedDraft, options)
+  return generateLiveWith(supabase, req, options)
+}
+
+/** Lagrer et validert utkast som en tur med `status = 'draft'` (Story 2.4, live). Se `saveDraftTripWith` i liveApi.js. */
+export function saveDraftTrip(draft, req) {
+  return saveDraftTripWith(supabase, draft, req, cryptoRandom)
 }

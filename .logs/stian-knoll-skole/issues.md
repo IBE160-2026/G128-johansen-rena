@@ -18,7 +18,10 @@
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2) (2.1 løst 2026-11-29; 2.4 står i nytt punkt)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — skaff Anthropic-nøkkel for å prøve det ekte Claude-kallet i 2.4
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — test innloggingen med magisk lenke for hånd i nettleseren, også med en utløpt eller brukt lenke (løst 2026-11-29 for vanlig innlogging; utløpt lenke står i nytt punkt)
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`)
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`) (løst 2026-11-29, commit 27c52e0; det ekte Claude-kallet står i punktet om nøkkel)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — `service_role` får ikke rettigheter til tabeller fra senere migrasjoner; gjenta grant ved nye tabeller
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — velkomstsiden viser engelsk feiltekst når den magiske lenken feiler (utsatt i deferred-work.md)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv en utløpt eller brukt magisk lenke; innloggingssiden skal si at lenken er utløpt
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — prøv Ny tur i live for hånd i nettleseren (med mock): skal ende på Mine turer med turen som «Utkast»
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — et Claude-utkast uten `post_count`/`team_count` kan i teorien ha null poster eller lag (utsatt i deferred-work.md)
+- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — live-redigering av utkastet (2.5) og live-publisering med turkode (2.7) mangler

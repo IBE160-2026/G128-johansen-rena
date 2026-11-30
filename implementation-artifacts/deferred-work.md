@@ -152,3 +152,7 @@
 - source_spec: `implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md`
   summary: RLS-sjekkene i `tests/live/` kjøres bare for hånd med `npm run test:live`, ikke i `npm test` eller CI.
   evidence: Funnet i review av 2.1. Bevisst valg for å holde secret key utenfor CI; bør stå i definisjonen av ferdig for stories som endrer migrasjoner.
+
+- source_spec: `implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md`
+  summary: Uten `post_count` eller `team_count` kan et Claude-utkast ha null poster eller lag og likevel passere `validateTrip`.
+  evidence: Funnet i review av 2.4 (maybe-false, ville vært medium). Prompten ber om 6 poster og omtrent ett lag per fire deltakere, men validatoren krever ikke minst én når antallet mangler. Avgjøres når det ekte Claude-kallet kan prøves.

@@ -30,3 +30,31 @@ Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2
 - Anthropic-nøkkel mangler; det ekte Claude-kallet i 2.4 kan ikke prøves før den finnes.
 - Velkomstsiden viser engelsk feiltekst fra den magiske lenken (utsatt i `deferred-work.md`).
 - `service_role` får ikke rettigheter til tabeller fra senere migrasjoner automatisk; gjenta grant hvis en ny tabell lages.
+
+## 2026-11-29 kl. 19:19 — StianKnollSkole
+
+### Oppgave
+Bygge Story 2.4: utkast genereres med Claude i Edge Function, med lagring av utkastet i live-modus.
+
+### Plan
+- `bmad-build` på ny branch `story-2-4-claude-edge-function` fra `story-2-1-magisk-lenke` (2.1 er ikke merget).
+- Valg fra Stian: Claude Sonnet 5.5, arrangøren havner på Mine turer etter generering, mock i Edge Function med `GENERATE_TRIP_MOCK=1` til vi har nøkkel, migrasjon og utlegging i implementeringen.
+- [Spesifikasjonen](../../implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md) (status `done`, med reviewlogg).
+
+### Resultat
+- Commit `27c52e0` på `story-2-4-claude-edge-function`.
+  - Edge Function `supabase/functions/generate-trip`: bare innloggede e-postbrukere, strukturert output fra `claude-sonnet-5-5`, ett nytt forsøk med `issues`, server-side fallback ved avslag, 60 s tidsgrense per kall. Skriver ingenting.
+  - Rene moduler `aiDraft.js` (prompt, skjema, normalisering, nytt forsøk, tolkning av svaret) og `draftRows.js`; kopier i `supabase/functions/_shared/` med `npm run sync:edge`.
+  - Lagring fra klienten (`liveApi.js`, `draftSave.js`) med opprydding ved feil, migrasjon `202611290003_story_2_4_draft_delete.sql` (arrangøren kan slette egne utkast).
+  - Live: «Ny tur» på Mine turer → beskrivelse → generering → Mine turer viser turen som «Utkast».
+- Supabase `tripbuilder-ai`: migrasjonen kjørt, `generate-trip` lagt ut (to ganger, siste med rettingene fra review), secret `GENERATE_TRIP_MOCK=1` satt. Lokal `.env` har samme flagg.
+- Verifisert: `npm test` 873/873, bygg grønt, ingen `ANTHROPIC` eller secret key i `dist/`, `npm run test:e2e` 42/42, `npm run test:live` 16/16. Uten mock og nøkkel svarer funksjonen `AI_NOT_CONFIGURED` (sjekket ved å fjerne secreten et øyeblikk). Databasen er tom etter testene.
+- Review med tre reviewere: 27 funn, 14 rettet, 1 utsatt i `deferred-work.md`, resten avvist med begrunnelse.
+- Sprint-status: 2.4 står som `review`.
+- Pushet og [PR #34](https://github.com/IBE160-2026/G128-johansen-rena/pull/34) laget med base `story-2-1-magisk-lenke` (må merges etter #33).
+
+### Åpne punkter
+- Det ekte Claude-kallet er ikke prøvd; krever Anthropic-nøkkel (`supabase secrets set ANTHROPIC_API_KEY=…` og fjern `GENERATE_TRIP_MOCK`).
+- Prøv Ny tur i live for hånd i nettleseren (med mock).
+- Uten `post_count`/`team_count` kan et Claude-utkast i teorien ha null poster eller lag (utsatt i `deferred-work.md`).
+- Live-redigering av utkastet (2.5) og live-publisering med turkode (2.7) mangler.

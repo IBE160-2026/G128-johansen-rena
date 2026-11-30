@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTrip } from '../context/TripContext.jsx'
 import DemoBanner from '../components/DemoBanner.jsx'
+import useSession from '../hooks/useSession.js'
 import { clearRequest, emptyForm, loadForm, saveForm, validateForm } from '../lib/tripRequest.js'
-import { generateTrip } from '../lib/api.js'
+import { generateTrip, saveDraftTrip } from '../lib/api.js'
 import { saveDraft } from '../lib/draftStore.js'
+import { canRetryGenerate, generateFailureText } from '../lib/generate.js'
 
 const storage = (() => { try { return window.localStorage } catch { return null } })()
 const safe = storage ?? { getItem: () => null, setItem: () => { throw new Error('ingen lagring') }, removeItem: () => {} }
@@ -12,22 +14,44 @@ const safe = storage ?? { getItem: () => null, setItem: () => { throw new Error(
 const STEP_LABELS = { plan: 'Planlegger turen', content: 'Lager innhold', check: 'Kontrollerer utkastet' }
 const STEPS = Object.keys(STEP_LABELS)
 
-// Story 2.2: skjema for en ny tur. Story 2.3: generering med mock-agenten.
+// Story 2.2: skjema for en ny tur. Story 2.3: generering med mock-agenten (demo, lagres i nettleseren).
 export default function NyTur() {
   const { isOrganizer } = useTrip()
+  if (!isOrganizer) return <Navigate to="/" replace />
+  const save = async (req, draft) => (saveDraft(safe, req, draft) ? { ok: true, to: '/utkast' } : { ok: false, code: 'storage' })
+  return <NyTurFlow save={save} note="Demo: KI-en er simulert, og destinasjonen er alltid prøveturens" />
+}
+
+// Story 2.4: Ny tur i live-modus. Krever innlogget e-postbruker; utkastet lagres som tur med status draft.
+export function LiveNyTur() {
+  const { session, loading } = useSession()
+  const location = useLocation()
+  if (loading) return <main className="center-screen"><div className="loader"/><p>Et øyeblikk …</p></main>
+  const user = session?.user
+  if (!user || user.is_anonymous || !user.email) return <Navigate to={`/logg-inn${location.hash}`} replace />
+  const save = async (req, draft) => {
+    const result = await saveDraftTrip(draft, req)
+    return result.ok ? { ok: true, to: '/mine-turer' } : { ok: false, code: result.error.code }
+  }
+  return <NyTurFlow save={save} />
+}
+
+/** Skjema, Genererer og feiltilstand. `save(req, draft)` lagrer utkastet og gir `{ ok, to }` eller `{ ok: false, code }`. */
+function NyTurFlow({ save, note }) {
   const [form, setForm] = useState(() => loadForm(safe))
   const [request, setRequest] = useState(null)
   const [errors, setErrors] = useState({})
   const [hint, setHint] = useState('')
   const [phase, setPhase] = useState('form') // form | working | failed
   const [step, setStep] = useState('plan')
-  const [failure, setFailure] = useState('generic') // generic | storage
+  const [failure, setFailure] = useState('') // feilkode fra genereringen eller lagringen
+  const [pending, setPending] = useState(null) // utkast som ble laget, men ikke lagret (SAVE_FAILED)
+  const [saving, setSaving] = useState(false) // lagringen er i gang: Avbryt er låst
   const refs = useRef({})
   const abortRef = useRef(null)
   const navigate = useNavigate()
   const { search } = useLocation()
   useEffect(() => () => { abortRef.current?.abort(); abortRef.current = null }, []) // forlater arrangøren siden, avbrytes genereringen
-  if (!isOrganizer) return <Navigate to="/" replace />
 
   function change(field, value) {
     const next = { ...form, [field]: value }
@@ -61,26 +85,51 @@ export default function NyTur() {
       const result = await generateTrip(req, { signal: controller.signal, onStep: setStep, fail })
       if (controller.signal.aborted) { abortRef.current = null; return }
       if (result.ok) {
-        if (saveDraft(safe, req, result.draft)) {
-          clearRequest(safe)
-          saveForm(safe, emptyForm())
-          abortRef.current = null
-          navigate('/utkast')
-          return
-        }
-        setFailure('storage') // utkastet ble laget, men nettleseren kunne ikke lagre det
-      } else {
-        setFailure('generic')
+        await store(req, result.draft)
+        return
       }
+      setFailure(result.error?.code ?? '')
       abortRef.current = null
       setPhase('failed')
     } catch (error) {
       abortRef.current = null
       if (error?.name === 'AbortError') return
       console.warn('Generering feilet', error)
-      setFailure('generic')
+      setFailure('')
       setPhase('failed')
     }
+  }
+
+  /** Lagrer utkastet. Feiler det, beholdes utkastet, så «Prøv igjen» bare lagrer på nytt (ingen ny generering). */
+  async function store(req, draft) {
+    setSaving(true)
+    let saved
+    try {
+      saved = await save(req, draft)
+    } catch (error) {
+      console.warn('Lagring feilet', error)
+      saved = { ok: false, code: 'SAVE_FAILED' }
+    } finally {
+      setSaving(false)
+    }
+    abortRef.current = null
+    if (saved.ok) {
+      clearRequest(safe)
+      saveForm(safe, emptyForm())
+      setPending(null)
+      navigate(saved.to)
+      return
+    }
+    setPending(draft)
+    setFailure(saved.code)
+    setPhase('failed')
+  }
+
+  async function retrySave() {
+    if (saving || !pending) return
+    setStep('check')
+    setPhase('working')
+    await store(request, pending)
   }
 
   function cancel() { // Avbryt under generering: beskrivelsen er uendret lagret
@@ -92,6 +141,7 @@ export default function NyTur() {
   function backToForm() {
     clearRequest(safe)
     setRequest(null)
+    setPending(null)
     setPhase('form')
   }
 
@@ -122,9 +172,10 @@ export default function NyTur() {
                 </li>
               ))}
             </ol>
-            <p className="muted">Demo: KI-en er simulert, og destinasjonen er alltid prøveturens</p>
+            <p>Ikke lukk siden, dette tar litt tid.</p>
+            {note && <p className="muted">{note}</p>}
             <button type="button" className="button gold role-button" disabled>Lag utkast</button>
-            <button type="button" className="button role-button outline" onClick={cancel}>Avbryt</button>
+            <button type="button" className="button role-button outline" onClick={cancel} disabled={saving}>Avbryt</button>
           </div>
         </main>
       </>
@@ -139,8 +190,9 @@ export default function NyTur() {
           <div className="start-panel">
             <span className="eyebrow">NY TUR</span>
             <h1>Utkastet ble ikke laget</h1>
-            <p role="alert">{failure === 'storage' ? 'Utkastet ble laget, men nettleseren fikk ikke lagret det. Frigjør plass i nettleseren eller prøv en annen nettleser. Beskrivelsen din er beholdt.' : 'Noe gikk galt da vi lagde utkastet. Beskrivelsen din er lagret, så du kan prøve igjen.'}</p>
-            {failure !== 'storage' && <button type="button" className="button gold role-button" onClick={() => generate(request)}>Prøv igjen</button>}
+            <p role="alert">{generateFailureText(failure)}</p>
+            {canRetryGenerate(failure) && <button type="button" className="button gold role-button" onClick={() => (failure === 'SAVE_FAILED' && pending ? retrySave() : generate(request))}>Prøv igjen</button>}
+            {failure === 'UNAUTHORIZED' && <Link className="button gold role-button" to="/logg-inn">Logg inn</Link>}
             <button type="button" className="button role-button outline" onClick={backToForm}>Rediger beskrivelsen</button>
             <Link className="text-link" to="/mine-turer">Til Mine turer</Link>
           </div>
