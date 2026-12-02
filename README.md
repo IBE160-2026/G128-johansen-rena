@@ -6,9 +6,9 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 > **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
 
-## Status (30. november 2026)
+## Status (2. desember 2026)
 
-- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen og redigering av utkastet. KI-en er fortsatt simulert (det ekte kallet er ikke prøvd), og live-publisering mangler. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode (migrasjonen `202612020001` må leses og kjøres først). KI-en er fortsatt simulert (det ekte kallet er ikke prøvd), og å bli med på turen med kode i appen mangler (Story 3.1). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
@@ -39,7 +39,7 @@ I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonne
 
 Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av teksten slik den sendes. Etter en endring i reglene må funksjonen legges ut på nytt (steg 2) før den gjelder i Supabase.
 
-**Utsatt:** Publisering og turkode i live (Story 2.7) og å bli med med kode (Story 3.1). Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
+**Utsatt:** Å bli med med kode (Story 3.1). Publisering i live: se Story 2.7 under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
 ## Redigering av utkast i live-modus (Story 2.5)
 
@@ -49,7 +49,17 @@ Endringer lagres uten lagre-knapp: etter en kort pause sendes bare radene som er
 
 `npm run test:live` kjører også `tests/live/draftEdit.live.js` (arrangøren henter og endrer sitt utkast, en annen arrangør får ingen rad og kan ikke endre, og en publisert tur hentes ikke som utkast).
 
-**Utsatt:** Publisering i live (knappen er deaktivert med «Publisering kommer i neste steg», Story 2.7). Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Det legges ikke til eller slettes programposter, poster eller lag.
+**Utsatt:** Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Det legges ikke til eller slettes programposter, poster eller lag.
+
+## Publisering i live-modus (Story 2.7)
+
+Publiser på `/utkast/<slug>` er aktiv når utkastet er uten feil og alle endringer er lagret (ingen felt med «Ikke lagret», og ingen lagring som venter, pågår eller har feilet). Arrangøren bekrefter, og RPC-en `publish_trip` lager en turkode på 6 tegn i databasen, lagrer bcrypt-hashen i `private.trip_access` og setter `status = 'published'`. Deretter vises delingssiden `/del/<slug>` med turkode, lenke (`/t/<slug>?kode=…`) og QR-kode, som i demo. Mine turer viser «Del» på publiserte turer. Destinasjonen er fortsatt hemmelig til arrangøren trykker «Vis destinasjon» i Admin.
+
+1. **Migrasjon:** `supabase/migrations/202612020001_story_2_7_publish.sql` skal leses av et menneske før den kjøres med `npx supabase db push`. Den legger til `publish_trip`, `get_join_code`, kolonnen `private.trip_access.code` og en trigger på `trips`: en publisert tur kan ikke settes tilbake til utkast (og kan derfor ikke slettes), og et utkast kan bare publiseres med `publish_trip`.
+2. **Avvik fra arkitekturen:** Turkoden lagres også i klartekst (`private.trip_access.code`) ved siden av hashen, så delingssiden kan vise den igjen (beslutning 2026-12-02). Tabellen kan ikke leses av klienten; bare turens arrangør får koden via `get_join_code`.
+3. **Live-test:** `npm run test:live` kjører også `tests/live/publish.live.js` (en annen arrangør får `NOT_FOUND`, direkte oppdatering av status avvises begge veier, en ny tur kan ikke settes inn som publisert (migrasjon `202612020002`), ny publisering gir `ALREADY_PUBLISHED`, en publisert tur kan ikke slettes, og en anonym bruker blir med med riktig kode, men ikke med feil kode). `draftEdit.live.js` og `generate.live.js` publiserer nå med `publish_trip`, så de krever også migrasjonen.
+
+**Utsatt:** Avpublisering, sletting av publiserte turer og ny turkode. Deltakere kan bli med via skjemaet fra malen på `/t/<slug>` (anonym innlogging og `join_trip`), men flyten er ikke gjennomgått som Story 3.1 ennå, og koden må skrives med store bokstaver. Ingen grense på antall forsøk med feil kode. Slugen står i lenken og hjelper ikke mot gjetting. Bare bcrypt gjør hvert forsøk tregt, og hvert forsøk koster serveren én bcrypt-runde. Et utkast som er halvt lagret når nettet faller ut under generering, ryddes ikke (eget punkt i TODO).
 
 ## Medlemmer
 

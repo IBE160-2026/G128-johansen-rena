@@ -136,7 +136,7 @@
   summary: Delingssiden, publiseringsknappen, Mine turer, turkoden på velkomstsiden og koblingen av `slug` i TripContext har ingen komponenttester.
   evidence: Ingen DOM-testoppsett. `publish.js` og `demoStore.js` er testet som rene funksjoner; flyten er sjekket i headless Chrome på 390 px.
 - source_spec: `implementation-artifacts/spec-2-7-arrangoren-publiserer-turen.md`
-  summary: Publisering i live-modus er ikke bygget, og publiserte demoturer kan ikke avpubliseres eller slettes.
+  summary: Publiserte demoturer kan ikke avpubliseres eller slettes. (Publisering i live er bygget i `spec-2-7-live-publisering.md`.)
   evidence: Bevisst avgrensning i spec (beslutning 11 og «Never»). Gamle publiserte turer tar plass i localStorage.
 - source_spec: `implementation-artifacts/spec-2-7-arrangoren-publiserer-turen.md`
   summary: Er oversikten over publiserte turer ødelagt, overskrives den ved neste publisering, og eldre turer forsvinner fra Mine turer. Delvis ødelagte turer (for eksempel uten turkode) oppdages ikke.
@@ -163,3 +163,16 @@
 - source_spec: `implementation-artifacts/spec-2-5-live-redigering-av-utkast.md`
   summary: Autolagringen i live (`useDraftAutosave`) og live-varianten av Utkast har ingen komponenttester.
   evidence: Ingen DOM-testoppsett. `draftSync.js` og `liveApi.js` er testet som rene funksjoner og med falsk klient; mot databasen dekkes de av `tests/live/draftEdit.live.js`.
+
+- source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
+  summary: Publiserte turer i live kan ikke avpubliseres eller slettes, og turkoden kan ikke byttes.
+  evidence: Bevisst avgrensning i spec («Never»). Triggeren på `trips` avviser `published` → `draft`, så `trips_delete` treffer aldri en publisert tur.
+- source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
+  summary: Ingen grense på antall forsøk med feil turkode i `join_trip`.
+  evidence: Design Notes i spec. Koden er 6 tegn (32^6). Slugen står i lenken og gir ikke vern. Bare bcrypt gjør hvert forsøk tregt, og anonym innlogging gjør skriptede forsøk billige, så hvert forsøk koster også serveren en bcrypt-runde.
+- source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
+  summary: Publiseringsflyten i live (`LiveDraft`, `settle` i `useDraftAutosave`) og `LiveDel` har ingen komponenttester.
+  evidence: Ingen DOM-testoppsett. `publishTripWith` og `loadShareWith` er testet med falsk klient; RPC, trigger og `join_trip` dekkes av `tests/live/publish.live.js`.
+- source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
+  summary: En gammel redigeringsfane (`/utkast/<slug>`) lagrer fortsatt endringer etter at turen er publisert i en annen fane.
+  evidence: Review 2026-12-02 (Blind Hunter). `saveDraftChangesWith` filtrerer bare på id, og arrangøren har lov å endre en publisert tur (AD-13, Epic 5). Endringene går rett til deltakerne uten at fanen vet at turen er publisert. Henger sammen med AD-16 (Realtime), som er utsatt.

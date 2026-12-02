@@ -6,7 +6,8 @@ import DraftEditor from '../components/DraftEditor.jsx'
 import useSession from '../hooks/useSession.js'
 import useDraftAutosave from '../hooks/useDraftAutosave.js'
 import { clearDraft, isCurrentDraft, loadDraft, saveDraft } from '../lib/draftStore.js'
-import { canPublish, loadDraftTrip, publishDraft, saveDraftChanges } from '../lib/api.js'
+import { canPublish, loadDraftTrip, publishDraft, publishDraftTrip, saveDraftChanges } from '../lib/api.js'
+import { livePublishState, runLivePublish } from '../lib/livePublish.js'
 
 const storage = (() => { try { return window.localStorage } catch { return null } })()
 const safe = storage ?? { getItem: () => null, setItem: () => { throw new Error('ingen lagring') } }
@@ -114,14 +115,45 @@ export function LiveUtkast() {
 }
 
 function LiveDraft({ initial }) {
-  const { draft, update, held, status, retry } = useDraftAutosave(initial, saveDraftChanges)
+  const { draft, update, held, status, pending, retry, settle } = useDraftAutosave(initial, saveDraftChanges)
+  const navigate = useNavigate()
+  const [publishing, setPublishing] = useState(false)
+  const [published, setPublished] = useState(false) // en annen fane har publisert turen: siden blir skrivebeskyttet
+  const [publishError, setPublishError] = useState(null)
   const heldCount = Object.values(held).reduce((n, list) => n + list.length, 0)
   const statusText = [LIVE_STATUS[status] ?? '', heldCount > 0 ? `${heldCount} felt er ikke lagret.` : ''].filter(Boolean).join(' ')
   const saveError = status === 'error'
     ? <div className="draft-save-error"><p className="field-error" role="alert">Endringen ble ikke lagret. Sjekk nettet og prøv igjen.</p><button type="button" className="button outline small" onClick={retry}>Prøv igjen</button></div>
     : status === 'gone' ? <p className="field-error" role="alert">Endringen ble ikke lagret. Utkastet finnes ikke lenger, eller du har ikke tilgang. Last siden på nytt.</p> : null
+  const { allowed: publishAllowed, note: publishNote } = livePublishState({ draft, pending, status, heldCount, publishing, published })
+  const sharePath = `/del/${encodeURIComponent(draft.trip.slug)}`
+
+  /** Lagrer det som venter, ber om bekreftelse og publiserer (Story 2.7 live). Utkastet beholdes ved feil. */
+  async function publish() {
+    if (!publishAllowed) return
+    setPublishError(null)
+    setPublishing(true)
+    try {
+      const outcome = await runLivePublish({
+        settle,
+        confirm: () => window.confirm('Publisere turen? Den får turkode, lenke og QR-kode. Du kan ikke angre publiseringen. Destinasjonen er fortsatt hemmelig for deltakerne til du viser den i Admin.'),
+        publish: publishDraftTrip,
+      })
+      if (outcome === 'published') { navigate(sharePath, { replace: true }); return }
+      if (outcome === 'cancelled') return
+      if (outcome === 'unsaved') setPublishError('Alle endringer må være lagret og uten feil før turen kan publiseres.')
+      else if (outcome === 'ALREADY_PUBLISHED') {
+        setPublished(true)
+        setPublishError(<>Turen er alt publisert. <Link className="text-link" to={sharePath}>Til delingssiden</Link></>)
+      } else if (outcome === 'NOT_FOUND') setPublishError('Fant ikke turen, eller du har ikke tilgang. Last siden på nytt.')
+      else setPublishError('Kunne ikke publisere. Prøv igjen.')
+    } finally {
+      setPublishing(false)
+    }
+  }
+
   return (
-    <DraftEditor draft={draft} update={update} held={held} intro="Endringer lagres med en gang." readOnly={status === 'gone'}
-      saveStatus={statusText} saveError={saveError} publishAllowed={false} onPublish={() => {}} publishNote="Publisering kommer i neste steg" />
+    <DraftEditor draft={draft} update={update} held={held} intro="Endringer lagres med en gang." readOnly={status === 'gone' || publishing || published}
+      saveStatus={statusText} saveError={saveError} publishAllowed={publishAllowed} onPublish={publish} publishNote={publishNote} publishError={publishError} />
   )
 }
