@@ -181,8 +181,8 @@ export function validateTrip(draft, req) {
 }
 
 /**
- * Lengste tekst per felt, i tegn. Kilden for KI-prompten, kontrollen av KI-utkast og `TRIP_TEXT_LIMITS` i Utkast.
- * Andre steder (Admin-fanene, draftRows.js og draftSync.js) bruker de samme verdiene, men skriver dem selv.
+ * Lengste tekst per felt, i tegn. Den eneste kilden: KI-prompten, kontrollen av KI-utkast, `TRIP_TEXT_LIMITS` i Utkast,
+ * Admin-fanene (`maxLength`), `draftRows.js` (kutting ved lagring) og `draftSync.js` (kontroll før lagring) bruker den.
  * Turens beskrivelse og velkomstbeskjed har appens grense (500, som i Admin). Resten speiler CHECK-begrensningene
  * i `supabase/migrations/202610280001_initial.sql` (turnavn 120, lagnavn 80, titler 120, beskrivelser 1000).
  */

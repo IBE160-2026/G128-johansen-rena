@@ -306,3 +306,12 @@ test('TRIP_TEXT_LIMITS i Utkast bygger på TEXT_LIMITS med samme verdier som fø
   assert.deepEqual(TRIP_TEXT_LIMITS, { name: 120, description: 500, announcement: 500 })
   assert.deepEqual(TRIP_TEXT_LIMITS, TEXT_LIMITS.trip)
 })
+
+test('Admin-fanene, draftRows og draftSync bruker TEXT_LIMITS, ikke innskrevne tall', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['src/components/admin/OverviewTab.jsx', 'src/components/admin/ProgramTab.jsx', 'src/components/admin/CheckpointsTab.jsx']) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /maxLength="\d+"/, f)
+  }
+  assert.doesNotMatch(readFileSync('src/lib/draftRows.js', 'utf8'), /clip\([^)]*,\s*(80|120|200|500|1000)\)/)
+  assert.doesNotMatch(readFileSync('src/lib/draftSync.js', 'utf8'), /text\(\d+,\s*\d+,/)
+})

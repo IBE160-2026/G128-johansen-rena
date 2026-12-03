@@ -1,4 +1,5 @@
 import { areaError, TRIP_TEXT_LIMITS } from './draftEdit.js'
+import { TEXT_LIMITS } from './validate.js'
 
 /**
  * Finner hva som er endret mellom to utkast og gir patcher per tabell og rad (Story 2.5 live, AD-17).
@@ -42,14 +43,14 @@ const RULES = {
     theme: (v) => (isObject(v) && typeof v.accent === 'string' && typeof v.icon === 'string' ? null : 'Temaet mangler aksentfarge eller symbol.'),
   },
   program_items: {
-    title: text(1, 120, 'Tittelen'),
-    description: text(0, 1000, 'Beskrivelsen'),
+    title: text(1, TEXT_LIMITS.program_items.title, 'Tittelen'),
+    description: text(0, TEXT_LIMITS.program_items.description, 'Beskrivelsen'),
     event_date: (v) => (validDate(v) ? null : 'Datoen må være gyldig.'),
     start_time: (v) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? null : 'Klokkeslettet må være på formen TT:MM.'),
   },
   checkpoints: {
-    title: text(1, 120, 'Tittelen'),
-    description: text(1, 1000, 'Beskrivelsen'),
+    title: text(1, TEXT_LIMITS.checkpoints.title, 'Tittelen'),
+    description: text(1, TEXT_LIMITS.checkpoints.description, 'Beskrivelsen'),
     points: (v) => (Number.isInteger(v) && v >= 0 && v <= 500 ? null : 'Poeng må være et helt tall fra 0 til 500.'),
     radius_m: (v) => (Number.isInteger(v) && v >= 1 && v <= INT4_MAX ? null : 'Radius må være et helt antall meter, minst 1.'),
     latitude: (v) => (isNum(v) && Math.abs(v) <= 90 ? null : 'Breddegrad må være et tall mellom -90 og 90.'),
@@ -57,7 +58,7 @@ const RULES = {
     requires_location: (v) => (typeof v === 'boolean' ? null : 'Stedskravet må være på eller av.'),
   },
   teams: {
-    name: text(1, 80, 'Lagnavnet'),
+    name: text(1, TEXT_LIMITS.teams.name, 'Lagnavnet'),
     emoji: (v) => (typeof v === 'string' ? null : 'Emojien må være tekst.'),
   },
 }

@@ -80,8 +80,8 @@ development_status:
   epic-5-retrospective: done
 
   # Arbeidsmøtet 2026-12-03: bare 6.1 bygges, etter deploy og test på telefon. 6.2 og 6.3 er utsatt arbeid (deferred-work.md) og blir stående i backlog
-  epic-6: backlog
-  6-1-arrangøren-regenererer-én-post: backlog
+  epic-6: in-progress
+  6-1-arrangøren-regenererer-én-post: ready-for-dev
   6-2-arrangøren-regenererer-en-dag-eller-en-programpost: backlog
   6-3-ki-forslag-på-en-publisert-tur: backlog
   epic-6-retrospective: optional

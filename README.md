@@ -145,7 +145,7 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 2. `npm run test:live` mot `tripbuilder-ai`. Resultatet og koblingen til tilgangskravene står i [docs/maalinger/tilgangstest-live-2026-12-03.md](docs/maalinger/tilgangstest-live-2026-12-03.md).
 3. Første innlogging: en invitert arrangør åpner lenken i invitasjonseposten, havner på Vercel-adressen og er logget inn.
 4. På Vercel-adressen: en invitert arrangør logger inn og kommer tilbake til adressen, en ikke-invitert adresse får invitasjonsmeldingen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
-5. Flyten fra Story 7.1 (testprotokollen i [SENSOR.md](SENSOR.md)) gjøres for hånd på to mobiler.
+5. Flyten i live gjøres for hånd på to mobiler etter [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md), som er live-utgaven av testprotokollen i [SENSOR.md](SENSOR.md).
 
 ## CAPTCHA (Turnstile) på innlogging i live
 
