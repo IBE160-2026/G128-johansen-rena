@@ -1,5 +1,6 @@
 // Kjører alle migrasjonene i supabase/migrations/ mot en tom Postgres i minnet (PGlite), og prøver join_trip med
-// lagplassering (Story 3.1) og publikasjonen for sanntid. Supabase-objektene migrasjonene bruker (auth, storage,
+// lagplassering (Story 3.1), publikasjonen for sanntid, og innsendinger, godkjenning, poeng, lag og bilder (samme
+// scenario som tests/live/submissions.live.js, men uten lagrings-API-et, filtyper og sanntid). Supabase-objektene migrasjonene bruker (auth, storage,
 // rollene) er enkle stubber, så testen erstatter ikke `npm run test:live`. Den viser at migrasjonene går gjennom på en
 // ren database (AD-8) og at SQL-en gjør det den skal, før noe kjøres mot Supabase.
 //
@@ -10,6 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import { teamScores } from '../src/lib/scoring.js'
 
 const dir = process.argv[2] ?? 'supabase/migrations'
 
@@ -24,6 +26,7 @@ async function freshDb() {
     create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
     alter table storage.objects enable row level security;
+    grant select, insert, update, delete on storage.objects to authenticated;
     create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;
     grant usage on schema auth, public, storage to anon, authenticated, service_role;
     grant execute on all functions in schema auth to anon, authenticated;
@@ -102,3 +105,117 @@ assert.equal(defs.length, 1); assert.equal(defs[0].prosecdef, true); assert.ok(d
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1`)).rows.map((r) => r.tablename)
 assert.deepEqual(pub, ['checkpoints', 'photos', 'program_items', 'submissions', 'teams', 'trip_members', 'trips']); ok(`supabase_realtime har: ${pub.join(', ')}`)
 assert.ok(!pub.includes('trip_access')); ok('private.trip_access er ikke med')
+
+// Innsendinger, godkjenning, poeng, lag og bilder
+for (let i = 13; i <= 17; i++) await db.exec(`insert into auth.users values ('${uid(i)}')`)
+const [arr, p1, p2, p3, q] = [13, 14, 15, 16, 17].map(uid)
+const rows = (user, sql, params) => as(user, sql, params)
+const fails = (user, sql, params, label, pattern = /./) => assert.rejects(as(user, sql, params), pattern, label)
+const rebus = await newTrip(arr, 'rebus', 'Rebustur')
+const [t1, t2, c1, c2] = [0, 0, 0, 0].map(() => crypto.randomUUID())
+await rows(arr, `insert into public.teams (id, trip_id, name, color) values ($1, $3, 'Lag 1', 'team-1'), ($2, $3, 'Lag 2', 'team-2')`, [t1, t2, rebus])
+await rows(arr, `insert into public.checkpoints (id, trip_id, title, description, points, latitude, longitude, position) values ($1, $3, 'Broen', 'Ta bilde', 10, 47.5, 19.04, 1), ($2, $3, 'Markedet', 'Ta bilde', 15, 47.49, 19.06, 2)`, [c1, c2, rebus])
+await rows(arr, `select public.publish_trip($1)`, [rebus])
+const [{ code: rebusCode }] = await rows(arr, `select public.get_join_code($1) as code`, [rebus])
+for (const [p, name] of [[p1, 'Deltaker en'], [p2, 'Deltaker to'], [p3, 'Deltaker tre']]) await rows(p, `select public.join_trip('rebus', $1, $2)`, [rebusCode, name])
+await rows(q, `select public.join_trip('budapest', $1, 'Utenfor')`, [code]) // med på en annen tur
+for (const [p, t] of [[p1, t1], [p2, t2], [p3, t1]]) assert.equal((await rows(arr, `update public.trip_members set team_id = $1 where trip_id = $2 and user_id = $3 returning id`, [t, rebus, p])).length, 1)
+ok('arrangøren setter lagene')
+
+const file = async (user, folder = user) => {
+  const name = `${rebus}/${folder}/${crypto.randomUUID()}.jpg`
+  await rows(user, `insert into storage.objects (bucket_id, name) values ('trip-media', $1)`, [name])
+  return name
+}
+const INSERT = `insert into public.submissions (trip_id, team_id, checkpoint_id, submitted_by, note, storage_path, status) values ($1, $2, $3, $4, $5, $6, $7) returning id, status`
+const send = (user, { team, post, by = user, note = 'Vi klarte det!', path, status = 'pending' }) => rows(user, INSERT, [rebus, team, post, by, note, path, status])
+
+assert.equal((await rows(p1, `select id from public.checkpoints where trip_id = $1`, [rebus])).length, 0)
+const early = await file(p1)
+await fails(p1, INSERT, [rebus, t1, c1, p1, 'Vi klarte det!', early, 'pending'], 'før visning', /row-level security/)
+// Sperren kommer fra regelen i 202611260001 (5.3): den slår opp posten, og deltakeren får ikke lese poster før
+// destinasjonen vises. Uten den migrasjonen går innsendingen gjennom. Appen holder Rebus lukket til da (Rebus.jsx).
+ok('før destinasjonen vises, ser deltakeren ingen poster og kan ikke sende inn')
+await rows(arr, `update public.trips set destination_revealed = true where id = $1`, [rebus])
+assert.equal((await rows(p1, `select id from public.checkpoints where trip_id = $1`, [rebus])).length, 2); ok('etter visning ser deltakeren postene')
+
+await fails(p1, `insert into storage.objects (bucket_id, name) values ('trip-media', $1)`, [`${rebus}/${p2}/x.jpg`], 'andres mappe', /row-level security/)
+await fails(q, `insert into storage.objects (bucket_id, name) values ('trip-media', $1)`, [`${rebus}/${q}/x.jpg`], 'annen tur', /row-level security/)
+ok('lagringen: andres mappe og en annen tur avvises (filtype prøves bare i live)')
+
+const firstPath = await file(p1)
+const [first] = await send(p1, { team: t1, post: c1, path: firstPath })
+assert.equal(first.status, 'pending'); ok('en deltaker sender inn for eget lag')
+const path2 = await file(p1)
+for (const [label, row] of [
+  ['annet lag', { team: t2, post: c2, path: path2 }], ['som godkjent', { team: t1, post: c2, path: path2, status: 'approved' }],
+  ['i navnet til en annen', { team: t1, post: c2, path: path2, by: p2 }], ['uten bilde', { team: t1, post: c2, path: null }],
+  ['bilde i andres mappe', { team: t1, post: c2, path: `${rebus}/${p2}/x.jpg` }], ['for kort notat', { team: t1, post: c2, path: path2, note: 'ab' }],
+]) await assert.rejects(send(p1, row), /row-level security/, label)
+await assert.rejects(send(p3, { team: t1, post: c1, path: await file(p3) }), /duplicate key|unique/, 'to ventende på samme post')
+ok('innsendinger som bryter reglene, avvises (6 tilfeller og dobbel innsending)')
+
+assert.equal((await rows(p2, `select name from storage.objects where name = $1`, [firstPath])).length, 1)
+assert.equal((await rows(q, `select name from storage.objects where name like $1`, [`${rebus}/%`])).length, 0)
+ok('bildene kan leses av turens deltakere, ikke av andre')
+for (const table of ['submissions', 'photos', 'team_scores', 'trip_members', 'checkpoints']) assert.equal((await rows(q, `select trip_id from public.${table} where trip_id = $1`, [rebus])).length, 0, table)
+assert.equal((await rows(uid(1), `select id from public.submissions where trip_id = $1`, [rebus])).length, 0)
+ok('en annen tur (deltaker og arrangør) ser ingen innsendinger, bilder, poeng, medlemmer eller poster')
+
+assert.equal((await rows(p1, `update public.submissions set status = 'approved' where id = $1 returning id`, [first.id])).length, 0)
+await fails(arr, `update public.submissions set note = 'Endret' where id = $1`, [first.id], 'notat', /permission denied/)
+await fails(arr, `update public.submissions set team_id = $2 where id = $1`, [first.id, t2], 'lag', /permission denied/)
+ok('bare arrangøren avgjør, og bare status og begrunnelse kan endres')
+
+const [rejected] = await rows(arr, `update public.submissions set status = 'rejected', rejection_reason = 'Bildet er uskarpt' where id = $1 returning status, rejection_reason`, [first.id])
+assert.deepEqual(rejected, { status: 'rejected', rejection_reason: 'Bildet er uskarpt' })
+await fails(arr, `update public.submissions set status = 'approved' where id = $1`, [first.id], 'avgjort', /allerede avgjort/)
+const [retry] = await send(p3, { team: t1, post: c1, note: 'Nytt forsøk', path: await file(p3) })
+ok('avvisning med begrunnelse kan ikke skrives om, og laget kan sende på nytt')
+
+const [approved] = await rows(arr, `update public.submissions set status = 'approved', rejection_reason = 'Skal ikke lagres' where id = $1 returning status, rejection_reason`, [retry.id])
+assert.deepEqual(approved, { status: 'approved', rejection_reason: null })
+const read = async (user) => Object.fromEntries(await Promise.all(['teams', 'checkpoints', 'submissions'].map(async (t) => [t, await rows(user, `select * from public.${t} where trip_id = $1`, [rebus])])))
+const dbScores = async (user) => new Map((await rows(user, `select team_id, points, completed from public.team_scores where trip_id = $1`, [rebus])).map((r) => [r.team_id, { points: r.points, completed: r.completed }]))
+const seen = await read(p2)
+assert.deepEqual(await dbScores(p2), teamScores(seen.teams, seen.checkpoints, seen.submissions))
+assert.deepEqual((await dbScores(p2)).get(t1), { points: 10, completed: 1 })
+ok('godkjenning fjerner begrunnelsen, og team_scores gir samme poeng som teamScores i appen')
+
+await fails(arr, `delete from public.checkpoints where id = $1`, [c1], 'slett post', /foreign key|violates/)
+await rows(arr, `update public.checkpoints set status = 'deactivated' where id = $1`, [c1])
+assert.deepEqual((await dbScores(p1)).get(t1), { points: 10, completed: 1 })
+ok('en post med innsendinger kan ikke slettes, men deaktiveres, og poengene blir stående')
+
+await rows(arr, `update public.checkpoints set status = 'deactivated' where id = $1`, [c2])
+const path3 = await file(p2)
+await assert.rejects(send(p2, { team: t2, post: c2, path: path3 }), /row-level security/, 'deaktivert')
+await rows(arr, `update public.checkpoints set status = 'active' where id = $1`, [c2])
+await send(p2, { team: t2, post: c2, path: path3 })
+ok('en deaktivert post tar ikke imot innsendinger, og tar imot igjen når den aktiveres')
+
+assert.equal((await rows(p3, `update public.trip_members set team_id = $1 where trip_id = $2 and user_id = $3 returning id`, [t2, rebus, p3])).length, 0)
+await rows(arr, `update public.trip_members set team_id = $1 where trip_id = $2 and user_id = $3`, [t2, rebus, p3])
+assert.equal((await db.query(`select team_id from public.submissions where id = $1`, [retry.id])).rows[0].team_id, t1)
+assert.deepEqual((await dbScores(p3)).get(t1), { points: 10, completed: 1 })
+ok('bare arrangøren flytter deltakere, og innsendingene blir hos laget som sendte dem')
+
+const photo = async (user) => {
+  const path = await file(user)
+  const [row] = await rows(user, `insert into public.photos (trip_id, uploaded_by, storage_path) values ($1, $2, $3) returning id, storage_path`, [rebus, user, path])
+  return row
+}
+const mine = await photo(p2)
+await fails(p1, `insert into public.photos (trip_id, uploaded_by, storage_path) values ($1, $2, $3)`, [rebus, p1, `${rebus}/${p2}/y.jpg`], 'andres fil', /row-level security/)
+await fails(q, `insert into public.photos (trip_id, uploaded_by, storage_path) values ($1, $2, $3)`, [rebus, q, `${rebus}/${q}/y.jpg`], 'annen tur', /row-level security/)
+assert.equal((await rows(p1, `delete from public.photos where id = $1 returning id`, [mine.id])).length, 0)
+assert.equal((await rows(p1, `delete from storage.objects where name = $1 returning name`, [mine.storage_path])).length, 0)
+const own = await photo(p2)
+assert.equal((await rows(p2, `delete from public.photos where id = $1 returning id`, [own.id])).length, 1)
+assert.equal((await rows(arr, `delete from public.photos where id = $1 returning id`, [mine.id])).length, 1)
+assert.equal((await rows(arr, `delete from storage.objects where name = $1 returning name`, [mine.storage_path])).length, 1)
+ok('galleriet: andre kan verken legge inn eller slette, eieren og arrangøren kan slette')
+
+await db.query(`delete from public.trips where id = $1`, [rebus])
+await db.query(`delete from auth.users where id = any($1)`, [[p1, p2, p3]])
+ok('en tur med innsendinger og bilder kan slettes, og deretter brukerne (ryddingen i live-testen)')

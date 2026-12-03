@@ -75,6 +75,9 @@ Deltakeren åpner lenken `/t/<slug>?kode=…`, skriver navnet sitt og trykker «
 2. **Supabase:** Anonym innlogging må være slått på (Authentication → Sign In / Providers).
 3. **Før Supabase:** `npm install --no-save @electric-sql/pglite` og `node scripts/test-migrasjoner.mjs` kjører alle migrasjonene på en tom Postgres i minnet og prøver lagplasseringen og publikasjonen. Supabase-delene er stubber, så dette erstatter ikke live-testen.
 4. **Live-test:** `npm run test:live` kjører også `tests/live/join.live.js`: tre anonyme deltakere blir med med små bokstaver i koden og fordeles på lagene, en som blir med på nytt beholder laget, deltakeren får endret beskjed og lagflytting innen 5 sekunder (SM-5), og en som er tatt ut av turen får ingen hendelser.
+5. **Innsendinger og bilder:** `tests/live/submissions.live.js` prøver tilgangsreglene med to turer: innsending for eget lag (og seks varianter som skal avvises), lagring av bilder og hvem som kan åpne dem, at bare arrangøren avgjør og bare status og begrunnelse kan endres, at en avgjort innsending ikke kan skrives om, at godkjenningen når deltakeren innen 5 sekunder, at `team_scores` gir samme poeng som appen, deaktiverte poster, lagflytting og sletting i galleriet. Det samme scenarioet, uten lagrings-API-et og sanntid, kjøres lokalt av `scripts/test-migrasjoner.mjs`.
+
+En deltaker kan ikke sende inn før arrangøren har trykket «Vis destinasjon», fordi postene er skjult til da. Appen holder Rebus lukket til samme tidspunkt.
 
 **Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
