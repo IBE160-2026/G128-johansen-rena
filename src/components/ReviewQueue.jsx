@@ -63,7 +63,7 @@ export default function ReviewQueue({ pending, checkpoints, teams, review, onErr
           <h2 className="h3">{checkpoint?.title}</h2>
           <small className="muted">{timeOf(entry.created_at)}</small>
           {entry.note && <p className="submission-note">{entry.note}</p>}
-          {entry.url ? <button className="submission-thumbnail" onClick={() => onFocus(entry)} title="Se innsendt bilde i stort format"><img src={entry.url} alt={`Bildebevis fra ${team?.name ?? 'laget'}`} /><span>Se større bilde ↗</span></button> : <p className="muted">Bildebevis mangler fra eldre innsending.</p>}
+          {entry.url ? <button className="submission-thumbnail" onClick={() => onFocus(entry)} title="Se innsendt bilde i stort format"><img src={entry.url} alt={`Bildebevis fra ${team?.name ?? 'laget'}`} /><span>Se større bilde ↗</span></button> : <p className="muted">Bildebevis mangler eller er slettet etter 30 dager.</p>}
         </div>
         {sending ? (
           <div className="submission-decision" role="status"><strong>Sender …</strong></div>

@@ -83,6 +83,38 @@ Endringer som skjer før kanalen lytter, eller mens en telefon er uten nett, kom
 
 **Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
+## Personvern for bilder (arbeidsmøtet 3. desember)
+
+Bilder av deltakere er personopplysninger (PRD §8 punkt 6). Gruppen har besluttet samtykketekst når man blir med, og at bildene slettes automatisk 30 dager etter turen.
+
+- **Samtykke:** Skjemaet der en deltaker blir med (demo: «Velg deltaker», live: navn og kode) viser teksten «Bilder du laster opp, kan ses av alle på turen. De slettes automatisk 30 dager etter turen, og du kan slette dine egne bilder når som helst under Bilder.» Knappen for å bli med er deaktivert til «Jeg har lest dette og samtykker» er krysset av. Samtykket lagres ikke. Arrangørens innlogging har ikke samtykket.
+- **Regelen:** Bildene slettes fra og med turens `end_date` + 30 dager, regnet i dato for Europe/Oslo. Både galleribilder (`photos`) og bildebevis på innsendinger (`submissions.storage_path`) slettes. Innsendingen beholdes med status, så poengene står (AD-5). Regelen og tekstene ligger i den rene modulen `src/lib/mediaRetention.js`, som demo, galleriet og Edge Function bruker. Galleriet viser datoen bildene slettes, og Admin viser «Bildebevis mangler eller er slettet etter 30 dager.» på en innsending uten bilde.
+- **Demo:** Bildene på en tur som er utløpt, fjernes når turen lastes (`loadDemo`). Prøveturen starter alltid i går, så der slettes aldri noe.
+- **Live:** Edge Function `supabase/functions/purge-media` (logikken ligger i den rene modulen `src/lib/purgeMedia.js`, testet med en falsk klient i `tests/purgeMedia.test.js`) finner publiserte turer med `end_date` til og med i dag − 30 dager, sletter filene i `trip-media` med Storage-API-et (`remove`, i bolker på 100) og fjerner deretter bilderadene og nullstiller `storage_path` på innsendingene. En rad endres bare når filen er slettet, så en ny kjøring tar det som feilet. Svaret er `{ ok: true, data: { trips, files_removed, photos_deleted, submissions_cleared, failed } }`. Funksjonen kan bare kalles med headeren `x-purge-token` lik secret-en `PURGE_MEDIA_TOKEN` (sammenlignet i konstant tid), ellers gir den 401. Den bruker service-rollen bare på serveren.
+
+**Oppsett i Supabase (Stian).** Ingen migrasjon trengs, og nøkkelen skal aldri stå i repoet.
+
+1. Lag en lang tilfeldig nøkkel, for eksempel med `openssl rand -hex 32`, og sett den som secret: `npx supabase secrets set PURGE_MEDIA_TOKEN=<nøkkelen>`.
+2. Legg ut funksjonen: `npm run sync:edge` og så `npx supabase functions deploy purge-media`. `supabase/config.toml` slår av JWT-sjekken for funksjonen (den sjekker nøkkelen selv, som `generate-trip`).
+3. Daglig kjøring: slå på integrasjonene **Cron** og **Vault** i Supabase (Integrations) og utvidelsen `pg_net` (Database → Extensions). Legg nøkkelen i Vault under navnet `purge_media_token` (Vault → Add new secret), og lag en Cron-jobb (Integrations → Cron → Create job) som kjører hver natt, for eksempel `0 3 * * *` (03:00 UTC), med denne SQL-en (bytt ut `<prosjekt-ref>`):
+
+   ```sql
+   select net.http_post(
+     url := 'https://<prosjekt-ref>.supabase.co/functions/v1/purge-media',
+     headers := jsonb_build_object(
+       'Content-Type', 'application/json',
+       'x-purge-token', (select decrypted_secret from vault.decrypted_secrets where name = 'purge_media_token')
+     ),
+     body := '{}'::jsonb,
+     timeout_milliseconds := 60000
+   );
+   ```
+
+   Jobben legges ikke i en migrasjon, fordi den trenger nøkkelen. Resultatet av hver kjøring står i loggen til funksjonen (Edge Functions → purge-media → Logs).
+4. **Live-test:** Sett samme nøkkel som `PURGE_MEDIA_TOKEN=` i `.env` og kjør `npm run test:live`. `tests/live/purge.live.js` lager en tur som sluttet for 40 dager siden og en som sluttet i går, begge med bilde og innsending, og sjekker at feil nøkkel gir 401, at første kall sletter filene og radene på den gamle turen (innsendingen står med status), at den nye turen er urørt, og at andre kall ikke endrer testens filer og rader. Den hoppes over uten nøkkelen eller når funksjonen ikke er lagt ut. NB: Funksjonen rydder alle utløpte turer i prosjektet, ikke bare testens.
+
+**Avgrensning:** Turer, medlemmer og innsendingsrader slettes aldri. Bilder på utkast (som ikke er publisert) slettes ikke. Et bilde som er hentet ned før slettingen, kan ikke kalles tilbake, og en signert URL som allerede er delt, virker til den utløper.
+
 ## Utsatt arbeid og avgrensninger
 
 Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementation-artifacts/deferred-work.md](implementation-artifacts/deferred-work.md). Oversikten over hva som er laget og ikke, og kjente begrensninger, står i del 4 av [SENSOR.md](SENSOR.md). Det viktigste:
@@ -90,7 +122,7 @@ Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementa
 - KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
 - Live-modus er prøvd for hånd mot Supabase av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder er testet automatisk med live-testene (51 av 51, 3. desember), men ikke prøvd for hånd.
 - Nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
-- Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
+- Sletting av bilder 30 dager etter turen er bygget, men i live krever den at Stian legger ut `purge-media` og setter opp daglig kjøring (se «Personvern for bilder»).
 
 ## Medlemmer
 

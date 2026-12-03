@@ -1,8 +1,9 @@
 import { rebaseDemoDates } from './core.js'
+import { purgeExpiredMedia } from './mediaRetention.js'
 
 /**
  * Lagring av demo-data (AD-4). Ren modul: lagringen sendes inn (localStorage i appen, en fake i tester).
- * Importerer bare core.js, og ingen sideeffekter utover kallene til `storage`.
+ * Importerer bare core.js og mediaRetention.js, og ingen sideeffekter utover kallene til `storage`.
  *
  * Prøveturen ligger under DEMO_DATA_KEY. Hver publisert tur (Story 2.7) ligger under sin egen nøkkel som
  * `{ original, data }`, der `original` er turen slik den ble publisert. Oversikten brukes til Mine turer.
@@ -115,20 +116,27 @@ function refreshSummary(storage, data) {
 /**
  * Gir den publiserte turen med `slug`. Uten `slug`, for prøveturens slug og for en ukjent adresse gis prøveturen:
  * lagret demo-data hvis de er gyldige og har riktig seed-versjon, ellers seed-turen (som lagres).
+ * Bildene på en tur som sluttet for minst 30 dager siden, fjernes og lagres (samme regel som purge-media i live).
+ * `today` (`YYYY-MM-DD`, Oslo) er for tester.
  */
-export function loadDemo(storage, makeSeed, userStorage = storage, slug) {
+export function loadDemo(storage, makeSeed, userStorage = storage, slug, today) {
   const seed = makeSeed()
   removeKeys(storage, LEGACY_KEYS) // frigjør plass fra eldre demo-lagring
   if (slug && slug !== seed.trip.slug) {
     const published = loadPublished(storage, slug)
-    if (published) return published // datoene beholdes slik de ble publisert
+    if (published) { // datoene beholdes slik de ble publisert
+      const purged = purgeExpiredMedia(published, today)
+      if (purged !== published) saveDemo(storage, purged)
+      return purged
+    }
   }
   try {
     const stored = JSON.parse(storage.getItem(DEMO_DATA_KEY))
     if (looksValid(stored, seed.seed_version)) {
       const rebased = rebaseDemoDates(stored) // turen skal alltid være i gang, også dagen etter
-      if (rebased !== stored) saveDemo(storage, rebased)
-      return rebased
+      const purged = purgeExpiredMedia(rebased, today) // prøveturen startet i går, så her fjernes aldri noe
+      if (purged !== stored) saveDemo(storage, purged)
+      return purged
     }
   } catch { /* ødelagt eller utilgjengelig lagring: bruk seed */ }
   clearDemoUser(userStorage) // en gammel bruker passer ikke til ny seed

@@ -2,7 +2,8 @@
 title: 'Personvern for bilder: samtykketekst og sletting etter 30 dager'
 type: 'feature'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'e49b683c66b089dd1ae07636fbfa23ca495fd113'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -56,13 +57,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/lib/mediaRetention.js`, `tests/mediaRetention.test.js`, `tests/purity.test.js` -- regel, demo-rydding og tekst. Matrisen testes rent.
-- [ ] `src/lib/demoStore.js`, `tests/demoStore.test.js` -- rydding ved lasting.
-- [ ] `src/pages/Welcome.jsx` -- tekst og avkrysning, knappen deaktivert uten haken, i demo og live (beslutning 7).
-- [ ] `src/pages/Gallery.jsx`, `src/components/ReviewQueue.jsx` -- slettedato og tekst.
-- [ ] `supabase/functions/purge-media/index.ts`, `supabase/config.toml`, `scripts/sync-edge-shared.mjs`, `npm run sync:edge` -- funksjonen.
-- [ ] `tests/live/purge.live.js`, `.env.example` -- live-test: hoppes over uten `PURGE_MEDIA_TOKEN` eller hvis funksjonen ikke er lagt ut. Lager en tur som sluttet for 40 dager siden og en som sluttet i går, med bilde og innsending, kaller funksjonen og sjekker filer og rader. Rydder opp etterpå.
-- [ ] `README.md`, `SENSOR.md`, `TODO.md` -- oppsett for Stian (secret, deploy og daglig Cron i Supabase), og status.
+- [x] `src/lib/mediaRetention.js`, `tests/mediaRetention.test.js`, `tests/purity.test.js` -- regel, demo-rydding og tekst. Matrisen testes rent.
+- [x] `src/lib/demoStore.js`, `tests/demoStore.test.js` -- rydding ved lasting.
+- [x] `src/pages/Welcome.jsx` -- tekst og avkrysning, knappen deaktivert uten haken, i demo og live (beslutning 7).
+- [x] `src/pages/Gallery.jsx`, `src/components/ReviewQueue.jsx` -- slettedato og tekst.
+- [x] `supabase/functions/purge-media/index.ts`, `supabase/config.toml`, `scripts/sync-edge-shared.mjs`, `npm run sync:edge` -- funksjonen.
+- [x] `tests/live/purge.live.js`, `.env.example` -- live-test: hoppes over uten `PURGE_MEDIA_TOKEN` eller hvis funksjonen ikke er lagt ut. Lager en tur som sluttet for 40 dager siden og en som sluttet i går, med bilde og innsending, kaller funksjonen og sjekker filer og rader. Rydder opp etterpå.
+- [x] `README.md`, `SENSOR.md`, `TODO.md` -- oppsett for Stian (secret, deploy og daglig Cron i Supabase), og status.
 
 **Acceptance Criteria:**
 - Gitt skjemaet for å bli med i live eller demo, når deltakeren ser det, så står samtykketeksten der, og knappen for å bli med er deaktivert til boksen er krysset av.

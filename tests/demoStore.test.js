@@ -359,3 +359,28 @@ test('dataKeyFor gir nøkkelen turen faktisk lagres under', () => {
   assert.equal(dataKeyFor(undefined), DEMO_DATA_KEY)
   for (const data of [a, initialDemoData()]) assert.ok(storage.map.has(dataKeyFor(data.trip)))
 })
+
+// Personvern for bilder: en publisert demo-tur som sluttet for minst 30 dager siden, mister bildene ved lasting
+test('loadDemo fjerner bildene på en publisert tur 30 dager etter slutt, og poengene står', () => {
+  const storage = withTrial()
+  const a = published() // slutter 2030-05-04, bildene slettes 2030-06-03
+  const submission = { id: 's1', team_id: a.teams[0].id, checkpoint_id: a.checkpoints[0].id, status: 'approved', note: 'Vi klarte det', url: 'data:image/jpeg;base64,AAA' }
+  publishDemo(storage, a)
+  saveDemo(storage, { ...a, photos: [{ id: 'p1', url: 'data:image/jpeg;base64,BBB' }], submissions: [submission] })
+
+  const before = loadDemo(storage, initialDemoData, storage, a.trip.slug, '2030-06-02')
+  assert.equal(before.photos.length, 1, 'dagen før slettedatoen står bildene')
+  assert.equal(before.submissions[0].url, submission.url)
+
+  const after = loadDemo(storage, initialDemoData, storage, a.trip.slug, '2030-06-03')
+  assert.deepEqual(after.photos, [])
+  assert.deepEqual(after.submissions.map((s) => [s.id, s.status, s.url]), [['s1', 'approved', null]])
+  assert.deepEqual(loadPublished(storage, a.trip.slug), after, 'ryddingen er lagret')
+})
+
+test('loadDemo fjerner aldri bildene i prøveturen (den starter alltid i går)', () => {
+  const storage = withTrial()
+  const trial = loadDemo(storage, initialDemoData)
+  saveDemo(storage, { ...trial, photos: [{ id: 'p1', url: 'data:image/jpeg;base64,BBB' }] })
+  assert.equal(loadDemo(storage, initialDemoData).photos.length, 1)
+})
