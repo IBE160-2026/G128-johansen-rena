@@ -199,3 +199,13 @@ export function checkpointBounds(checkpoints) {
 export function countText(count, one, many) {
   return `${count} ${count === 1 ? one : many}`
 }
+
+/**
+ * Tekstene for destinasjonen i Admin. I live er postene skjult til destinasjonen vises, så rebusen åpner samtidig
+ * (beslutning i arbeidsmøtet 2026-12-03, PRD §8 punkt 12). Knappen sier hva som skjer, ikke hvordan det er nå.
+ */
+export function destinationTexts(revealed) {
+  return revealed
+    ? { title: 'Destinasjonen er synlig', description: 'Deltakerne ser byen, og rebusen er åpen. Skjuler du destinasjonen igjen, stenges rebusen.', button: 'Skjul igjen' }
+    : { title: 'Destinasjonen er skjult', description: 'Deltakerne ser verken byen eller rebusen. Rebusen åpner når du viser destinasjonen, og lagene kan ikke sende inn før det.', button: 'Vis destinasjon' }
+}

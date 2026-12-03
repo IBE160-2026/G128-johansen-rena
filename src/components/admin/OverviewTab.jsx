@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { resetTexts } from '../../lib/api.js'
+import { destinationTexts } from '../../lib/core.js'
 
 export default function OverviewTab({ data, leaderboard, pendingCount, working, perform, updateTrip, demoMode, resetDemo }) {
   const [announcement, setAnnouncement] = useState(data.trip.announcement ?? '')
   const reset = resetTexts(data.trip)
+  const revealed = !!data.trip.destination_revealed
+  const destination = destinationTexts(revealed)
   return <div className="page-stack">
     <div className="stat-grid">
       <div className="stat-card"><span className="eyebrow">DELTAKERE</span><strong>{data.members.length}</strong></div>
@@ -18,10 +21,10 @@ export default function OverviewTab({ data, leaderboard, pendingCount, working, 
         <button className="button primary" disabled={working}>Lagre beskjed</button>
       </form>
       <div className="settings-row">
-        <span><strong>Vis destinasjon</strong><small>Avslør byen for alle deltakere</small></span>
-        <button className={`button small ${data.trip.destination_revealed ? 'primary' : 'outline'}`} disabled={working}
-          onClick={() => perform(() => updateTrip({ destination_revealed: !data.trip.destination_revealed }))}>
-          {data.trip.destination_revealed ? 'Synlig ✓' : 'Hemmelig'}
+        <span><strong>{destination.title}</strong><small>{destination.description}</small></span>
+        <button className={`button small ${revealed ? 'outline' : 'primary'}`} disabled={working}
+          onClick={() => perform(() => updateTrip({ destination_revealed: !revealed }))}>
+          {destination.button}
         </button>
       </div>
       {demoMode && <div className="settings-row">

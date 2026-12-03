@@ -54,7 +54,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Live-testene for sanntid, innsendinger, poeng og bilder er kjørt mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
 - [ ] Story 7.4: live-oppsett og deploy til Vercel (Stian, som eier Vercel-kontoen). Påkrevd, siden eksamensdemoen er live på telefoner med demo som reserve
 - [ ] CAPTCHA på anonym innlogging før appen får en offentlig adresse (besluttet)
-- [ ] Admin skal si tydelig at rebusen åpner når destinasjonen vises (besluttet: destinasjonen er fortsatt skjult i live)
+- [x] Admin sier tydelig at rebusen åpner når destinasjonen vises, og knappen heter «Vis destinasjon» eller «Skjul igjen» (`destinationTexts` i `core.js`)
 
 ### 4. Kvalitet og opprydding
 
