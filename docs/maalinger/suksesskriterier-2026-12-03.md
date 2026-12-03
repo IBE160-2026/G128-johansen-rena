@@ -38,6 +38,7 @@ Mock-KI-en venter med vilje 0,5 s per steg, så utkastet tar 1,6 s.
 - **Mock-delen:** 1 323 forespørsler med 1–7 dager, tomt eller 1–6 lag, tomt eller 1–12 poster og 6, 12 eller 30 deltakere, bygget med samme funksjon som skjemaet (`buildTripRequest`). Alle ga et utkast, og alle 1 323 validerer med `validateTrip`.
 - **Hvorfor tallet er 100 % også med ekte KI:** Appen viser aldri et utkast som ikke validerer. `generateDraft` (demo) og `generate-trip` (live) gir en feilkode i stedet, og live prøver én gang til med feilene (enhetstestene i `tests/generate.test.js` og `tests/aiDraft.test.js`).
 - **Ikke målt:** Andelen som lykkes på første forsøk og etter nytt forsøk med ekte KI (målet er minst 80 %). Mock-utkastene bygges av prøveturen og sier ingenting om dette.
+- **Første ekte kall (3. desember kl. 21:07):** En stor bestilling (Bergen, 3 dager, 24 deltakere, 6 lag og 12 poster) ga et gyldig utkast på første forsøk etter 23,1 s. Loggen viser `"mock":false` og `attempts` 1. Det er bare én generering, så SM-2 er ikke målt ennå. Målingen gjøres i testen med personer.
 
 ## SM-3: postene ligger innenfor turens område
 

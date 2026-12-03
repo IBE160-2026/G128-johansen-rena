@@ -61,8 +61,8 @@ Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen ute
 ### Fase C: ekte KI og test med personer (begge)
 
 - [x] Claude-nøkkelen er satt som Supabase-secret (3. desember): eget workspace hos Anthropic, 20 dollar i kreditt uten automatisk påfylling. `GENERATE_TRIP_MOCK` er fjernet, og `generate-trip` er lagt ut på nytt
-- [ ] Prøve det ekte kallet og en stor bestilling (lang tur, mange poster). 16 000 tokens og 60 s per kall kan være for lite
-- [ ] Sjekke én logglinje med `"mock":false`
+- [x] Det ekte kallet og en stor bestilling er prøvd (3. desember kl. 21:07): Bergen, 3 dager, 24 deltakere, 6 lag og 12 poster. Utkastet var klart etter 23,1 s på første forsøk, og både `validateTrip` og tekstgrensene godkjente det. Observasjon til SM-6: 11 av 12 poster krever at laget er på stedet, selv om bestillingen ba om noen poster som er lette å nå
+- [x] Logglinjen med `"mock":false` er sett: `outcome` var `ok` og `attempts` var 1 (Kevin)
 - [ ] Måle hva et utkast koster: legge `response.usage` (tokens) inn i logglinjen, eller følge Usage i Anthropic Console. Anslag: 0,05–0,35 dollar per utkast
 - [ ] Ikke ha `GENERATE_TRIP_MOCK=1` aktiv i `.env`: mock er av på serveren, så `npm run test:live` kaller da Claude og koster penger
 - [ ] Test med 2–3 personer etter [protokollen](docs/testprotokoller/testpersoner.md): SM-1, NFR9, SM-2 (fra loggen) og SM-6
