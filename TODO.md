@@ -92,7 +92,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 ### Når som helst (Kevin, uten å vente på noen)
 
 - [ ] Avklare om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør, og stenge det hvis det går. Stians `tests/live/anonEmail.live.js` ga ikke svar, fordi Supabase avviser `example.com`. Må prøves for hånd med en ekte e-postadresse (README). Bør gjøres før adressen deles (retrospektiv Epic 2, funn 2)
-- [ ] Bruke `TEXT_LIMITS` i Admin-fanene, `draftRows.js` og `draftSync.js` i stedet for innskrevne tall (retrospektiv Epic 2, funn 3)
+- [x] Admin-fanene, `draftRows.js` og `draftSync.js` bruker `TEXT_LIMITS` (og `MAX_DESTINATION`) i stedet for innskrevne tall, og en test passer på det (retrospektiv Epic 2, funn 3)
 - [ ] Avgjøre om halve utkast ved nettbrudd skal rettes med en RPC eller godtas (retrospektiv Epic 2, funn 6)
 - [x] Protokoll for live på telefoner er skrevet ([live-telefon.md](docs/testprotokoller/live-telefon.md)), og README punkt 5 under 7.4 lenker dit (retrospektiv Epic 2, funn 1)
 - [ ] Følge med på en blank side eller en fane som ikke svarer i nettlesertestene (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))

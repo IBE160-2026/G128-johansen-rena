@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { resetTexts } from '../../lib/api.js'
 import { destinationTexts } from '../../lib/core.js'
+import { TEXT_LIMITS } from '../../lib/validate.js'
 
 export default function OverviewTab({ data, leaderboard, pendingCount, working, perform, updateTrip, demoMode, resetDemo }) {
   const [announcement, setAnnouncement] = useState(data.trip.announcement ?? '')
@@ -17,7 +18,7 @@ export default function OverviewTab({ data, leaderboard, pendingCount, working, 
       <div className="section-title"><div><span className="eyebrow">TURINNSTILLINGER</span><h2 className="h3">Informasjon til deltakerne</h2></div></div>
       <form className="form-stack" onSubmit={(e) => { e.preventDefault(); perform(() => updateTrip({ announcement })) }}>
         <label htmlFor="announcement">Felles beskjed</label>
-        <textarea id="announcement" rows="3" maxLength="500" value={announcement} onChange={(e) => setAnnouncement(e.target.value)} />
+        <textarea id="announcement" rows="3" maxLength={TEXT_LIMITS.trip.announcement} value={announcement} onChange={(e) => setAnnouncement(e.target.value)} />
         <button className="button primary" disabled={working}>Lagre beskjed</button>
       </form>
       <div className="settings-row">

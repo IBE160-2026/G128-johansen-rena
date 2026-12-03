@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatDate, sortEvents } from '../../lib/core.js'
+import { TEXT_LIMITS } from '../../lib/validate.js'
 import { Field, FormErrors, SavedStatus, SAVED_TEXT } from './fields.jsx'
 
 export default function ProgramTab({ data, write, destroy, form }) {
@@ -42,8 +43,8 @@ export default function ProgramTab({ data, write, destroy, form }) {
         <SavedStatus saved={saved} />
         <Field id="event-date" label="Dato" errors={errors} field="event_date" type="date" min={data.trip.start_date} max={data.trip.end_date} required value={values.event_date} onChange={set('event_date')} />
         <Field id="event-time" label="Tid" errors={errors} field="start_time" type="time" required value={values.start_time} onChange={set('start_time')} />
-        <Field id="event-title" label="Tittel" errors={errors} field="title" required maxLength="120" value={values.title} onChange={set('title')} />
-        <Field id="event-description" label="Beskrivelse" errors={errors} as="textarea" rows="3" maxLength="1000" value={values.description} onChange={set('description')} />
+        <Field id="event-title" label="Tittel" errors={errors} field="title" required maxLength={TEXT_LIMITS.program_items.title} value={values.title} onChange={set('title')} />
+        <Field id="event-description" label="Beskrivelse" errors={errors} as="textarea" rows="3" maxLength={TEXT_LIMITS.program_items.description} value={values.description} onChange={set('description')} />
         <button className="button primary" disabled={working}>{editing ? 'Lagre endringer' : 'Legg til'}</button>
         <button type="button" className="button ghost" onClick={() => { setSaved(''); close() }}>Avbryt</button>
       </form>

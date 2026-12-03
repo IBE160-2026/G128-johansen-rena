@@ -3,6 +3,7 @@ import LocationPicker from '../LocationPicker.jsx'
 import { hasSubmissions } from '../../lib/scoring.js'
 import { buildCheckpointRecord } from '../../lib/tripEdit.js'
 import { Field, FormErrors, SavedStatus, SAVED_TEXT } from './fields.jsx'
+import { TEXT_LIMITS } from '../../lib/validate.js'
 
 const EMPTY_TASK = { title: '', description: '', points: '10', latitude: '', longitude: '', radius_m: '50', requires_location: false }
 const asNumber = (text) => (text.trim() === '' ? NaN : Number(text))
@@ -55,8 +56,8 @@ export default function CheckpointsTab({ data, write, destroy, form }) {
       <form className="form-stack" onSubmit={save} noValidate>
         <FormErrors errors={errors} />
         <SavedStatus saved={saved} />
-        <Field id="task-title" label="Navn / sted" errors={errors} field="title" required maxLength="120" value={values.title} onChange={set('title')} />
-        <Field id="task-description" label="Oppgave" errors={errors} field="description" as="textarea" required rows="3" maxLength="1000" value={values.description} onChange={set('description')} />
+        <Field id="task-title" label="Navn / sted" errors={errors} field="title" required maxLength={TEXT_LIMITS.checkpoints.title} value={values.title} onChange={set('title')} />
+        <Field id="task-description" label="Oppgave" errors={errors} field="description" as="textarea" required rows="3" maxLength={TEXT_LIMITS.checkpoints.description} value={values.description} onChange={set('description')} />
         <Field id="task-points" label="Poeng" errors={errors} field="points" type="number" min="1" max="500" step="1" required value={values.points} onChange={set('points')} />
         <div className="form-columns">
           <div><Field id="task-lat" label="Breddegrad" errors={errors} field="latitude" type="number" step="any" min="-90" max="90" required value={values.latitude} onChange={set('latitude')} /></div>

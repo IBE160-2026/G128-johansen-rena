@@ -1,4 +1,5 @@
 import { slugBase } from './publish.js'
+import { MAX_DESTINATION, TEXT_LIMITS } from './validate.js'
 
 /**
  * Gjør en validert TripDraft og TripRequest om til rader for `trips`, `program_items`, `checkpoints` og `teams`
@@ -26,12 +27,12 @@ export function draftSlug(name, random) {
  */
 export function draftRows(draft, req, { tripId, random }) {
   const { trip } = draft
-  const name = clip(trip.name, 120)
+  const name = clip(trip.name, TEXT_LIMITS.trip.name)
   const trip_row = {
     id: tripId,
     slug: draftSlug(name, random),
-    name: [...name].length >= 2 ? name : clip(`Tur til ${req.destination}`, 120),
-    destination: clip(req.destination, 200),
+    name: [...name].length >= 2 ? name : clip(`Tur til ${req.destination}`, TEXT_LIMITS.trip.name),
+    destination: clip(req.destination, MAX_DESTINATION),
     description: String(trip.description ?? '').trim(),
     start_date: trip.start_date,
     end_date: trip.end_date,
@@ -45,14 +46,14 @@ export function draftRows(draft, req, { tripId, random }) {
     trip_id: tripId,
     event_date: item.event_date,
     start_time: item.start_time,
-    title: clip(item.title, 120),
-    description: clip(item.description, 1000),
+    title: clip(item.title, TEXT_LIMITS.program_items.title),
+    description: clip(item.description, TEXT_LIMITS.program_items.description),
   }))
   const checkpoints = draft.checkpoints.map((cp, i) => ({
     id: cp.id,
     trip_id: tripId,
-    title: clip(cp.title, 120),
-    description: clip(filled(cp.description) ? cp.description : cp.title, 1000),
+    title: clip(cp.title, TEXT_LIMITS.checkpoints.title),
+    description: clip(filled(cp.description) ? cp.description : cp.title, TEXT_LIMITS.checkpoints.description),
     points: cp.points,
     latitude: cp.latitude,
     longitude: cp.longitude,
@@ -64,7 +65,7 @@ export function draftRows(draft, req, { tripId, random }) {
   const teams = draft.teams.map((team, i) => ({
     id: team.id,
     trip_id: tripId,
-    name: clip(team.name, 80),
+    name: clip(team.name, TEXT_LIMITS.teams.name),
     emoji: filled(team.emoji) ? clip(team.emoji, 16) : DEFAULT_TEAM_EMOJI,
     color: TEAM_COLORS.includes(team.color) ? team.color : TEAM_COLORS[i % TEAM_COLORS.length],
   }))
