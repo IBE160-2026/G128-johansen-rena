@@ -67,6 +67,15 @@ Publiser på `/utkast/<slug>` er aktiv når utkastet er uten feil og alle endrin
 
 **Utsatt:** Avpublisering, sletting av publiserte turer og ny turkode. Deltakere kan bli med via skjemaet fra malen på `/t/<slug>` (anonym innlogging og `join_trip`), men flyten er ikke gjennomgått som Story 3.1 ennå, og koden må skrives med store bokstaver. Ingen grense på antall forsøk med feil kode. Slugen står i lenken og hjelper ikke mot gjetting. Bare bcrypt gjør hvert forsøk tregt, og hvert forsøk koster serveren én bcrypt-runde. Et utkast som er halvt lagret når nettet faller ut under generering, ryddes ikke (eget punkt i TODO).
 
+## Utsatt arbeid og avgrensninger
+
+Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementation-artifacts/deferred-work.md](implementation-artifacts/deferred-work.md). Oversikten over hva som er laget og ikke, og kjente begrensninger, står i del 4 av [SENSOR.md](SENSOR.md). Det viktigste:
+
+- KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
+- Live-modus er prøvd mot Supabase bare av Stian (innlogging, KI-utkast, redigering og publisering). Sanntid, innsendinger, poeng og bilder i live er ikke prøvd.
+- Å bli med på en tur med turkode (Story 3.1), nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
+- Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
+
 ## Medlemmer
 
 - Stian Knoll Johansen

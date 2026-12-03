@@ -53,11 +53,12 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 
 - [ ] Følge testprotokollen i [SENSOR.md](SENSOR.md) for hånd på PC og mobil, begge
 - [ ] Følge med på en blank side eller en fane som ikke svarer (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))
-- [ ] Flytte eller fjerne `product-brief-template.md` i rotmappen
-- [ ] Rette at spesifikasjonen for 4.1 står som `review` og mangler reviewlogg
-- [ ] Føre utsatt arbeid i README slik AGENTS.md krever (i dag står det i [deferred-work.md](implementation-artifacts/deferred-work.md)), eller endre regelen
-- [ ] Samle statustekstene i `Team.jsx`, og dele opp de lange linjene i `Admin.jsx`
-- [ ] Oppdatere [epics.md](planning-artifacts/epics.md) for 4.1 og 5.1, og fremdriften i [gjennomføringsplanen](planning-artifacts/gjennomforingsplan.md)
+- [x] `product-brief-template.md` er flyttet til `planning-artifacts/briefs/`
+- [x] Spesifikasjonen for 4.1 står som `done`, med en merknad om at review ikke er dokumentert
+- [x] README har en seksjon om utsatt arbeid og avgrensninger, som viser til deferred-work.md
+- [x] Statustekstene i `Team.jsx` og kartkortene har nå én kilde (`SUBMISSION_STATUS`)
+- [ ] Dele opp de lange linjene i `Admin.jsx`
+- [x] [epics.md](planning-artifacts/epics.md) for 4.1 og 5.1 og fremdriften i [gjennomføringsplanen](planning-artifacts/gjennomforingsplan.md) er oppdatert
 
 ### 5. Beslutninger gruppen må ta
 

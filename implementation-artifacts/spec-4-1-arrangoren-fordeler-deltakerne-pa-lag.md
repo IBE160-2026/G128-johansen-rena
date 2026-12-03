@@ -2,7 +2,7 @@
 title: 'Story 4.1: Arrangøren fordeler deltakerne på lag'
 type: 'feature'
 created: '2026-11-25'
-status: 'review'
+status: 'done'
 baseline_commit: 'ea420656f92aa17b25a0ee7d9abb502c1f9f1992'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -69,6 +69,8 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+Ingen dokumentert review av denne storyen: reviewloggen ble ikke fylt ut, og sesjonsloggen nevner ingen reviewere. Den manuelle sjekken i nettleser ble gjort i neste økt (lagflytting, antall per lag og farge). Se funn 4-E i retrospektivet for Epic 4. Statusen er satt til `done` i samsvar med sprint-status.
 
 ## Verification
 
