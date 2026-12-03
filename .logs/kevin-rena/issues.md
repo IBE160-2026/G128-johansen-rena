@@ -138,3 +138,6 @@
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — Story 7.2 gjenstår: skjermleser og bare tastatur, mikroteksten mot Voice and Tone, måling på ekte telefon og publisert adresse
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — postmarkørene på kartet ligger delvis oppå hverandre (Lighthouse gir Kart 0,96)
 - [x] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — dele opp de lange linjene i Admin.jsx (ikke gjort; krever egen, forsiktig branch) (løst 2026-12-03, [admin-oppdeling](950-2026-12-03-10-03-00-admin-oppdeling.md))
+- [ ] 2026-12-03 [story-3-1-bli-med](949-2026-12-03-10-30-00-story-3-1-bli-med.md) — 3.1 ikke prøvd mot Supabase (anonym innlogging må være på)
+- [ ] 2026-12-03 [story-3-1-bli-med](949-2026-12-03-10-30-00-story-3-1-bli-med.md) — «Turen er ikke åpnet ennå.» vises ikke (join_trip skiller ikke upublisert fra feil kode)
+- [ ] 2026-12-03 [story-3-1-bli-med](949-2026-12-03-10-30-00-story-3-1-bli-med.md) — join_trip plasserer ikke på laget med færrest medlemmer; avklar med Stian

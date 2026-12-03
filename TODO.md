@@ -8,13 +8,13 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [ ] UX og arkitektur gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
 - [ ] Epic 2: alt er bygget. 2.1 (innlogging) og 2.4 (KI-utkast) står som `review`, og det ekte KI-kallet er ikke prøvd
-- [ ] Epic 3: ferdig i demo bortsett fra 3.1 (bli med med turkode)
+- [ ] Epic 3: 3.1 (bli med med turkode) er bygget og testet med fakeklient, men ikke prøvd mot Supabase
 - [x] Epic 4: lag, ledertavle og bilder (godkjent for demo, med åpne punkter)
 - [x] Epic 5: endringer underveis (godkjent for demo, med åpne punkter)
 - [ ] Epic 6: nye KI-forslag
 - [ ] Epic 7: verifisering og levering
 - [x] Sensorstøtte og nettlesertester
-- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Deltakerflyten (3.1), sanntid og bilder mangler
+- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Deltakerflyten (3.1) er bygget men ikke prøvd live. Sanntid og bilder mangler
 
 **24 av 34 stories er `done`, og 2 står som `review`.** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
 
@@ -45,7 +45,7 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [ ] Hindre halve utkast hvis nettet faller ut under lagring
 - [x] Live-publisering med turkode (2.7 live) er bygget (PR 37)
 - [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)
-- [ ] Story 3.1: bli med med turkode og navn (skriv koden om til store bokstaver før den sendes)
+- [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk (`src/lib/joinTrip.js`, 8 tester med fakeklient). Står som `review` til den er prøvd mot Supabase
 - [ ] Legge oppsettet av sanntid inn i en migrasjon, og prøve sanntid, innsendinger, poeng og bilder mot Supabase (live-testene fra retrospektivene for Epic 4 og 5)
 - [ ] Story 7.4: live-oppsett og deploy
 
