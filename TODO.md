@@ -36,7 +36,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 
 - [x] Grense på 10 utkast per bruker er bygget og prøvd mot Supabase
 - [ ] Bare inviterte arrangører kan registrere seg (besluttet). Slå av åpen registrering i Supabase og inviter arrangørene
-- [ ] Én nøkkel med lav kostnadsgrense hos Anthropic (besluttet). Avklar hvem som betaler og hvor høy grensen skal være
+- [ ] Skaffe én nøkkel med lav kostnadsgrense hos Anthropic (gruppen ordner det selv), og sette den som Supabase-secret
 - [ ] Prøve en stor bestilling (lang tur, mange poster): 16 000 tokens og 60 sekunder per kall kan være for lite
 - [ ] Prøve det ekte kallet, og sjekke utkastene mot `validateTrip`
 - [ ] La KI-en få vite tekstgrensene i Utkast (500 tegn for beskrivelse og velkomstbeskjed), eller kutte tekstene ved lagring
@@ -52,7 +52,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Oppsettet av sanntid ligger i en migrasjon (`202612030002_sanntid.sql`), og en ny deltaker plasseres på laget med færrest (`202612030003`)
 - [x] Live-test for innsendinger, godkjenning, poeng, lag og bilder er skrevet (`tests/live/submissions.live.js`), og samme scenario består lokalt (`scripts/test-migrasjoner.mjs`)
 - [x] Live-testene for sanntid, innsendinger, poeng og bilder er kjørt mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
-- [ ] Story 7.4: live-oppsett og deploy til Vercel (Stian). Påkrevd, siden eksamensdemoen er live på telefoner med demo som reserve
+- [ ] Story 7.4: live-oppsett og deploy til Vercel (Stian, som eier Vercel-kontoen). Påkrevd, siden eksamensdemoen er live på telefoner med demo som reserve
 - [ ] CAPTCHA på anonym innlogging før appen får en offentlig adresse (besluttet)
 - [ ] Admin skal si tydelig at rebusen åpner når destinasjonen vises (besluttet: destinasjonen er fortsatt skjult i live)
 
@@ -71,18 +71,17 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 
 Tatt i arbeidsmøtet 3. desember og ført inn i PRD §8 ([agendaen](docs/arbeidsmote-2026-12-03.md) har begrunnelsene).
 
-- [x] Bilder: samtykketekst når man blir med, og automatisk sletting et fast antall dager etter turen
+- [x] Bilder: samtykketekst når man blir med, og automatisk sletting 30 dager etter turen
 - [ ] Bygge samtykketeksten og slettingen av bilder før ekte bilder lastes opp i live
 - [x] Sanntid på eksamen: to faner i demo, og to telefoner i live hvis deploy er klar
 - [x] Fargene og temaene i DESIGN.md er godkjent som de er
 - [x] Epic 6: bare 6.1
 - [x] SM-5 regnes fra lagret godkjenning
 
-Ikke avklart:
+- [x] Gruppen skaffer og betaler Claude-nøkkelen selv
+- [x] Stian eier Vercel-kontoen
 
-- [ ] Antall dager før bilder slettes
-- [ ] Hvem som betaler for Claude-nøkkelen, og kostnadsgrensen
-- [ ] Hvem som eier Vercel-kontoen
+Ikke avklart: om UX og arkitektur er godkjent av begge (se Status øverst).
 
 ### 6. Før levering
 

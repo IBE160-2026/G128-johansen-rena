@@ -69,8 +69,10 @@ Hvis tiden strekker til:
 
 Stian har svart på alle beslutningene i tabellen over (3. desember). Han fulgte forslaget overalt unntatt i Epic 6, der han ville ha en minimal versjon. Kevin sa ja til det. Beslutningene er ført inn i [PRD §8](../planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md), [TODO.md](../TODO.md) og [sprint-status](../implementation-artifacts/sprint-status.yaml).
 
+Avklart etterpå (Kevin, 3. desember):
+- Bilder slettes 30 dager etter turen.
+- Gruppen skaffer og betaler Claude-nøkkelen selv.
+- Stian eier Vercel-kontoen.
+
 Ikke avklart ennå:
-- Hvem som betaler for Claude-nøkkelen, og hvor høy kostnadsgrensen skal være
-- Antall dager før bilder slettes
 - Om UX og arkitektur er godkjent av begge
-- Hvem som eier Vercel-kontoen
