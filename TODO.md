@@ -54,7 +54,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 
 ### 4. Kvalitet og opprydding
 
-- [ ] Følge testprotokollen i [SENSOR.md](SENSOR.md) for hånd på PC og mobil, begge
+- [ ] Følge testprotokollen i [SENSOR.md](SENSOR.md) for hånd på PC og mobil, begge. Telefonen kan nå åpne appen fra PC-en over lokalnettet (`npm run dev -- --host`, se SENSOR.md)
 - [ ] Følge med på en blank side eller en fane som ikke svarer (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))
 - [x] `product-brief-template.md` er flyttet til `planning-artifacts/briefs/`
 - [x] Spesifikasjonen for 4.1 står som `done`, med en merknad om at review ikke er dokumentert
