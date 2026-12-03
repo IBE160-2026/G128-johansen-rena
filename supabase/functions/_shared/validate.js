@@ -180,6 +180,48 @@ export function validateTrip(draft, req) {
   return issues.length === 0 ? { ok: true } : { ok: false, issues }
 }
 
+/**
+ * Lengste tekst per felt, i tegn. Kilden for KI-prompten, kontrollen av KI-utkast og `TRIP_TEXT_LIMITS` i Utkast.
+ * Andre steder (Admin-fanene, draftRows.js og draftSync.js) bruker de samme verdiene, men skriver dem selv.
+ * Turens beskrivelse og velkomstbeskjed har appens grense (500, som i Admin). Resten speiler CHECK-begrensningene
+ * i `supabase/migrations/202610280001_initial.sql` (turnavn 120, lagnavn 80, titler 120, beskrivelser 1000).
+ */
+export const TEXT_LIMITS = {
+  trip: { name: 120, description: 500, announcement: 500 },
+  program_items: { title: 120, description: 1000 },
+  checkpoints: { title: 120, description: 1000 },
+  teams: { name: 80 },
+}
+
+/** Antall tegn slik `length()` i Postgres teller dem (kodepunkter, ikke UTF-16-enheter). */
+const chars = (value) => [...value].length
+
+/**
+ * Ren kontroll av tekstlengder i et utkast (brukes på KI-utkast sammen med `validateTrip`). Bare tekster over
+ * grensen gir feil. Manglende felt og feil format meldes av `validateTrip`, ikke her.
+ * @param {unknown} draft
+ * @returns {Issue[]} med stier som `trip.description` og `checkpoints[2].title`
+ */
+export function draftTextIssues(draft) {
+  /** @type {Issue[]} */
+  const issues = []
+  if (!isObject(draft)) return issues
+  const check = (item, limits, at) => {
+    if (!isObject(item)) return
+    for (const [field, max] of Object.entries(limits)) {
+      const value = item[field]
+      if (typeof value === 'string' && chars(value) > max) {
+        issues.push({ path: `${at}.${field}`, message: `Teksten kan ha maks ${max} tegn, men har ${chars(value)}.` })
+      }
+    }
+  }
+  check(draft.trip, TEXT_LIMITS.trip, 'trip')
+  for (const section of ['program_items', 'checkpoints', 'teams']) {
+    if (Array.isArray(draft[section])) draft[section].forEach((item, i) => check(item, TEXT_LIMITS[section], `${section}[${i}]`))
+  }
+  return issues
+}
+
 export const MIN_DESCRIPTION = 30
 export const MAX_DESCRIPTION = 4000
 export const MAX_DESTINATION = 200

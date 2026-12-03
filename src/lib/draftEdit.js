@@ -1,4 +1,4 @@
-import { validateTrip, THEME_ACCENTS, THEME_ICONS } from './validate.js'
+import { validateTrip, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
 
 /**
  * Ren redigering av utkastet (Story 2.5, AD-1). Ingen sideeffekter, ingen avhengigheter utenom validate.js.
@@ -25,8 +25,8 @@ export function updateElement(draft, section, id, patch) {
   return { ...draft, [section]: next }
 }
 
-/** Turens tekster som arrangøren kan redigere, med lengste lengde (beskjeden har samme grense som i Admin). */
-export const TRIP_TEXT_LIMITS = { name: 120, description: 500, announcement: 500 }
+/** Turens tekster som arrangøren kan redigere, med lengste lengde (beskjeden har samme grense som i Admin). Kilden er TEXT_LIMITS. */
+export const TRIP_TEXT_LIMITS = { name: TEXT_LIMITS.trip.name, description: TEXT_LIMITS.trip.description, announcement: TEXT_LIMITS.trip.announcement }
 
 /** Endrer navn, beskrivelse eller velkomstbeskjed. Andre felt og verdier som ikke er tekst, ignoreres. */
 export function updateTripText(draft, patch) {

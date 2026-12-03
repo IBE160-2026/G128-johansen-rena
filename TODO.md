@@ -39,7 +39,8 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] Skaffe én nøkkel med lav kostnadsgrense hos Anthropic (gruppen ordner det selv), og sette den som Supabase-secret
 - [ ] Prøve en stor bestilling (lang tur, mange poster): 16 000 tokens og 60 sekunder per kall kan være for lite
 - [ ] Prøve det ekte kallet, og sjekke utkastene mot `validateTrip`
-- [ ] La KI-en få vite tekstgrensene i Utkast (500 tegn for beskrivelse og velkomstbeskjed), eller kutte tekstene ved lagring
+- [x] KI-en får tekstgrensene i prompten, og for lange tekster gir nytt forsøk (ingen kutting). `generate-trip` logger forsøkene for SM-2
+- [ ] Stian: legge ut `generate-trip` på nytt (`npm run sync:edge` og `npx supabase functions deploy generate-trip`), så loggen og tekstgrensene gjelder i Supabase. Sjekk etterpå én «generate-trip forsøk»-linje i loggene i Supabase for et mock-kall (`"mock":true`), og for et ekte kall når nøkkelen er på plass
 
 ### 3. Resten av live-modus
 
