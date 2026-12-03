@@ -78,7 +78,8 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] Story 7.2, resten: prøve med skjermleser for hånd, lese mikroteksten selv (testen finner bare tekniske ord), og måle på en ekte telefon og publisert adresse
 - [x] Postmarkørene som lå oppå hverandre på kartet er skjøvet fra hverandre (`markerSpread.js`). Lighthouse Kart: tilgjengelighet 1,0 (var 0,96)
 - [x] Story 7.3, delen som kan måles i demo: [suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md) (SM-3, SM-7 og SM-8 oppfylt, SM-5 oppfylt i demo, SM-1, SM-2 og SM-4 delvis)
-- [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live, og ferdigstille README
+- [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live, og ferdigstille README. Protokoller: [felttest med GPS](docs/testprotokoller/felttest-gps.md) og [test med personer](docs/testprotokoller/testpersoner.md)
+- [ ] Før SM-2 måles: `generate-trip` må logge om utkastet lyktes på første eller andre forsøk
 - [ ] Bestemme om SM-5 regnes fra lagret godkjenning (10 ms) eller fra trykket (5,0 s, på grunn av angrefristen)
 - [ ] Retrospektiv for resterende epics
 - [ ] Oppdatere SENSOR.md med endelig status og testtall, og kjøre alt fra en ren klon

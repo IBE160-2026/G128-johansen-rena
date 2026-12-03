@@ -73,11 +73,11 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 
 `npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er utviklet og kjørt på macOS. Ifølge Stian besto de også hos ham, men operativsystemet er ikke notert, og Linux og Windows er ikke prøvd. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
-3. desember 2026 besto 916 enhetstester og alle 43 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
+3. desember 2026 besto 936 enhetstester og alle 64 stegene i nettlesertestene i en ny klon av repoet fra GitHub (commit `46ee521`) på en av gruppens maskiner (macOS, Node 26.12, npm 11.20), og bygget gikk gjennom. `npm install` kan skrive et varsel om «install-scripts». Det hadde ingen betydning for testene. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
 
 **Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). I live-modus kjører KI-funksjonen den samme kontrollen og ber om ett nytt forsøk med feilene hvis utkastet avvises. Se [aiDraft.js](src/lib/aiDraft.js), [funksjonen generate-trip](supabase/functions/generate-trip/index.ts) og [tests/aiDraft.test.js](tests/aiDraft.test.js). Kontrollene er hittil bare brukt på prøveturen, mock-KI-en og falske svar i testene, ikke på svar fra en ekte språkmodell.
 
-**Opplåsing uten å gå ut i felt** testes med posisjonssimulatoren og med faste koordinater i enhetstestene. Det er ikke gjort noen felttest med ekte GPS.
+**Opplåsing uten å gå ut i felt** testes med posisjonssimulatoren og med faste koordinater i enhetstestene. Det er ikke gjort noen felttest med ekte GPS. Protokollen står i [docs/testprotokoller/felttest-gps.md](docs/testprotokoller/felttest-gps.md), og den krever live-modus på en https-adresse, siden demo bare bruker posisjonssimulatoren.
 
 ## 4. Hva som er laget
 
