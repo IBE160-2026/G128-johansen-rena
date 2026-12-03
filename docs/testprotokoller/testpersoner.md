@@ -13,7 +13,7 @@ Systemtiden i demo er målt i [suksesskriterier-2026-12-03.md](../maalinger/suks
 
 - **Live-modus med ekte Claude-nøkkel.** SM-2 og SM-6 skal måles på ekte KI-output. I demo bygger mock-KI-en alltid prøveturen i Budapest uansett hva personen skriver, så tiden i SM-1 blir urealistisk lav. Kan vi ikke bruke en nøkkel, gjør vi SM-1 og NFR9 i demo og skriver det i resultatet.
 - **En konto per person**, opprettet på forhånd, så innloggingen ikke er en del av tiden. Grensen er 10 utkast per konto.
-- **Logg av forsøkene for SM-2.** `generate-trip` gjør et nytt forsøk i stillhet når kontrollen avviser det første utkastet, og logger ikke hvor mange forsøk som trengtes. Funksjonen må logge det før målingen, ellers kan SM-2 bare måles som «lyktes» eller «feilet».
+- **Logg av forsøkene for SM-2.** `generate-trip` logger én linje per kall: `generate-trip forsøk {"outcome":"ok","attempts":1,"mock":false}`. `outcome` er `ok`, `validation_failed` (avvist også etter nytt forsøk) eller `ai_error` (med `code`), og `attempts` er 1 eller 2. Linjen har ingen tekst fra turen og ingen bruker-id. Les den i Supabase under Edge Functions → generate-trip → Logs, og søk etter «generate-trip forsøk». Tell bare linjer med `"mock":false`. Funksjonen må være lagt ut på nytt etter denne endringen (`npm run sync:edge` og `npx supabase functions deploy generate-trip`).
 - En telefon til å åpne deltakersiden.
 
 ## Personer og turer
@@ -76,6 +76,6 @@ Ett skjema per person.
 - **SM-1:** alle turene under 30 minutter?
 - **NFR9:** laget minst én person uten teknisk bakgrunn turen uten hjelp?
 - **SM-6:** beholdte poster delt på alle poster, over 60 %?
-- **SM-2:** andel genereringer som lyktes på første forsøk og etter nytt forsøk. Tre personer gir få genereringer, så noter antallet og vurder å lage flere utkast med andre beskrivelser.
+- **SM-2:** andel genereringer som lyktes på første forsøk og etter nytt forsøk, regnet av loggen i testperioden. N er alle linjer med `"mock":false`, også `ai_error` og `validation_failed`, og `ai_error` noteres i tillegg for seg. Første forsøk = linjer med `ok` og `attempts: 1` delt på N. Etter nytt forsøk = alle linjer med `ok` delt på N, målet er minst 80 %. Tre personer gir få genereringer, så noter antallet og vurder å lage flere utkast med andre beskrivelser.
 
 Legg resultatet inn i [målingen av suksesskriteriene](../maalinger/suksesskriterier-2026-12-03.md), og noter de viktigste observasjonene som forbedringer i TODO.md.

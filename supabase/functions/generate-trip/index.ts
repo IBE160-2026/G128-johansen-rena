@@ -9,7 +9,7 @@
 //   GENERATE_TRIP_MOCK  "1" bruker mock-agenten i stedet for Claude (prøving uten nøkkel)
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0'
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
-import { aiError, claimGeneration, generateWithRetry, readClaudeResponse, TRIP_DRAFT_SCHEMA } from '../_shared/aiDraft.js'
+import { aiError, attemptLogEntry, claimGeneration, generateWithRetry, readClaudeResponse, TRIP_DRAFT_SCHEMA } from '../_shared/aiDraft.js'
 import { validateTripRequest } from '../_shared/validate.js'
 import { buildMockDraft } from '../_shared/mockAgent.js'
 import seed from '../_shared/demo-trip.json' with { type: 'json' }
@@ -119,8 +119,9 @@ Deno.serve(async (req) => {
     const valid = validateTripRequest(body)
     if (!valid.ok) return fail('INVALID_REQUEST', valid.issues)
 
+    const mock = Deno.env.get('GENERATE_TRIP_MOCK') === '1'
     let callModel
-    if (Deno.env.get('GENERATE_TRIP_MOCK') === '1') callModel = mockCaller(body)
+    if (mock) callModel = mockCaller(body)
     else {
       const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
       if (!apiKey) return fail('AI_NOT_CONFIGURED')
@@ -140,6 +141,9 @@ Deno.serve(async (req) => {
     }
 
     const result = await generateWithRetry(body, callModel, () => crypto.randomUUID())
+    // Én linje per kall for SM-2 (andel som lykkes på første forsøk og etter nytt forsøk). Ingen tekst fra
+    // beskrivelsen eller utkastet, og ingen bruker-id.
+    console.log('generate-trip forsøk', JSON.stringify(attemptLogEntry(result, mock)))
     if (!result.ok) return fail(result.error.code, result.error.issues)
     return json({ ok: true, draft: result.draft })
   } catch (error) {

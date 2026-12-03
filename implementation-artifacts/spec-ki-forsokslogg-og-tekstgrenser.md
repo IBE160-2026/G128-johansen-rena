@@ -2,7 +2,8 @@
 title: 'KI-utkast: logg av forsøk (SM-2) og tekstgrenser'
 type: 'feature'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '2327540e026a0feb593faacf332d92cba141c0ef'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -52,10 +53,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/lib/validate.js`, `src/lib/draftEdit.js`, `tests/validate.test.js` -- `TEXT_LIMITS` og `draftTextIssues`, med matrisens tekstrader.
-- [ ] `src/lib/aiDraft.js`, `tests/aiDraft.test.js` -- grensene i prompten, tekstkontroll i `generateWithRetry`, `attempts` og beslutning 6. Matrisens forsøksrader.
-- [ ] `supabase/functions/generate-trip/index.ts`, `npm run sync:edge` -- loggen.
-- [ ] `docs/testprotokoller/testpersoner.md`, `README.md`, `TODO.md` -- hvordan SM-2 leses av loggen. Stian må legge ut funksjonen på nytt.
+- [x] `src/lib/validate.js`, `src/lib/draftEdit.js`, `tests/validate.test.js` -- `TEXT_LIMITS` og `draftTextIssues`, med matrisens tekstrader.
+- [x] `src/lib/aiDraft.js`, `tests/aiDraft.test.js` -- grensene i prompten, tekstkontroll i `generateWithRetry`, `attempts` og beslutning 6. Matrisens forsøksrader.
+- [x] `supabase/functions/generate-trip/index.ts`, `npm run sync:edge` -- loggen.
+- [x] `docs/testprotokoller/testpersoner.md`, `README.md`, `TODO.md` -- hvordan SM-2 leses av loggen. Stian må legge ut funksjonen på nytt.
 
 **Acceptance Criteria:**
 - Gitt et kall til `generate-trip`, når det er ferdig, så står det én linje «generate-trip forsøk» i loggen med utfall og antall forsøk, uten tekst fra turen.
@@ -68,3 +69,40 @@ context:
 - `npm test` -- expected: alle grønne, også `edgeShared` og purity
 - `npm run build` -- expected: OK
 - `npm run test:live` -- expected: `generate.live.js` består som før (med `GENERATE_TRIP_MOCK=1` i `.env` kjøres også mock-genereringen)
+
+## Implementation Notes
+
+- Implementert av en underagent ut fra spesifikasjonen. Etterpå flyttet jeg logglinjen til den rene funksjonen `attemptLogEntry(result, mock)` i `aiDraft.js`, så akseptansekriteriet om loggen (utfall, forsøk, ingen tekst) testes uten Deno. `index.ts` bare logger den.
+- `generateWithRetry` gir `attempts` på alle resultater: 0 ved ugyldig forespørsel, ellers 1 eller 2. Svaret til klienten er uendret.
+- `draftTextIssues` sjekker bare maksimumsgrensene. Minimum (turnavn 2 tegn, tom tittel) står i prompten. Tomme tekster fanges av `validateTrip`, men ikke et turnavn på ett tegn.
+- `draftSync.js` har fortsatt egne faste grenser for program, poster og lag (de samme verdiene). Den sto ikke i Code Map og er ikke endret.
+- Forespørsler som stoppes før KI-en (`INVALID_REQUEST`, `UNAUTHORIZED`, `LIMIT_REACHED`), skriver ingen linje. De teller ikke for SM-2.
+- Verifisert: `npm test` 1000/1000, bygget OK, `check:dist` uten treff, e2e 64/64 uten `.env`, `test:live` 52/52 mot funksjonen som er lagt ut nå (den gamle). Den nye versjonen er ikke lagt ut eller kjørt i Supabase, og `index.ts` er ikke typesjekket med Deno.
+- Etter reviewrettingene: `npm test` 1001/1001, bygget OK, `check:dist` uten treff, e2e 64/64 og `test:live` 52/52 (mot den gamle versjonen av funksjonen).
+
+## Review Triage Log
+
+Tre reviewere: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG). 19 funn, der noen er slått sammen fordi de gjelder det samme: 6 rader patchet, 1 utsatt og 9 avvist.
+
+**Patchet:**
+- medium (BH): prompten sier «maks 500 og 500» og «maks 120 og 120», så det er uklart hvilket tall som hører til hvilket felt. Patchet: hvert felt har sin egen grense, og testen sjekker per felt.
+- low (BH): kommentaren til `TRIP_DRAFT_SCHEMA` sier at `validateTrip` håndhever grensene. Patchet.
+- low (BH): kommentaren til `TEXT_LIMITS` kaller seg den eneste kilden, men Admin-fanene, `draftRows.js` og `draftSync.js` har fortsatt de samme tallene skrevet inn. Patchet: kommentaren sier nå bare det som stemmer.
+- low (BH): `mock` regnes ut to ganger i `index.ts`. Patchet med én `const mock`.
+- low (BH): testen av at loggen ikke har tekst, sjekker for lite. Patchet: den sjekker de tillatte nøklene og at turnavnet ikke er med.
+- low (BH): det står ikke om `ai_error` teller med i N for SM-2. Patchet likt i README og testprotokollen.
+
+**Utsatt (deferred-work.md):**
+- medium (VG): koblingen av logglinjen i `index.ts` (at den skrives, og at flagget `mock` stemmer) er ikke testet, fordi repoet ikke har noe testoppsett for Deno. Den sjekkes for hånd etter utlegging (TODO.md).
+
+**Avvist:**
+- false (EC): mock-navnet blir over 120 tegn ved en lang destinasjon. `buildMockDraft` bygger navnet av prøveturens destinasjon (`tripTexts(seed.trip.destination, …)`, `mockAgent.js:52`), så det er alltid «Tur til Budapest». Jeg vurderte funnet feil først og sendte det til retting. Underagenten avkreftet det, og jeg sjekket koden selv. En test med en destinasjon på 200 tegn er lagt til som vern.
+- false (EC, BH): et turnavn på ett tegn passerer kontrollen og feiler i databasen. `draftRows` (linje 33) bytter et navn under 2 tegn med «Tur til …» før lagring.
+- false (EC): `INVALID_REQUEST` logges som `ai_error`. `index.ts` validerer forespørselen før `generateWithRetry` (linje 119), så det skjer aldri der.
+- low (EC, BH): et unntak i `generateWithRetry` etter at plassen er tatt, gir ingen logglinje. `callModel`-feil fanges inne i funksjonen, og `normalizeDraft`, `validateTrip` og `draftTextIssues` tåler alle former. En linje i den ytre `catch` ville også logget feil fra før KI-en.
+- low (EC): akseptansekriteriet sier «et kall», men tidlige avvisninger logges ikke. Det er bevisst (bare kall som når KI-en, teller for SM-2), og README sier det.
+- low (EC, BH): kodepunkter mot UTF-16 i `maxLength` i editoren. Den forskjellen fantes før denne endringen (`draftSync.js` teller kodepunkter), og den gjelder bare tekster med mange emoji.
+- low (BH): `chars` står både i `validate.js` og i `draftSync.js`. Samme definisjon.
+- false (BH): patchen mangler kopiene i `_shared/`. Det er bevisst, og `edgeShared.test.js` sjekker at kopiene er like.
+- low (VG): `draftRows` kutter fortsatt tekst ved lagring, mens README sier «kuttes ikke». For KI-utkast kan det ikke skje, fordi `draftTextIssues` avviser teksten først.
+

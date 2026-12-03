@@ -198,3 +198,6 @@
 - source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
   summary: En anonym deltaker kan kanskje legge til e-post med `supabase.auth.updateUser({ email })`, bli en vanlig bruker og dermed få arrangørtilgang og 10 nye KI-utkast, selv om bare inviterte skal kunne logge inn.
   evidence: Ikke verifisert (high hvis sant). Avgjøres med et live-forsøk mot `tripbuilder-ai` etter at registrering er slått av: logg inn anonymt, kall `updateUser({ email })`, bekreft lenken, og se om `is_anonymous` blir false og `generate-trip` godtar brukeren. Hullet kommer av anonym innlogging, ikke av Story 7.4. Lukkes trolig sammen med CAPTCHA-storyen.
+- source_spec: `implementation-artifacts/spec-ki-forsokslogg-og-tekstgrenser.md`
+  summary: Koblingen av logglinjen for SM-2 i generate-trip/index.ts (at linjen skrives én gang per kall som når KI-en, og at flagget mock stemmer) har ingen automatisk test.
+  evidence: Review 2026-12-03 (Verification Gap). Repoet har ikke noe testoppsett for Deno, og live-testen ser ikke loggene. attemptLogEntry er enhetstestet. Sjekkes for hånd etter utlegging (TODO.md).
