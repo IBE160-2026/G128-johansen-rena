@@ -134,7 +134,7 @@
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — Stian må kjøre `npx supabase db push` og så legge ut generate-trip på nytt, i den rekkefølgen
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — publisering, delingssiden og å bli med er ikke prøvd for hånd i live
 - [ ] 2026-12-03 [sensor-status-3-12](952-2026-12-03-09-16-57-sensor-status-3-12.md) — SENSOR.md sier at grensen ikke er kjørt i Supabase, og må oppdateres når Stian har lagt den ut og kjørt live-testene
-- [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — `opprydding` er ikke pushet eller merget (opprydding fra TODO og Story 7.2: Lighthouse-måling og tilgjengelighetsrettinger)
+- [x] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — `opprydding` er ikke pushet eller merget (opprydding fra TODO og Story 7.2: Lighthouse-måling og tilgjengelighetsrettinger) (løst 2026-12-03)
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — Story 7.2 gjenstår: skjermleser og bare tastatur, mikroteksten mot Voice and Tone, måling på ekte telefon og publisert adresse
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — postmarkørene på kartet ligger delvis oppå hverandre (Lighthouse gir Kart 0,96)
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — dele opp de lange linjene i Admin.jsx (ikke gjort; krever egen, forsiktig branch)
