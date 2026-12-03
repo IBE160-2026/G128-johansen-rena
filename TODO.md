@@ -44,7 +44,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 ### 3. Resten av live-modus
 
 - [x] Sletteregelen er tettet (PR 37). En publisert tur kan verken avpubliseres eller slettes i appen
-- [ ] Dokumentere SQL for å slette en publisert tur (besluttet i stedet for en funksjon i appen)
+- [x] SQL for å slette en publisert tur er dokumentert i [docs/slette-publisert-tur.md](docs/slette-publisert-tur.md) og prøvd mot migrasjonene (`scripts/test-migrasjoner.mjs`), men ikke kjørt mot Supabase
 - [ ] Hindre halve utkast hvis nettet faller ut under lagring
 - [x] Live-publisering med turkode (2.7 live) er bygget (PR 37)
 - [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)

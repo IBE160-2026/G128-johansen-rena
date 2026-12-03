@@ -109,7 +109,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
 - I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Gruppen har ingen API-nøkkel ennå, så ingen kostnadsgrense hos leverandøren er satt opp.
-- I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren.
+- I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren. En administrator sletter den med dokumentert SQL ([docs/slette-publisert-tur.md](docs/slette-publisert-tur.md)).
 - Å bli med (Story 3.1) og sanntid er testet automatisk mot Supabase, men ikke prøvd for hånd i live. Slettinger (en programpost eller et bilde) kommer ikke fram i sanntid, se README.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
