@@ -1,6 +1,7 @@
 // Kjører alle migrasjonene i supabase/migrations/ mot en tom Postgres i minnet (PGlite), og prøver join_trip med
 // lagplassering (Story 3.1), publikasjonen for sanntid, og innsendinger, godkjenning, poeng, lag og bilder (samme
-// scenario som tests/live/submissions.live.js, men uten lagrings-API-et, filtyper og sanntid). Supabase-objektene migrasjonene bruker (auth, storage,
+// scenario som tests/live/submissions.live.js, men uten lagrings-API-et, filtyper og sanntid), og den dokumenterte SQL-en
+// for å slette en publisert tur (docs/sql/slett-publisert-tur.sql). Supabase-objektene migrasjonene bruker (auth, storage,
 // rollene) er enkle stubber, så testen erstatter ikke `npm run test:live`. Den viser at migrasjonene går gjennom på en
 // ren database (AD-8) og at SQL-en gjør det den skal, før noe kjøres mot Supabase.
 //
@@ -216,6 +217,23 @@ assert.equal((await rows(arr, `delete from public.photos where id = $1 returning
 assert.equal((await rows(arr, `delete from storage.objects where name = $1 returning name`, [mine.storage_path])).length, 1)
 ok('galleriet: andre kan verken legge inn eller slette, eieren og arrangøren kan slette')
 
-await db.query(`delete from public.trips where id = $1`, [rebus])
+// Sletting av en publisert tur med den dokumenterte SQL-en (docs/sql/slett-publisert-tur.sql, PRD §8 punkt 15).
+// SQL Editor kjører som postgres, uten RLS. Teksten hentes fra fila, så dokumentasjonen og testen er den samme SQL-en.
+const steps = Object.fromEntries(readFileSync('docs/sql/slett-publisert-tur.sql', 'utf8').split(/^-- Steg /m).slice(1)
+  .map((part) => [part[0], part.split('\n').slice(1).filter((line) => !line.startsWith('--')).join('\n').trim()]))
+const fill = (sql) => sql.replaceAll('<slug>', 'rebus').replaceAll('<tur-id>', rebus)
+const admin = async (sql) => { await db.exec('reset role'); return (await db.query(fill(sql))).rows }
+await photo(p1) // et bilde til, så turen har både bilderad og fil
+assert.equal((await rows(arr, `delete from public.trips where id = $1 returning id`, [rebus])).length, 0) // arrangøren kan ikke (trips_delete)
+assert.deepEqual((await admin(steps[1])).map((r) => [r.slug, r.status]), [['rebus', 'published']])
+const before = (await admin(steps[2]))[0]
+for (const key of ['medlemmer', 'lag', 'poster', 'innsendinger', 'bilder', 'filer']) assert.ok(Number(before[key]) > 0, `${key} før sletting`)
+assert.equal((await admin(steps[4])).length, 0, 'steg 4 sletter ingenting mens det ligger filer i mappen')
+await db.query(`delete from storage.objects where bucket_id = 'trip-media' and name like $1`, [`${rebus}/%`]) // steg 3 (gjøres i Storage)
+assert.deepEqual((await admin(steps[4])).map((r) => r.slug), ['rebus'])
+const after = (await admin(steps[2]))[0]
+for (const [key, value] of Object.entries(after)) assert.equal(Number(value), 0, `${key} etter sletting`)
+assert.equal((await db.query(`select count(*)::int as n from private.trip_access where trip_id = $1`, [rebus])).rows[0].n, 0)
+assert.equal((await db.query(`select count(*)::int as n from public.trips where slug = 'budapest'`)).rows[0].n, 1, 'andre turer står')
 await db.query(`delete from auth.users where id = any($1)`, [[p1, p2, p3]])
-ok('en tur med innsendinger og bilder kan slettes, og deretter brukerne (ryddingen i live-testen)')
+ok('den dokumenterte SQL-en sletter en publisert tur med innsendinger og bilder, men ikke mens det ligger filer igjen')

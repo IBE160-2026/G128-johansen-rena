@@ -67,6 +67,8 @@ Publiser på `/utkast/<slug>` er aktiv når utkastet er uten feil og alle endrin
 
 **Utsatt:** Avpublisering, sletting av publiserte turer og ny turkode. Å bli med står under Story 3.1. Ingen grense på antall forsøk med feil kode. Slugen står i lenken og hjelper ikke mot gjetting. Bare bcrypt gjør hvert forsøk tregt, og hvert forsøk koster serveren én bcrypt-runde. Et utkast som er halvt lagret når nettet faller ut under generering, ryddes ikke (eget punkt i TODO).
 
+**Slette en publisert tur:** Appen kan ikke det. En administrator gjør det i SQL Editor etter [docs/slette-publisert-tur.md](docs/slette-publisert-tur.md) (beslutning i arbeidsmøtet 3. desember).
+
 ## Bli med og sanntid i live-modus (Story 3.1, 4.3 og 5.4)
 
 Deltakeren åpner lenken `/t/<slug>?kode=…`, skriver navnet sitt og trykker «Bli med på turen». Appen lager en anonym sesjon og kaller `join_trip` (`src/lib/joinTrip.js`). Koden skrives om til store bokstaver uten mellomrom før den sendes, og feil vises på norsk: feil kode og en tur som ikke er publisert gir begge «Fant ikke turen. Sjekk koden og prøv igjen.», med vilje, så svaret ikke røper at turen finnes.
