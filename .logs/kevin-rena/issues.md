@@ -22,7 +22,7 @@
 - [x] 2026-11-24 [story-1-2-validering](994-2026-11-24-22-05-00-story-1-2-validering.md) — push og merge grenen `story-1-2-validering` etter 1.1-grenen (løst 2026-11-24, merget som PR #2, #3 og #4)
 - [ ] 2026-11-24 [story-1-2-validering](994-2026-11-24-22-05-00-story-1-2-validering.md) — avgjør minimum antall poster og lag før publisering (Story 2.7)
 - [x] 2026-11-24 [story-1-3-seed-turen](993-2026-11-24-23-05-00-story-1-3-seed-turen.md) — push og merge `story-1-3-seed-turen` etter at 1.2 (PR #2) er merget (løst 2026-11-24, merget som PR #2, #3 og #4)
-- [ ] 2026-11-24 [story-1-3-seed-turen](993-2026-11-24-23-05-00-story-1-3-seed-turen.md) — `crypto.randomUUID()` i `TripContext` krasjer over http på LAN-IP; løses før mobiltest (Story 7.1)
+- [x] 2026-11-24 [story-1-3-seed-turen](993-2026-11-24-23-05-00-story-1-3-seed-turen.md) — `crypto.randomUUID()` i `TripContext` krasjer over http på LAN-IP; løses før mobiltest (Story 7.1) (løst 2026-12-03, [lokalnett-uuid](943-2026-12-03-11-21-32-lokalnett-uuid.md): reserve i `src/lib/uuid.js`, prøvd i `e2e/lokalnett.e2e.js`)
 - [x] 2026-11-25 [story-1-4-rollevalg](992-2026-11-25-00-05-00-story-1-4-rollevalg.md) — push og merge `story-1-4-rollevalg` etter 1.2 (#2) og 1.3 (#3) (løst 2026-11-24, merget som PR #2, #3 og #4)
 - [x] 2026-11-25 [story-1-5-dagens-program](990-2026-11-25-01-05-00-story-1-5-dagens-program.md) — merge `story-1-5-dagens-program` (PR) og sett Story 1.5 til done (løst 2026-11-25, merget som PR #6)
 - [ ] 2026-11-25 [story-1-5-dagens-program](990-2026-11-25-01-05-00-story-1-5-dagens-program.md) — mellomlager uten nett er ikke prøvd mot ekte Supabase, og appen lastes ikke uten nett (ingen service worker)
@@ -148,3 +148,4 @@
 - [ ] 2026-12-03 [sanntid-og-lagplassering](946-2026-12-03-10-36-55-sanntid-og-lagplassering.md) — slettinger (programpost, bilde) kommer ikke i sanntid, fordi Supabase ikke kan filtrere slettinger når tabellen har RLS; de andre ser dem ved neste endring eller ny lasting
 - [ ] 2026-12-03 [live-test-innsendinger](944-2026-12-03-11-13-08-live-test-innsendinger.md) — `submissions.live.js` er aldri kjørt mot Supabase
 - [ ] 2026-12-03 [live-test-innsendinger](944-2026-12-03-11-13-08-live-test-innsendinger.md) — i demo viser en publisert tur destinasjonen med en gang, i live er den skjult til arrangøren viser den, og ingen kan sende inn før det; avklar om det er ønsket
+- [ ] 2026-12-03 [lokalnett-uuid](943-2026-12-03-11-21-32-lokalnett-uuid.md) — appen over lokalnettet er ikke prøvd på en ekte telefon
