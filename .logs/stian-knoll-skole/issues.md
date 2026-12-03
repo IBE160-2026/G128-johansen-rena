@@ -44,3 +44,4 @@
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — prøv om en anonym bruker kan bli arrangør med `updateUser({ email })` (utsatt i deferred-work.md)
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — hev grensen på 30 anonyme innlogginger i timen per IP før eksamen (Authentication → Rate Limits)
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — sanntidstesten «innen 5 s» har feilet sporadisk to ganger
+- [ ] 2026-12-03 [purge-media-live](992-2026-12-03-19-05-00-purge-media-live.md) — daglig kjøring av purge-media: Cron, Vault (`purge_media_token`) og `pg_net`, og Cron-jobben fra README
