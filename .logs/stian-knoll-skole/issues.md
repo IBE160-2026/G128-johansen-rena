@@ -33,4 +33,4 @@
 - [x] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — Story 3.1: turkoden skiller store og små bokstaver i `join_trip` (løst 2026-12-03, PR #41 gjør koden om til store bokstaver)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — gammel redigeringsfane kan lagre etter publisering (utsatt i deferred-work.md)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — live-sidene (Publiser, delingsside) har ingen komponenttester
-- [ ] 2026-12-03 [pull-main-3-12](995-2026-12-03-17-32-44-pull-main-3-12.md) — les og kjør migrasjonene 202612030001–0003, slå på anonym innlogging, deploy generate-trip og kjør test:live (se docs/til-stian-2026-12-03.md)
+- [x] 2026-12-03 [pull-main-3-12](995-2026-12-03-17-32-44-pull-main-3-12.md) — les og kjør migrasjonene 202612030001–0003, slå på anonym innlogging, deploy generate-trip og kjør test:live (se docs/til-stian-2026-12-03.md) (løst 2026-12-03, live 51/51)
