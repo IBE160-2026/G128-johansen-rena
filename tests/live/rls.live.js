@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { anonSkipReason } from './anonSkip.js'
+import { authErrorMessage } from '../../src/lib/auth.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file) // allerede satte variabler overskrives ikke
@@ -141,6 +142,16 @@ describe('RLS for turer med to arrangører', { skip }, () => {
     assert.ok(res.error, 'innsettingen skal avvises')
     const { data } = await admin.from('trip_members').select('user_id').eq('trip_id', tripA)
     assert.deepEqual(data.map((m) => m.user_id), [a.id])
+  })
+
+  test('ukjent e-post får ingen lenke, ingen bruker lages, og meldingen er invitasjonsmeldingen (Story 7.4)', async () => {
+    const email = `rls-ukjent-${run}@example.com`
+    const res = await client().auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+    assert.ok(res.error, 'Supabase skal avvise en ukjent adresse når appen ikke lager brukere')
+    assert.equal(authErrorMessage(res.error), 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.', `fikk ${res.error.code}: ${res.error.message}`)
+    const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 })
+    assert.ifError(error)
+    assert.equal(data.users.some((u) => u.email === email), false)
   })
 
   test('en anonym bruker kan ikke sette inn en tur', async (t) => {

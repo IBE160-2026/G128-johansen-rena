@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTrip } from '../context/TripContext.jsx'
 import { DEMO_ORGANIZER_ID, formatDate } from '../lib/core.js'
 import { normalizeJoinCode } from '../lib/joinTrip.js'
+import { authErrorMessage } from '../lib/auth.js'
 import DemoBanner from '../components/DemoBanner.jsx'
 
 export default function Welcome() {
@@ -24,7 +25,7 @@ export default function Welcome() {
     try {
       if (mode === 'organizer') { await organizerEmail(email); setSent(true) }
       else await join(name, code)
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(mode === 'organizer' ? authErrorMessage(err) : err.message) }
     finally { setBusy(false) }
   }
 

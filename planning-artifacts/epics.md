@@ -961,7 +961,7 @@ slik at den kan brukes på en ekte tur.
 
 **Gitt** et Supabase-prosjekt og en Vercel-konto
 **Når** stegene for live-oppsett i README følges
-**Så** er migrasjonene kjørt, Edge Functions er deployet med Claude-secret, bucketen er opprettet, og frontenden er deployet med `VITE_APP_MODE=live`
+**Så** er migrasjonene kjørt, Edge Function `generate-trip` er deployet, med `GENERATE_TRIP_MOCK=1` til betaling og kostnadsgrense er avklart og med Claude-secret etter det, bucketen er opprettet, og frontenden er deployet i live-modus med `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (bare for Production; preview-bygg kjører i demo)
 **Og** flyten fra Story 7.1 er gjort manuelt på to mobiler
 
 **Gitt** live-modus med to arrangører og to turer

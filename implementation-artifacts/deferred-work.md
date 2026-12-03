@@ -182,3 +182,11 @@
 - source_spec: `docs/arbeidsmote-2026-12-03.md`
   summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
   evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).
+
+- source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
+  summary: CAPTCHA (Turnstile) på innlogging og anonym innlogging, med `captchaToken` i kallene og ny innlogging i live-testene, før Vercel-adressen deles utenfor gruppen.
+  evidence: Skilt ut fra Story 7.4 etter beslutning (Stian, 2026-12-03). CAPTCHA i Supabase gjelder også passord og anonym innlogging, så alle live-testene må skrives om, og storyen ville blitt omtrent dobbelt så stor.
+
+- source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
+  summary: En anonym deltaker kan kanskje legge til e-post med `supabase.auth.updateUser({ email })`, bli en vanlig bruker og dermed få arrangørtilgang og 10 nye KI-utkast, selv om bare inviterte skal kunne logge inn.
+  evidence: Ikke verifisert (high hvis sant). Avgjøres med et live-forsøk mot `tripbuilder-ai` etter at registrering er slått av: logg inn anonymt, kall `updateUser({ email })`, bekreft lenken, og se om `is_anonymous` blir false og `generate-trip` godtar brukeren. Hullet kommer av anonym innlogging, ikke av Story 7.4. Lukkes trolig sammen med CAPTCHA-storyen.

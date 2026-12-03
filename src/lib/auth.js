@@ -32,8 +32,12 @@ export function authErrorMessage(error) {
   if (code === 'otp_expired' || message.includes('expired')) {
     return 'Lenken er utløpt eller allerede brukt. Be om en ny lenke.'
   }
-  if (code === 'signup_disabled' || code === 'email_provider_disabled') {
+  if (code === 'email_provider_disabled') {
     return 'Innlogging med e-post er ikke slått på ennå. Kontakt den som drifter appen.'
+  }
+  // Bare inviterte arrangører kan logge inn (Story 7.4). Supabase svarer otp_disabled («Signups not allowed for otp») for en ukjent adresse.
+  if (code === 'otp_disabled' || code === 'signup_disabled' || message.includes('signups not allowed')) {
+    return 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.'
   }
   if (error.name === 'AuthRetryableFetchError' || error.name === 'TypeError' || message.includes('failed to fetch') || message.includes('network')) {
     return 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.'
