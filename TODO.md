@@ -15,7 +15,7 @@ Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](imp
 - [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 
-**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (52 bestått og 4 hoppet over med CAPTCHA på, hos Stian). Appen er lagt ut på Vercel med CAPTCHA på innlogging (Stian, PR 65 og 66), men live er ikke prøvd for hånd på telefon.
+**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (52 bestått og 4 hoppet over med CAPTCHA på, hos Stian). Appen er lagt ut på Vercel, men kjører der i **demomodus**, fordi produksjonsbygget mangler `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (Stian, logg 990). Live er derfor ikke prøvd på Vercel, og heller ikke CAPTCHA i live.
 
 ## Plan videre
 
@@ -23,22 +23,24 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
-| A | Resten av oppsettet i Supabase og Vercel | Stian og Kevin | Ferdig 3. desember | – |
-| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | Klar til å starte |
-| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Claude-nøkkelen |
+| A | Supabase er ferdig. Vercel mangler Supabase-variablene | Stian | 1 t | Ingenting |
+| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A (variablene i Vercel) |
+| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Nøkkelen er på plass. Testen med personer trenger live på Vercel (A) eller PC-en |
 | D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
-Til sammen gjenstår det omtrent 4 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
+Til sammen gjenstår det omtrent 4–5 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
 
-### Fase A: resten av oppsettet i Supabase og Vercel (ferdig 3. desember)
+### Fase A: resten av oppsettet i Supabase og Vercel
 
 Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-03-kveld.md) og i README.
 
 - [x] `generate-trip` er lagt ut på nytt (Stian, versjon 8, identisk med `main`), og loggen har en «generate-trip forsøk»-linje med `"mock":true` (Kevin)
 - [x] Daglig Cron for `purge-media` kl. 03:00 UTC (Stian). Kjørt én gang for hånd av Kevin: svarte `ok: true` med riktig nøkkel fra Vault
-- [x] Appen er lagt ut på Vercel med `VITE_`-variablene for Production, og CAPTCHA (Turnstile) er på innlogging og anonym innlogging (PR 65 og 66)
+- [x] Appen er lagt ut på Vercel, og CAPTCHA (Turnstile) er bygget og slått på i Supabase (PR 65 og 66)
+- [ ] Stian: legge inn `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` i Vercel for Production, og bygge på nytt. Til det er gjort, kjører Vercel-adressen i demomodus (logg 990)
+- [ ] Sjekke på Vercel-adressen at appen er i live-modus (ingen DEMOMODUS-banner), at robotsjekken vises, og at en invitert arrangør kan logge inn
 - [x] Site URL og redirect-URL peker på Vercel-adressen, og Kevin og Stian er arrangører. Testpersonene inviteres før fase C
 - [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
@@ -61,6 +63,8 @@ Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen ute
 - [x] Claude-nøkkelen er satt som Supabase-secret (3. desember): eget workspace hos Anthropic, 20 dollar i kreditt uten automatisk påfylling. `GENERATE_TRIP_MOCK` er fjernet, og `generate-trip` er lagt ut på nytt
 - [ ] Prøve det ekte kallet og en stor bestilling (lang tur, mange poster). 16 000 tokens og 60 s per kall kan være for lite
 - [ ] Sjekke én logglinje med `"mock":false`
+- [ ] Måle hva et utkast koster: legge `response.usage` (tokens) inn i logglinjen, eller følge Usage i Anthropic Console. Anslag: 0,05–0,35 dollar per utkast
+- [ ] Ikke ha `GENERATE_TRIP_MOCK=1` aktiv i `.env`: mock er av på serveren, så `npm run test:live` kaller da Claude og koster penger
 - [ ] Test med 2–3 personer etter [protokollen](docs/testprotokoller/testpersoner.md): SM-1, NFR9, SM-2 (fra loggen) og SM-6
 - [ ] Føre resultatene inn i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
 
@@ -78,6 +82,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [ ] Kjøre alt fra en ren klon (`npm install`, `npm test`, `npm run build`, `npm run test:e2e`)
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
 - [ ] Sette Epic 7 til `done`
+- [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
 
 ### CAPTCHA (Stian, gjort)
 
@@ -104,7 +109,8 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - `generate-trip` logger forsøkene for SM-2, og KI-en får tekstgrensene (PR 61)
 - Retrospektiv for Epic 2 og 3, med 10 tiltak i sprint-status (PR 63)
 - Appen er lagt ut på Vercel, og CAPTCHA er slått på (Stian, PR 65 og 66)
-- Fase A er ferdig: `generate-trip` er lagt ut, den daglige slettingen er prøvd, URL-ene stemmer, arrangørene finnes og grensen for anonyme innlogginger er hevet
+- Supabase-delen av fase A: `generate-trip` er lagt ut, den daglige slettingen er prøvd, URL-ene stemmer, arrangørene finnes og grensen for anonyme innlogginger er hevet
+- Claude-nøkkelen er satt i Supabase med 20 dollar i kreditt, og mock er slått av (Stian, PR 69)
 - Måling av suksesskriteriene i demo, ytelse og tilgjengelighet, tastatur og mikrotekst, protokollene for felttest og test med personer
 
 Eldre punkter står i git-historikken og i `.logs/`.
