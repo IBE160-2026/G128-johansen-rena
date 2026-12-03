@@ -349,9 +349,7 @@ Agentflyten skal kunne kjøres med mock- eller stub-data når eksterne API-er ik
 15. *Sletting av publiserte turer:* Appen har ingen slik funksjon. En administrator sletter med dokumentert SQL.
 16. *Farger og temaer:* DESIGN.md er godkjent som den er.
 
-**Fortsatt åpent:**
-
-- Om arkitekturen er godkjent av begge. UX er gjennomgått og godkjent av begge (3. desember)
+**Avklart etter møtet (2026-12-03):** UX og arkitekturen er gjennomgått og godkjent av begge.
 
 ## 9. Assumsjonsindeks
 
