@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTrip } from '../context/TripContext.jsx'
 import { DEMO_ORGANIZER_ID, formatDate } from '../lib/core.js'
+import { normalizeJoinCode } from '../lib/joinTrip.js'
 import DemoBanner from '../components/DemoBanner.jsx'
 
 export default function Welcome() {
@@ -9,7 +10,7 @@ export default function Welcome() {
   const [mode, setMode] = useState('participant')
   const [name, setName] = useState('')
   const [params] = useSearchParams()
-  const linkCode = (params.get('kode') ?? '').trim().slice(0, 40) // turkoden fra delingslenken (Story 2.7)
+  const linkCode = normalizeJoinCode(params.get('kode')) // turkoden fra delingslenken (Story 2.7)
   const [code, setCode] = useState(linkCode)
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
@@ -54,7 +55,7 @@ export default function Welcome() {
               <div className="segmented"><button className={mode === 'participant' ? 'chosen' : ''} onClick={() => setMode('participant')}>Deltaker</button><button className={mode === 'organizer' ? 'chosen' : ''} onClick={() => setMode('organizer')}>Arrangør</button></div>
               {sent ? <div className="notice">Vi har sendt deg en innloggingslenke. Sjekk e-posten din.</div> : (
                 <form onSubmit={handleSubmit} className="form-stack">
-                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" type="password" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren"/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
+                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
                   <button className="button primary full" disabled={busy}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>
                 </form>
               )}

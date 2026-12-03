@@ -12,6 +12,7 @@ import { CHANNEL_NAME, createStoredMarks, isRelevant, makeMessage, shouldRefresh
 import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDemoUser, writeDemoUser, loadTrip, removeRecord, resetDemo as resetDemoStore, saveDemo, sendMagicLink, uploadPhoto } from '../lib/api.js'
 import { acceptsSubmissions, demoOwn, demoUserForRole, findTripBySlug, roleHome, standings, tripPath, validateImage } from '../lib/core.js'
 import { demoImageDataUrl } from '../lib/demoImage.js'
+import { joinLive } from '../lib/joinTrip.js'
 
 const Context = createContext(null)
 // Turdata ligger i localStorage (delt mellom faner), men rollen ligger per fane i sessionStorage.
@@ -252,16 +253,9 @@ export function TripProvider({ slug, children }) {
   }
 
   async function join(name, code) {
-    if (!name.trim() || !code.trim()) throw new Error('Fyll inn navn og invitasjonskode.')
-    let id = session?.user?.id
-    if (!id) {
-      const { data: authData, error: authError } = await supabase.auth.signInAnonymously()
-      if (authError) throw authError
-      id = authData.user.id
-    }
-    const { error: joinError } = await supabase.rpc('join_trip', { p_slug: slug, p_code: code, p_name: name.trim() })
-    if (joinError) throw joinError
-    await refresh(id)
+    const result = await joinLive(supabase, { slug, name, code, userId: session?.user?.id })
+    if (!result.ok) throw new Error(result.message)
+    await refresh(result.userId)
   }
 
   async function organizerEmail(email) {
