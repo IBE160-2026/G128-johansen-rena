@@ -1,0 +1,186 @@
+{
+  "dato": "2026-12-03T10:27:07.207Z",
+  "node": "v26.12.1",
+  "sm2_mock": {
+    "forespørsler": 1323,
+    "utkast_vist": 1323,
+    "gyldige_utkast": 1323,
+    "andel_av_viste": 1,
+    "feil": {}
+  },
+  "sm3": {
+    "prøvetur": {
+      "poster": 6,
+      "innenfor": 6,
+      "radius_m": 6000,
+      "lengst_unna_m": 3798
+    },
+    "mock_utkast": {
+      "poster": 41,
+      "innenfor": 41
+    }
+  },
+  "sm4_deterministisk": {
+    "enhetstester": {
+      "tester": 37,
+      "bestått": 37,
+      "feilet": 0
+    },
+    "rutenett": {
+      "tilfeller": 192,
+      "riktige": 192
+    }
+  },
+  "sm1_systemtid": {
+    "turer": [
+      {
+        "tur": "Bergen",
+        "dager": 2,
+        "lag": 3,
+        "poster": 4,
+        "til_utkast_ms": 1609,
+        "publisering_ms": 89,
+        "til_deltakerside_ms": 444,
+        "totalt_ms": 2142
+      },
+      {
+        "tur": "Roma",
+        "dager": 3,
+        "lag": 4,
+        "poster": 6,
+        "til_utkast_ms": 1603,
+        "publisering_ms": 87,
+        "til_deltakerside_ms": 402,
+        "totalt_ms": 2092
+      },
+      {
+        "tur": "Tromsø",
+        "dager": 1,
+        "lag": 2,
+        "poster": 2,
+        "til_utkast_ms": 1602,
+        "publisering_ms": 87,
+        "til_deltakerside_ms": 400,
+        "totalt_ms": 2089
+      }
+    ],
+    "merknad": "Fra «Lag utkast» til deltakersiden er åpen. Utfylling av skjemaet og gjennomlesing av utkastet er ikke med."
+  },
+  "sm8": {
+    "env_fil": false,
+    "konsollfeil": [],
+    "uventede_verter": [],
+    "eksterne_verter_forsøkt": [
+      "fonts.googleapis.com"
+    ],
+    "merknad": "Skrifter og kartfliser blokkeres i målingen (som i nettlesertestene), og flyten virker likevel."
+  },
+  "sm5": {
+    "kjøringer": [
+      {
+        "kjøring": 1,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5018,
+        "fra_lagret_til_vist_ms": 7,
+        "fra_trykk_til_vist_ms": 5025
+      },
+      {
+        "kjøring": 2,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5027,
+        "fra_lagret_til_vist_ms": 10,
+        "fra_trykk_til_vist_ms": 5037
+      },
+      {
+        "kjøring": 3,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5027,
+        "fra_lagret_til_vist_ms": 10,
+        "fra_trykk_til_vist_ms": 5037
+      },
+      {
+        "kjøring": 4,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5019,
+        "fra_lagret_til_vist_ms": 16,
+        "fra_trykk_til_vist_ms": 5035
+      },
+      {
+        "kjøring": 5,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5015,
+        "fra_lagret_til_vist_ms": 9,
+        "fra_trykk_til_vist_ms": 5024
+      },
+      {
+        "kjøring": 6,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5021,
+        "fra_lagret_til_vist_ms": 17,
+        "fra_trykk_til_vist_ms": 5038
+      },
+      {
+        "kjøring": 7,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5024,
+        "fra_lagret_til_vist_ms": 11,
+        "fra_trykk_til_vist_ms": 5035
+      },
+      {
+        "kjøring": 8,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5022,
+        "fra_lagret_til_vist_ms": 9,
+        "fra_trykk_til_vist_ms": 5031
+      },
+      {
+        "kjøring": 9,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5023,
+        "fra_lagret_til_vist_ms": 8,
+        "fra_trykk_til_vist_ms": 5031
+      },
+      {
+        "kjøring": 10,
+        "synlig": [
+          "visible",
+          "visible"
+        ],
+        "angrefrist_ms": 5023,
+        "fra_lagret_til_vist_ms": 12,
+        "fra_trykk_til_vist_ms": 5035
+      }
+    ],
+    "median_fra_lagret_til_vist_ms": 10,
+    "maks_fra_lagret_til_vist_ms": 17,
+    "median_fra_trykk_til_vist_ms": 5035,
+    "merknad": "Demo: to vinduer i samme nettleser (BroadcastChannel og storage-hendelsen). Live er ikke målt her (se tests/live/submissions.live.js)."
+  }
+}

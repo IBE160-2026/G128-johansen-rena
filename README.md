@@ -10,7 +10,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 - **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode (migrasjonen `202612020001` må leses og kjøres først). KI-en er fortsatt simulert (det ekte kallet er ikke prøvd). Å bli med med kode (Story 3.1) og sanntid har kode og migrasjoner, men er ikke kjørt mot Supabase ennå (se under). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
-- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
+- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
 - **Leveranser:** [Leveranser/product-brief.md](Leveranser/product-brief.md) er den gjeldende briefen. Kopien i `planning-artifacts/briefs/` er BMAD-arbeidskopien.
 - **Planleggingsdokumenter:** PRD, UX, arkitektur og epics/stories ligger i [planning-artifacts/](planning-artifacts/).

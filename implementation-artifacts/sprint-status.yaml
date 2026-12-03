@@ -85,10 +85,10 @@ development_status:
   6-3-ki-forslag-på-en-publisert-tur: backlog
   epic-6-retrospective: optional
 
-  epic-7: backlog
+  epic-7: in-progress
   7-1-kjerneflyten-testes-ende-til-ende: backlog
-  7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: backlog
-  7-3-readme-og-måling-av-suksesskriterier: backlog
+  7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: in-progress
+  7-3-readme-og-måling-av-suksesskriterier: in-progress
   7-4-live-oppsett-og-deploy: backlog
   epic-7-retrospective: optional
 

@@ -28,7 +28,7 @@ Kravet er under 3 000 ms. **Oppfylt.** LCP-elementet er overskriften i hovedinnh
 | I dag, Program, Ledertavle, Laget, Bilder | 1,00 | |
 | Admin, Mine turer, Ny tur | 1,00 | |
 | Start og velkomstsiden | 1,00 | |
-| Kart | 0,96 | to postmarkører ligger delvis oppå hverandre (for liten avstand mellom trykkflater) | **Rettet:** markørene skyves fra hverandre (`src/lib/markerSpread.js`), ny måling gir 1,0.
+| Kart | 1,00 (var 0,96) | Rettet: to postmarkører lå delvis oppå hverandre. Markørene skyves nå fra hverandre (`src/lib/markerSpread.js`), og ny måling gir 1,00 |
 
 Utkast, delingssiden og innsendingsvinduet er ikke målt med Lighthouse. Størrelsen på trykkflatene (minst 48 px) og sidelengs rulling testes i `e2e/utseende.e2e.js`.
 
