@@ -10,8 +10,8 @@
 
 - Alt er i `main` (PR #36–#48). 936 enhetstester og 64 nettlesersteg består.
 - **Demo:** Kjerneflyten virker. SM-3, SM-7 og SM-8 er oppfylt, og SM-5 er oppfylt i demo.
-- **Live:** Innlogging, KI-utkast, redigering og publisering er prøvd av Stian. Å bli med, sanntid, innsendinger og bilder er ikke prøvd. Tre migrasjoner og to nye live-tester venter.
-- **Stian:** Er Supabase-stegene i notatet kjørt? Hva ga `npm run test:live`?
+- **Live:** Innlogging, KI-utkast, redigering og publisering er prøvd for hånd av Stian. Stian har kjørt de tre migrasjonene, slått på anonym innlogging og lagt ut `generate-trip`. `npm run test:live` ga 51 av 51 ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51)), så å bli med, lagplassering, sanntid, innsendinger, poeng og bilder virker mot databasen. Første kjøring ga 50 av 51 (sanntid kom ikke innen 5 s rett etter migrasjonen).
+- **Gjenstår i live:** Prøve for hånd: publisere, bli med i et privat vindu, sjekke lag og at en ny beskjed fra Admin kommer uten ny lasting.
 
 ## 2. Beslutninger
 
@@ -50,8 +50,8 @@ Hvis tiden strekker til:
 
 | Oppgave | Hvem | Rekkefølge |
 |---|---|---|
-| Supabase: migrasjonene, anonym innlogging, `db push`, funksjonen og `test:live` | | |
-| Rette det live-testene finner | | |
+| Supabase: migrasjonene, anonym innlogging, `db push`, funksjonen og `test:live` | Stian | Gjort 3. desember (51 av 51) |
+| Prøve deltakerflyten for hånd i live | | |
 | Deploy til Vercel (Story 7.4) | | |
 | Felttest med GPS (SM-4) | | |
 | SM-1 med personer, og SM-2 og SM-6 med ekte KI | | |

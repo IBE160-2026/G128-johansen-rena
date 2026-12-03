@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 ## Status (3. desember 2026)
 
-- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode (migrasjonen `202612020001` må leses og kjøres først). KI-en er fortsatt simulert (det ekte kallet er ikke prøvd). Å bli med med kode (Story 3.1) og sanntid har kode og migrasjoner, men er ikke kjørt mot Supabase ennå (se under). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode. Å bli med med kode (Story 3.1), sanntid, innsendinger og bilder består live-testene mot Supabase (51 av 51, 3. desember), men er ikke prøvd for hånd i live. KI-en er fortsatt simulert (det ekte kallet er ikke prøvd). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
@@ -86,7 +86,7 @@ En deltaker kan ikke sende inn før arrangøren har trykket «Vis destinasjon»,
 Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementation-artifacts/deferred-work.md](implementation-artifacts/deferred-work.md). Oversikten over hva som er laget og ikke, og kjente begrensninger, står i del 4 av [SENSOR.md](SENSOR.md). Det viktigste:
 
 - KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
-- Live-modus er prøvd mot Supabase bare av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder i live er ikke prøvd.
+- Live-modus er prøvd for hånd mot Supabase av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder er testet automatisk med live-testene (51 av 51, 3. desember), men ikke prøvd for hånd.
 - Nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
 
