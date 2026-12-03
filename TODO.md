@@ -104,3 +104,4 @@ Ikke kjør to KI-økter i samme mappe samtidig.
 - [PRD](planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md) og [tillegget](planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/addendum.md)
 - [Epics og stories](planning-artifacts/epics.md)
 - [Notat fra Stian, 29. november](docs/til-kevin-2026-11-29.md)
+- [Notat til Stian, 3. desember](docs/til-stian-2026-12-03.md): status, stegene i Supabase og beslutningene vi må ta
