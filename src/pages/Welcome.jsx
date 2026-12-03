@@ -30,7 +30,7 @@ export default function Welcome() {
   return (
     <>
     <DemoBanner />
-    <div className="welcome">
+    <main className="welcome">
       <div className="welcome-panel">
         <div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/>{trip ? <><p className="eyebrow">TURAPP</p><h1>{trip.name}</h1><p>{trip.description}</p><div className="welcome-foot">{formatDate(trip.start_date, { day: 'numeric', month: 'long' }).toUpperCase()} — {formatDate(trip.end_date, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div></> : <><p className="eyebrow">DU ER INVITERT</p><h1>Bli med på turen.</h1><p>Skriv inn navnet ditt og koden du fikk av arrangøren.</p></>}</div>
         <div className="welcome-form">
@@ -62,7 +62,7 @@ export default function Welcome() {
           )}
         </div>
       </div>
-    </div>
+    </main>
     </>
   )
 }

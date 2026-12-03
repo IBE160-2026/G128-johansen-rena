@@ -1,10 +1,10 @@
 /** Handlinger flere av testene gjør, skrevet slik en bruker gjør dem. */
 
 export const postCard = (page, title) => page.run((t) => [...document.querySelectorAll('.checkpoint-card')]
-  .find((card) => card.querySelector('h3').textContent.includes(t))?.innerText.replace(/\n+/g, ' | ') ?? '', title)
+  .find((card) => card.querySelector('.h3').textContent.includes(t))?.innerText.replace(/\n+/g, ' | ') ?? '', title)
 
 export const waitForPostCard = (page, title, text, options) => page.waitFor((t, expected) => [...document.querySelectorAll('.checkpoint-card')]
-  .find((card) => card.querySelector('h3').textContent.includes(t))?.innerText.includes(expected), [title, text], { message: `«${text}» på posten ${title}`, ...options })
+  .find((card) => card.querySelector('.h3').textContent.includes(t))?.innerText.includes(expected), [title, text], { message: `«${text}» på posten ${title}`, ...options })
 
 /** Åpner innsendingen for en post, legger ved bilde og notat, og trykker send. */
 export async function sendProof(page, title, note) {
