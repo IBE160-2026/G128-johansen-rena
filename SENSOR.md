@@ -26,6 +26,8 @@ Ikke lag en `.env`-fil. Uten Supabase-variablene starter appen i demomodus, og e
 
 Appen er laget for mobil. På PC kan du slå på mobilvisning i nettleserens utviklerverktøy, for eksempel med 390 px bredde.
 
+På en ekte telefon: kjør `npm run dev -- --host`, og åpne adressen Vite viser under «Network» på en telefon i samme Wi-Fi. Demodataene lagres i nettleseren på hver enhet, så telefonen og PC-en deler ikke tur. Posisjonen fra GPS virker bare over https, så bruk posisjonssimulatoren.
+
 ## 2. Testprotokoll (omtrent hele kjerneflyten)
 
 Du bruker **to faner i samme nettleservindu**: fane A er arrangøren, og fane B er deltakeren. Rollen huskes per fane, mens turen deles mellom fanene.
