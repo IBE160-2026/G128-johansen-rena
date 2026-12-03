@@ -130,6 +130,6 @@
 - [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: store og små bokstaver i `join_trip`; Story 3.1 bør skrive koden om til store bokstaver før den sendes
 - [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: en publisert tur kan verken avpubliseres eller slettes av arrangøren (bevisst); avgjør om det trengs en administratorvei for sletting
 - [x] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — oppdatere SENSOR.md, README og TODO.md etter at #37 er merget, og merge grensen etter #37 (README-konflikt) (løst 2026-12-03)
-- [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — `grense-per-bruker` er ikke pushet eller merget (inneholder grensen på 10 utkast, flyttet migrasjon og oppdaterte dokumenter)
+- [x] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — `grense-per-bruker` er ikke pushet eller merget (inneholder grensen på 10 utkast, flyttet migrasjon og oppdaterte dokumenter) (løst 2026-12-03)
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — Stian må kjøre `npx supabase db push` og så legge ut generate-trip på nytt, i den rekkefølgen
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — publisering, delingssiden og å bli med er ikke prøvd for hånd i live
