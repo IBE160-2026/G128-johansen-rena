@@ -124,9 +124,12 @@
 - [ ] 2026-11-30 [grense-10-utkast](956-2026-11-30-20-03-47-grense-10-utkast.md) — kjøre `npm run test:live` mot Supabase; den nye testen av grensen og endringen i generate-trip er ikke kjørt der
 - [ ] 2026-11-30 [grense-10-utkast](956-2026-11-30-20-03-47-grense-10-utkast.md) — grensen gjelder per konto, og registreringen er åpen; begrense registreringen og sette kostnadsgrense hos Anthropic før lansering
 - [x] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — PR #37 (live-publisering, Stian) venter: klientkoden (Utkast, Del, livePublish, autolagring) er ikke lest, og testene hans er ikke kjørt (klientkoden lest 2026-12-03; testene hans er ikke kjørt)
-- [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — `grense-per-bruker` er ikke pushet og konflikterer med #37 i README.md; velg rekkefølge (anbefalt: #37 først)
-- [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — SENSOR.md, README og TODO.md sier at live-publisering og sletteregelen gjenstår; må oppdateres etter #37
+- [x] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — `grense-per-bruker` er ikke pushet og konflikterer med #37 i README.md; velg rekkefølge (anbefalt: #37 først) (løst 2026-12-03)
+- [x] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — SENSOR.md, README og TODO.md sier at live-publisering og sletteregelen gjenstår; må oppdateres etter #37 (løst 2026-12-03)
 - [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — Supabase: kjør `db push` så migrasjonen 202612030001 (grensen) blir med etter Stians to fra 2. desember
 - [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: store og små bokstaver i `join_trip`; Story 3.1 bør skrive koden om til store bokstaver før den sendes
 - [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: en publisert tur kan verken avpubliseres eller slettes av arrangøren (bevisst); avgjør om det trengs en administratorvei for sletting
-- [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — oppdatere SENSOR.md, README og TODO.md etter at #37 er merget, og merge grensen etter #37 (README-konflikt)
+- [x] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — oppdatere SENSOR.md, README og TODO.md etter at #37 er merget, og merge grensen etter #37 (README-konflikt) (løst 2026-12-03)
+- [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — `grense-per-bruker` er ikke pushet eller merget (inneholder grensen på 10 utkast, flyttet migrasjon og oppdaterte dokumenter)
+- [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — Stian må kjøre `npx supabase db push` og så legge ut generate-trip på nytt, i den rekkefølgen
+- [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — publisering, delingssiden og å bli med er ikke prøvd for hånd i live
