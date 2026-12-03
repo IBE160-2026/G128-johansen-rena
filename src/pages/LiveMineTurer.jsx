@@ -4,7 +4,7 @@ import useSession from '../hooks/useSession.js'
 import { listMyTrips, signOutUser } from '../lib/api.js'
 import { formatDate, openTripPath } from '../lib/core.js'
 
-// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» (Story 2.4) lager et utkast med KI. «Åpne» på et utkast går til redigeringen (Story 2.5).
+// Mine turer i live-modus (Story 2.1): turene der brukeren er arrangør. «Ny tur» (Story 2.4) lager et utkast med KI. «Åpne» på et utkast går til redigeringen (Story 2.5). «Del» på en publisert tur går til delingssiden (Story 2.7).
 export default function LiveMineTurer() {
   const { session, loading } = useSession()
   const navigate = useNavigate()
@@ -51,6 +51,7 @@ export default function LiveMineTurer() {
               </div>
               <div className="trip-actions">
                 <Link className="button gold role-button" to={openTripPath(trip)} aria-label={`Åpne ${trip.name}`}>Åpne</Link>
+                {trip.status === 'published' && <Link className="button outline role-button" to={`/del/${encodeURIComponent(trip.slug)}`} aria-label={`Del ${trip.name}`}>Del</Link>}
               </div>
             </li>
           ))}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLiveWith, loadDraftTripWith, saveDraftChangesWith, saveDraftTripWith } from '../src/lib/liveApi.js'
+import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from '../src/lib/liveApi.js'
 import { draftErrors } from '../src/lib/draftEdit.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
 import { seedDraft } from '../src/data/demo.js'
@@ -229,4 +229,70 @@ test('saveDraftChangesWith: NOT_FOUND går foran SAVE_FAILED uansett rekkefølge
   const patches = [{ table: 'checkpoints', id: 'c1', patch: { title: 'A' } }, { table: 'teams', id: 't1', patch: { name: 'B' } }, { table: 'trips', id: 'trip-1', patch: { name: 'C' } }]
   const outcome = (table) => (table === 'checkpoints' ? { code: '23514' } : table === 'teams' ? 0 : 1)
   assert.deepEqual(await saveDraftChangesWith(updateClient(outcome), patches), { ok: false, saved: [patches[2]], error: { code: 'NOT_FOUND' } })
+})
+
+/** Falsk klient for RPC: `answer(name, args)` gir `{ data, error }` eller kaster. */
+const rpcClient = (answer) => {
+  const calls = []
+  return { calls, rpc: async (name, args) => { calls.push([name, args]); return answer(name, args) } }
+}
+
+test('publishTripWith kaller publish_trip og gir koden', async () => {
+  const client = rpcClient(() => ({ data: 'ABC234', error: null }))
+  assert.deepEqual(await publishTripWith(client, 't1'), { ok: true, data: { code: 'ABC234' } })
+  assert.deepEqual(client.calls, [['publish_trip', { p_trip: 't1' }]])
+})
+
+test('publishTripWith: NOT_FOUND og ALREADY_PUBLISHED fra databasen beholdes', async () => {
+  for (const code of ['NOT_FOUND', 'ALREADY_PUBLISHED']) {
+    const client = rpcClient(() => ({ data: null, error: { code: 'P0001', message: code } }))
+    assert.deepEqual(await publishTripWith(client, 't1'), { ok: false, error: { code } })
+  }
+})
+
+test('publishTripWith: nettfeil, ukjent feil og svar uten kode gir PUBLISH_FAILED', async (t) => {
+  quiet(t)
+  const failed = { ok: false, error: { code: 'PUBLISH_FAILED' } }
+  assert.deepEqual(await publishTripWith(rpcClient(() => { throw new TypeError('Failed to fetch') }), 't1'), failed)
+  assert.deepEqual(await publishTripWith(rpcClient(() => ({ data: null, error: { message: 'Noe annet' } })), 't1'), failed)
+  assert.deepEqual(await publishTripWith(rpcClient(() => ({ data: null, error: null })), 't1'), failed)
+})
+
+const shareTables = () => ({
+  trips: [{ id: 't1', slug: 'tur-abc', name: 'Tur', status: 'published' }, { id: 't2', slug: 'utkast', name: 'Utkast', status: 'draft' }],
+  trip_members: [{ id: 'm1', trip_id: 't1', user_id: 'u1', role: 'organizer' }, { id: 'm2', trip_id: 't1', user_id: 'u3', role: 'participant' }, { id: 'm3', trip_id: 't2', user_id: 'u1', role: 'organizer' }],
+})
+const shareClient = (options, rpc = async () => ({ data: 'ABC234', error: null })) => {
+  const client = loadClient({ tables: shareTables(), ...options })
+  const rpcCalls = []
+  client.rpc = async (name, args) => { rpcCalls.push([name, args]); return rpc(name, args) }
+  client.rpcCalls = rpcCalls
+  return client
+}
+
+test('loadShareWith gir turen og koden til arrangøren', async () => {
+  const client = shareClient({})
+  assert.deepEqual(await loadShareWith(client, 'tur-abc'), { ok: true, data: { trip: { id: 't1', slug: 'tur-abc', name: 'Tur' }, code: 'ABC234' } })
+  assert.deepEqual(client.rpcCalls, [['get_join_code', { p_trip: 't1' }]])
+})
+
+test('loadShareWith: utkast, ukjent tur, deltaker, utlogget, anonym og manglende kode gir NOT_FOUND', async () => {
+  const notFound = { ok: false, error: { code: 'NOT_FOUND' } }
+  assert.deepEqual(await loadShareWith(shareClient({}), 'utkast'), notFound)
+  assert.deepEqual(await loadShareWith(shareClient({}), 'finnes-ikke'), notFound)
+  assert.deepEqual(await loadShareWith(shareClient({ userId: 'u3' }), 'tur-abc'), notFound)
+  assert.deepEqual(await loadShareWith(shareClient({ userId: null }), 'tur-abc'), notFound)
+  const anonymous = shareClient({})
+  anonymous.auth.getSession = async () => ({ data: { session: { user: { id: 'u1', is_anonymous: true } } }, error: null })
+  assert.deepEqual(await loadShareWith(anonymous, 'tur-abc'), notFound)
+  assert.deepEqual(await loadShareWith(shareClient({}, async () => ({ data: null, error: null })), 'tur-abc'), notFound)
+  assert.deepEqual(await loadShareWith(shareClient({}, async () => ({ data: null, error: { message: 'NOT_FOUND' } })), 'tur-abc'), notFound)
+})
+
+test('loadShareWith: feil fra databasen gir LOAD_FAILED', async (t) => {
+  quiet(t)
+  const failed = { ok: false, error: { code: 'LOAD_FAILED' } }
+  assert.deepEqual(await loadShareWith(shareClient({ fail: { trips: { message: 'nett' } } }), 'tur-abc'), failed)
+  assert.deepEqual(await loadShareWith(shareClient({}, async () => { throw new TypeError('Failed to fetch') }), 'tur-abc'), failed)
+  assert.deepEqual(await loadShareWith(shareClient({}, async () => ({ data: null, error: { message: 'annet' } })), 'tur-abc'), failed)
 })

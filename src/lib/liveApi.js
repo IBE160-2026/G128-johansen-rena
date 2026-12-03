@@ -136,3 +136,57 @@ export async function saveDraftChangesWith(client, patches) {
   if (!failures.size) return { ok: true, saved }
   return { ok: false, saved, error: { code: failures.has('NOT_FOUND') ? 'NOT_FOUND' : 'SAVE_FAILED' } }
 }
+
+const PUBLISH_CODES = ['NOT_FOUND', 'ALREADY_PUBLISHED']
+
+/**
+ * Publiserer utkastet med RPC-en `publish_trip` (Story 2.7 live). Databasen lager turkoden, lagrer hashen og setter
+ * `status = 'published'`. Feil fra RPC-en er `NOT_FOUND` (ingen tur, eller ikke arrangør) og `ALREADY_PUBLISHED`.
+ * Nettfeil og andre feil gir PUBLISH_FAILED.
+ * @returns {Promise<{ ok: true, data: { code: string } } | { ok: false, error: { code: 'NOT_FOUND' | 'ALREADY_PUBLISHED' | 'PUBLISH_FAILED' } }>}
+ */
+export async function publishTripWith(client, tripId) {
+  try {
+    const { data, error } = await client.rpc('publish_trip', { p_trip: tripId })
+    if (error) {
+      if (PUBLISH_CODES.includes(error.message)) return { ok: false, error: { code: error.message } }
+      throw error
+    }
+    if (typeof data !== 'string' || !data) throw new Error('publish_trip ga ingen kode')
+    return { ok: true, data: { code: data } }
+  } catch (error) {
+    console.warn('Publisering feilet', error)
+    return { ok: false, error: { code: 'PUBLISH_FAILED' } }
+  }
+}
+
+/**
+ * Henter det delingssiden trenger (Story 2.7 live): en publisert tur der brukeren er arrangør, og turkoden fra
+ * `get_join_code`. Ikke innlogget, ikke arrangør, ikke publisert eller uten kode gir NOT_FOUND. Andre feil gir LOAD_FAILED.
+ * @returns {Promise<{ ok: true, data: { trip: { id: string, slug: string, name: string }, code: string } } | { ok: false, error: { code: 'NOT_FOUND' | 'LOAD_FAILED' } }>}
+ */
+export async function loadShareWith(client, slug) {
+  try {
+    const { data: auth, error: authError } = await client.auth.getSession()
+    if (authError) throw authError
+    const user = auth?.session?.user
+    if (!user?.id || user.is_anonymous) return { ok: false, error: { code: 'NOT_FOUND' } }
+    const tripRes = await client.from('trips').select('id,slug,name').eq('slug', slug).eq('status', 'published').maybeSingle()
+    if (tripRes.error) throw tripRes.error
+    const trip = tripRes.data
+    if (!trip) return { ok: false, error: { code: 'NOT_FOUND' } }
+    const own = await client.from('trip_members').select('id').eq('trip_id', trip.id).eq('user_id', user.id).eq('role', 'organizer').maybeSingle()
+    if (own.error) throw own.error
+    if (!own.data) return { ok: false, error: { code: 'NOT_FOUND' } }
+    const { data: code, error } = await client.rpc('get_join_code', { p_trip: trip.id })
+    if (error) {
+      if (error.message === 'NOT_FOUND') return { ok: false, error: { code: 'NOT_FOUND' } }
+      throw error
+    }
+    if (typeof code !== 'string' || !code) return { ok: false, error: { code: 'NOT_FOUND' } }
+    return { ok: true, data: { trip: { id: trip.id, slug: trip.slug, name: trip.name }, code } }
+  } catch (error) {
+    console.warn('Henting av delingssiden feilet', error)
+    return { ok: false, error: { code: 'LOAD_FAILED' } }
+  }
+}

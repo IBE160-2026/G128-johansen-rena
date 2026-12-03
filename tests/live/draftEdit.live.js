@@ -11,7 +11,7 @@ import { createClient } from '@supabase/supabase-js'
 import { buildMockDraft } from '../../src/lib/mockAgent.js'
 import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
-import { loadDraftTripWith, saveDraftChangesWith } from '../../src/lib/liveApi.js'
+import { loadDraftTripWith, publishTripWith, saveDraftChangesWith } from '../../src/lib/liveApi.js'
 import { draftChanges } from '../../src/lib/draftSync.js'
 import { updateArea, updateElement } from '../../src/lib/draftEdit.js'
 import { seedDraft } from '../../src/data/demo.js'
@@ -67,9 +67,8 @@ describe('redigering av utkast i live', { skip }, () => {
     organizerB = await signIn('b')
     draftRowsA = await saveTrip(organizerA)
     publishedRows = await saveTrip(organizerA)
-    const published = await organizerA.from('trips').update({ status: 'published' }).eq('id', publishedRows.trip.id).select('id')
-    assert.ifError(published.error)
-    assert.equal(published.data?.length, 1)
+    const published = await publishTripWith(organizerA, publishedRows.trip.id) // eneste vei til published (Story 2.7)
+    assert.equal(published.ok, true)
   })
 
   after(async () => {

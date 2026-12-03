@@ -5,7 +5,7 @@ import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
-import { generateLiveWith, loadDraftTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
+import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -13,7 +13,7 @@ export { canPublish } from './publish.js'
 
 const cryptoRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
 
-/** Publiserer utkastet i demo (Story 2.7; live venter på Supabase og Story 2.1). Utkastet røres ikke. */
+/** Publiserer utkastet i demo (Story 2.7). Utkastet røres ikke. Live: se `publishDraftTrip`. */
 export function publishDraft(storage, draft, request, now = new Date()) {
   return publishToDemo(storage, draft, request, { random: cryptoRandom, now })
 }
@@ -147,4 +147,14 @@ export function loadDraftTrip(slug) {
 /** Lagrer endringer i utkastet per rad (Story 2.5, live). Patchene kommer fra `draftChanges` i draftSync.js. */
 export function saveDraftChanges(patches) {
   return saveDraftChangesWith(supabase, patches)
+}
+
+/** Publiserer et lagret utkast i live (Story 2.7). Databasen lager turkoden (RPC `publish_trip`). Se `publishTripWith` i liveApi.js. */
+export function publishDraftTrip(tripId) {
+  return publishTripWith(supabase, tripId)
+}
+
+/** Turen og turkoden til delingssiden i live (Story 2.7). Bare for turens arrangør. Se `loadShareWith` i liveApi.js. */
+export function loadShare(slug) {
+  return loadShareWith(supabase, slug)
 }
