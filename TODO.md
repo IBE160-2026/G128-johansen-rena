@@ -12,10 +12,10 @@ Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](imp
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). 6.2 og 6.3 er utsatt arbeid
-- [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (oppskriften er levert, ikke utleggingen), og 7.1 er ikke startet
+- [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 
-**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (55 av 55 hos Stian, 52 av 52 hos Kevin). Appen er ennå ikke lagt ut på Vercel, og live er ikke prøvd for hånd på telefon.
+**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (52 bestått og 4 hoppet over med CAPTCHA på, hos Stian). Appen er lagt ut på Vercel med CAPTCHA på innlogging (Stian, PR 65 og 66), men live er ikke prøvd for hånd på telefon.
 
 ## Plan videre
 
@@ -23,32 +23,33 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
-| A | Supabase og Vercel | Stian | 3–4 t | Ingenting |
+| A | Resten av oppsettet i Supabase og Vercel | Stian | 2–3 t | Ingenting |
 | B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Claude-nøkkelen |
 | D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
-| – | CAPTCHA | Stian | 2–4 t | Kommer senere, men før adressen deles |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
-Til sammen gjenstår det omtrent 4–6 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
+Til sammen gjenstår det omtrent 4–5 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
 
-### Fase A: Supabase og Vercel (Stian)
+### Fase A: resten av oppsettet i Supabase og Vercel (Stian)
 
 Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-03-kveld.md) og i README.
 
 - [ ] Legge ut `generate-trip` på nytt (`npm run sync:edge` og `npx supabase functions deploy generate-trip`), og sjekke én «generate-trip forsøk»-linje i loggen med `"mock":true`
 - [ ] Sette opp daglig Cron for `purge-media` (Cron, Vault og `pg_net`, README «Personvern for bilder» steg 3). Må være på plass før ekte bilder lastes opp
-- [ ] Story 7.4, utleggingen: importere repoet i Vercel, sette de to `VITE_`-variablene bare for Production, sette Site URL og redirect-URL i Supabase, og invitere arrangørene (Authentication → Users → «Invite user»)
+- [x] Appen er lagt ut på Vercel med `VITE_`-variablene for Production, og CAPTCHA (Turnstile) er på innlogging og anonym innlogging (PR 65 og 66)
+- [ ] Bekrefte at Site URL og redirect-URL i Supabase peker på Vercel-adressen, og invitere arrangørene (Authentication → Users → «Invite user»)
 - [ ] Heve grensen på 30 anonyme innlogginger i timen per IP i Supabase (alle deltakerne kan dele én IP på et nettverk)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
 
 ### Fase B: prøve live sammen på telefoner (begge)
 
-Trenger Vercel-adressen fra fase A. Ikke del adressen utenfor gruppen før CAPTCHA er på plass.
+Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen utenfor gruppen til `updateUser`-risikoen er avklart (under «Når som helst»).
 
 - [ ] Story 7.1: følge testprotokollen i [SENSOR.md](SENSOR.md) i demo og i live, på PC og to mobiler
-- [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
+- [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket og robotsjekken), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
+- [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
 - [ ] Gå gjennom skjermbildene som bare finnes i live, for hånd: Ny tur, Utkast, Publiser og Del (retrospektiv Epic 2, funn 1)
 - [ ] Prøve en utløpt og en brukt innloggingslenke
 - [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
@@ -78,13 +79,14 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
 - [ ] Sette Epic 7 til `done`
 
-### CAPTCHA (Stian, kommer senere)
+### CAPTCHA (Stian, gjort)
 
-- [ ] CAPTCHA (Turnstile) på innlogging og anonym innlogging, som egen story. Må være på plass før Vercel-adressen deles utenfor gruppen
+- [x] CAPTCHA (Turnstile) på innlogging og anonym innlogging er bygget og slått på (PR 65 og 66). Live-testene logger inn med admin-lenker, og 4 tester hoppes over når CAPTCHA stopper anonym innlogging
+- [ ] Ingen automatisk test av at tokenet går fra skjemaet til Supabase. Sjekkes for hånd fra mobil (fase B)
 
 ### Når som helst (Kevin, uten å vente på noen)
 
-- [ ] Prøve om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør, og stenge det hvis det går. Sikkerhet, og bør gjøres før adressen deles (retrospektiv Epic 2, funn 2)
+- [ ] Avklare om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør, og stenge det hvis det går. Stians `tests/live/anonEmail.live.js` ga ikke svar, fordi Supabase avviser `example.com`. Må prøves for hånd med en ekte e-postadresse (README). Bør gjøres før adressen deles (retrospektiv Epic 2, funn 2)
 - [ ] Bruke `TEXT_LIMITS` i Admin-fanene, `draftRows.js` og `draftSync.js` i stedet for innskrevne tall (retrospektiv Epic 2, funn 3)
 - [ ] Avgjøre om halve utkast ved nettbrudd skal rettes med en RPC eller godtas (retrospektiv Epic 2, funn 6)
 - [ ] Legge sjekken for hånd av live-skjermbildene inn i testprotokollen i SENSOR.md (retrospektiv Epic 2, funn 1)
@@ -101,6 +103,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [SQL for å slette en publisert tur](docs/slette-publisert-tur.md) (PR 59)
 - `generate-trip` logger forsøkene for SM-2, og KI-en får tekstgrensene (PR 61)
 - Retrospektiv for Epic 2 og 3, med 10 tiltak i sprint-status (PR 63)
+- Appen er lagt ut på Vercel, og CAPTCHA er slått på (Stian, PR 65 og 66)
 - Måling av suksesskriteriene i demo, ytelse og tilgjengelighet, tastatur og mikrotekst, protokollene for felttest og test med personer
 
 Eldre punkter står i git-historikken og i `.logs/`.
