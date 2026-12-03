@@ -1,6 +1,6 @@
 # Sensorstøtte for TripBuilder AI
 
-Gruppe G128, IBE160 Programmering med KI. Status per 30. november 2026.
+Gruppe G128, IBE160 Programmering med KI. Status per 3. desember 2026.
 
 TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program og rebus, redigere og publisere det, og følge deltakerne underveis.
 
@@ -67,11 +67,11 @@ npm run build       # produksjonsbygg
 npm run test:e2e    # nettlesertester i headless Chrome
 ```
 
-Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge [pull request 37](https://github.com/IBE160-2026/G128-johansen-rena/pull/37) besto 32 av 32 live-tester 2. desember. Det er før grensen på 10 utkast kom til.
+Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge [pull request 37](https://github.com/IBE160-2026/G128-johansen-rena/pull/37) besto 32 av 32 live-tester 2. desember. Det er før grensen på 10 utkast kom til. Migrasjonen for grensen og den nye live-testen av den er ikke kjørt mot gruppens Supabase-prosjekt (status 3. desember).
 
-`npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er bare kjørt på macOS. Les [e2e/README.md](e2e/README.md) for hva de dekker.
+`npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er utviklet og kjørt på macOS. Ifølge Stian besto de også hos ham, men operativsystemet er ikke notert, og Linux og Windows er ikke prøvd. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
-30. november 2026 besto 914 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
+3. desember 2026 besto 914 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
 
 **Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). I live-modus kjører KI-funksjonen den samme kontrollen og ber om ett nytt forsøk med feilene hvis utkastet avvises. Se [aiDraft.js](src/lib/aiDraft.js), [funksjonen generate-trip](supabase/functions/generate-trip/index.ts) og [tests/aiDraft.test.js](tests/aiDraft.test.js). Kontrollene er hittil bare brukt på prøveturen, mock-KI-en og falske svar i testene, ikke på svar fra en ekte språkmodell.
 
@@ -86,15 +86,16 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Geolåste poster, simulator, bilde som svar, godkjenning og poeng (Story 3.2–3.6) | Ferdig i demo |
 | Lag, ledertavle, oppdatering mellom faner og bildegalleri (Epic 4) | Ferdig i demo |
 | Endre, legge til og deaktivere under turen, med varsel til deltakerne (Epic 5) | Ferdig i demo |
-| Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Status `review` |
-| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Status `review` |
+| Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Spesifikasjonen er `done`, men sprint-status står på `review` |
+| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Spesifikasjonen er `done`, men sprint-status står på `review` |
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
+| Grense på 10 KI-utkast per bruker (live) | Laget og testet i en lokal testdatabase. Ikke kjørt i Supabase ennå |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
 | Bli med med turkode og navn (Story 3.1) | Ikke ferdig. Skjemaet fra malen finnes, men flyten er ikke gjennomgått, og koden må skrives med store bokstaver |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Samlet sluttkontroll, måling av suksesskriterier og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
-«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
+«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
 Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.yaml).
 
@@ -103,7 +104,9 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
-- I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Grensen er testet i en lokal testdatabase, ikke i gruppens Supabase-prosjekt ennå.
+- I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Gruppen har ingen API-nøkkel ennå, så ingen kostnadsgrense hos leverandøren er satt opp.
+- I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren.
+- Deltakere kan ikke bli med via en gjennomgått flyt ennå (Story 3.1). Turkoden må skrives med store bokstaver.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
@@ -133,7 +136,7 @@ Utviklingen følger BMAD-metoden, med Claude Code til implementering.
 | Regler for KI-agentene | [AGENTS.md](AGENTS.md) og [CLAUDE.md](CLAUDE.md) |
 | Pull requester | [Lukkede pull requester på GitHub](https://github.com/IBE160-2026/G128-johansen-rena/pulls?q=is%3Apr+is%3Aclosed) |
 
-Slik styres en story: Spesifikasjonen skrives og godkjennes av et gruppemedlem før koden lages. Etterpå går KI-reviewere gjennom endringen, og funnene vurderes og føres i spesifikasjonens reviewlogg. Ikke alt har fulgt dette: Story 4.1 har ingen dokumentert review, og noen senere feilrettinger er laget uten.
+Slik styres en story: Spesifikasjonen skrives og godkjennes av et gruppemedlem før koden lages. Etterpå går KI-reviewere gjennom endringen, og funnene vurderes og føres i spesifikasjonens reviewlogg. Ikke alt har fulgt dette: Story 4.1 har ingen dokumentert review, og noen senere feilrettinger er laget uten. Sikkerhetsendringer i databasen skal leses av et annet gruppemedlem før de kjøres (AGENTS.md). Migrasjonene fra 29. november er lest av Kevin, og de fra 2. desember av Stian og gjennomgått med KI-støtte av Kevin. Migrasjonen for grensen (3. desember) er ikke bekreftet lest av et annet menneske ennå. Gjennomgangene av Stians pull requester ligger i sesjonslogger i [.logs/kevin-rena/](.logs/kevin-rena/).
 
 **Et eksempel du kan følge fra krav til kode** er at poengene skal oppdateres hos deltakerne innen fem sekunder:
 
