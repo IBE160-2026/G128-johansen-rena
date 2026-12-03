@@ -155,9 +155,9 @@
 - [ ] 2026-12-03 [klon-og-protokoller](940-2026-12-03-11-41-00-klon-og-protokoller.md) — `generate-trip` må logge om utkastet lyktes på første eller andre forsøk før SM-2 måles med ekte KI
 - [x] 2026-12-03 [status-live](939-2026-12-03-17-50-13-status-live.md) — første kjøring av `test:live` ga 50/51 (sanntid innen 5 s rett etter migrasjonen); prøv sanntid én gang før en demo, og følg med om det skjer igjen (løst 2026-12-03: målingen telte med tilkoblingen; rettet, og 51/51 to ganger, [sanntid-live-maaling](938-2026-12-03-18-18-26-sanntid-live-maaling.md))
 - [ ] 2026-12-03 [sanntid-live-maaling](938-2026-12-03-18-18-26-sanntid-live-maaling.md) — at turen hentes på nytt etter et brudd i sanntid, er ikke prøvd i nettleseren i live-modus
-- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bygge samtykketekst når man blir med og automatisk sletting av bilder før ekte bilder lastes opp i live
+- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bygge samtykketekst når man blir med og automatisk sletting av bilder 30 dager etter turen før ekte bilder lastes opp i live
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Admin skal si tydelig at rebusen åpner når destinasjonen vises
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — dokumentere SQL for å slette en publisert tur
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bare inviterte arrangører (slå av åpen registrering) og CAPTCHA på anonym innlogging før offentlig adresse
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Story 6.1 (nytt KI-forslag for én post i Utkast) etter deploy og test på telefon
-- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — ikke avklart: antall dager før bilder slettes, hvem som betaler for Claude-nøkkelen og kostnadsgrensen, hvem som eier Vercel-kontoen, og om UX og arkitektur er godkjent av begge
+- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — ikke avklart: om UX og arkitektur er godkjent av begge (30 dager for bilder, nøkkelen ordner gruppen selv, og Stian eier Vercel, avklart samme dag)
