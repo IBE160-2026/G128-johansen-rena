@@ -8,7 +8,7 @@
 - [x] 2026-10-28 [gjennomforingsplan](999-2026-10-28-19-19-10-gjennomforingsplan.md) — avgjør testoppsett for sanntidsledertavle (PRD §8.4) før trinn C (løst 2026-12-03, besluttet: to faner i demo, to telefoner i live hvis deploy er klar, [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md))
 - [x] 2026-10-28 [qa-oppfolging](998-2026-10-28-20-43-00-qa-oppfolging.md) — bekreft valgene i qa-oppfolging (poeng fryses ved godkjenning, «Antall poster», SM-2 90 %, 15 MB, minimumsleveranse = milepæl B) (løst 2026-10-28, se gruppemøtet)
 - [ ] 2026-10-28 [qa-oppfolging](998-2026-10-28-20-43-00-qa-oppfolging.md) — legg inn kildelenker i konkurrentanalysen (QA-15)
-- [ ] 2026-10-28 [qa-oppfolging](998-2026-10-28-20-43-00-qa-oppfolging.md) — avgjør navigasjonsmønster og farger i UX når blåtur-malen kommer
+- [x] 2026-10-28 [qa-oppfolging](998-2026-10-28-20-43-00-qa-oppfolging.md) — avgjør navigasjonsmønster og farger i UX når blåtur-malen kommer (løst 2026-12-03: farger og temaer godkjent i arbeidsmøtet, og UX godkjent av begge)
 - [x] 2026-10-28 [qa-oppfolging](998-2026-10-28-20-43-00-qa-oppfolging.md) — avklar personvern for bilder (samtykke, lagringstid og sletting) før Epic 4 (PRD §8.6) (løst 2026-12-03, besluttet: samtykketekst og automatisk sletting; antall dager og bygging står som nye punkter, [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md))
 - [x] 2026-10-28 [gjennomforingsplan](999-2026-10-28-19-19-10-gjennomforingsplan.md) — installer `uv` og valider sprint-status.yaml med `bmad-sprint-planning` (validate) (løst 2026-10-28)
 - [x] 2026-10-28 [gjennomforingsplan](999-2026-10-28-19-19-10-gjennomforingsplan.md) — installer Docker og Supabase CLI før live-modus (Epic 2) (løst 2026-12-03: Supabase-prosjektet `tripbuilder-ai` er satt opp, og CLI kjøres med `npx supabase` (Stian, 29. november))
@@ -167,3 +167,7 @@
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — sperren for samtykket i live-skjemaet har ingen automatisk test (bør inn i testprotokollen for live)
 - [ ] 2026-12-03 [sql-sletting-av-tur](934-2026-12-03-19-04-00-sql-sletting-av-tur.md) — SQL-en for å slette en publisert tur er bare prøvd i PGlite, ikke kjørt mot Supabase
 - [ ] 2026-12-03 [ki-forsok-og-tekstgrenser](933-2026-12-03-19-33-16-ki-forsok-og-tekstgrenser.md) — Stian: legge ut generate-trip på nytt, og sjekke én «generate-trip forsøk»-linje i loggen (mock og ekte)
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — Story 7.4: selve utleggingen på Vercel (import, variabler, Site URL og redirect, invitasjoner, sjekklista på to mobiler) gjenstår. Oppskriften er levert
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — prøve om en anonym deltaker kan bli arrangør med updateUser({ email }) (retro Epic 2, funn 2)
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — heve grensen for anonyme innlogginger per time i Supabase før eksamen (retro Epic 3, funn 4)
+- [x] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — tiltaket fra Epic 1 om blåtur-malen kan settes til done (malen og spinen er på plass), men det venter på gruppens bekreftelse (løst 2026-12-03: satt til done etter Kevins bekreftelse)

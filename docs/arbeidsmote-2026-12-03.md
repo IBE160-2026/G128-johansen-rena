@@ -75,4 +75,4 @@ Avklart etterpå (Kevin, 3. desember):
 - Stian eier Vercel-kontoen.
 
 Ikke avklart ennå:
-- Om UX og arkitektur er godkjent av begge
+- Om arkitekturen er godkjent av begge. UX er godkjent av begge (Kevin, 3. desember, etter møtet)
