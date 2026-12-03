@@ -14,6 +14,7 @@ import { buildMockDraft } from '../../src/lib/mockAgent.js'
 import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -108,10 +109,10 @@ describe('generate-trip og lagring av utkast', { skip }, () => {
     if (body?.error?.code) assert.equal(body.error.code, 'UNAUTHORIZED')
   })
 
-  test('kall fra anonym bruker avvises med UNAUTHORIZED', async () => {
+  test('kall fra anonym bruker avvises med UNAUTHORIZED', async (t) => {
     const anon = client()
     const { data, error } = await anon.auth.signInAnonymously()
-    if (error) throw error
+    if (error) { t.skip(anonSkipReason(error)); return }
     userIds.push(data.user.id)
     const { status, body } = await invoke(anon)
     assert.equal(status, 401)

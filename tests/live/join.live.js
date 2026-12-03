@@ -15,6 +15,8 @@ import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { publishTripWith } from '../../src/lib/liveApi.js'
 import { joinLive } from '../../src/lib/joinTrip.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { listen, ready } from './realtimeWait.js'
+import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -42,26 +44,6 @@ const freshIds = (draft) => {
   const withId = (x) => ({ ...x, id: randomUUID() })
   return { ...draft, program_items: draft.program_items.map(withId), checkpoints: draft.checkpoints.map(withId), teams: draft.teams.map(withId) }
 }
-
-/** Venter på første hendelse som `match` godtar, og gir tiden i millisekunder. Avviser etter `limit`. */
-function waitForEvent(channel, table, filter, match, limit) {
-  return new Promise((resolve, reject) => {
-    const start = Date.now()
-    const timer = setTimeout(() => reject(new Error(`ingen hendelse fra ${table} innen ${limit} ms`)), limit)
-    channel.on('postgres_changes', { event: '*', schema: 'public', table, filter }, (payload) => {
-      if (!match(payload)) return
-      clearTimeout(timer)
-      resolve(Date.now() - start)
-    })
-  })
-}
-
-const subscribed = (channel) => new Promise((resolve, reject) => {
-  channel.subscribe((status, error) => {
-    if (status === 'SUBSCRIBED') resolve()
-    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(error ?? new Error(status))
-  })
-})
 
 describe('bli med og sanntid i live', { skip }, () => {
   let admin, organizer, trip, code, teams
@@ -111,7 +93,7 @@ describe('bli med og sanntid i live', { skip }, () => {
     for (let i = 1; i <= 3; i += 1) {
       const c = client()
       const session = await c.auth.signInAnonymously()
-      if (session.error) { t.skip(`anonym innlogging er ikke slått på i prosjektet (${session.error.message})`); return }
+      if (session.error) { t.skip(anonSkipReason(session.error)); return }
       userIds.push(session.data.user.id)
       const result = await joinLive(c, { slug: trip.slug, name: `Deltaker ${i}`, code: code.toLowerCase(), userId: session.data.user.id })
       assert.equal(result.ok, true, result.message)
@@ -141,17 +123,23 @@ describe('bli med og sanntid i live', { skip }, () => {
     const { data } = await participant.auth.getUser()
     const me = data.user.id
     const channel = participant.channel(`test-${run}`)
-    const announcement = waitForEvent(channel, 'trips', `id=eq.${trip.id}`, (p) => p.new?.announcement === `Sanntid ${run}`, REALTIME_LIMIT_MS)
-    const moved = waitForEvent(channel, 'trip_members', `trip_id=eq.${trip.id}`, (p) => p.new?.user_id === me, REALTIME_LIMIT_MS)
-    await subscribed(channel)
-    const update = await organizer.from('trips').update({ announcement: `Sanntid ${run}` }).eq('id', trip.id)
-    assert.ifError(update.error)
+    const announcement = listen(channel, { table: 'trips', filter: `id=eq.${trip.id}` }, (p) => p.new?.announcement === `Sanntid ${run}`)
+    const moved = listen(channel, { table: 'trip_members', filter: `trip_id=eq.${trip.id}` }, (p) => p.new?.user_id === me)
+    const connectStart = Date.now()
+    await ready(channel)
+    const connectMs = Date.now() - connectStart
     const current = await teamOf(me)
     const other = teams.find((team) => team.id !== current).id
+    // Klokka starter rett før hver endring sendes (SM-5 regnes fra endringen, ikke fra tilkoblingen)
+    announcement.start()
+    const update = await organizer.from('trips').update({ announcement: `Sanntid ${run}` }).eq('id', trip.id)
+    assert.ifError(update.error)
+    const ms1 = await announcement.within(REALTIME_LIMIT_MS)
+    moved.start()
     const move = await organizer.from('trip_members').update({ team_id: other }).eq('trip_id', trip.id).eq('user_id', me)
     assert.ifError(move.error)
-    const [ms1, ms2] = await Promise.all([announcement, moved])
-    t.diagnostic(`beskjed etter ${ms1} ms, lagflytting etter ${ms2} ms`)
+    const ms2 = await moved.within(REALTIME_LIMIT_MS)
+    t.diagnostic(`tilkobling ${connectMs} ms, beskjed etter ${ms1} ms, lagflytting etter ${ms2} ms`)
   })
 
   test('en som ikke lenger er med på turen, får ingen hendelser fra den (RLS)', async (t) => {
@@ -162,10 +150,12 @@ describe('bli med og sanntid i live', { skip }, () => {
     const del = await admin.from('trip_members').delete().eq('trip_id', trip.id).eq('user_id', data.user.id)
     assert.ifError(del.error)
     const channel = outsider.channel(`utenfor-${run}`)
-    const leak = waitForEvent(channel, 'trips', `id=eq.${trip.id}`, () => true, 3000)
-    await subscribed(channel)
+    const leak = listen(channel, { table: 'trips', filter: `id=eq.${trip.id}` }, () => true)
+    // Klar først, ellers kunne testen bestå bare fordi tilkoblingen var treg
+    await ready(channel)
+    leak.start()
     const update = await organizer.from('trips').update({ announcement: `Hemmelig ${run}` }).eq('id', trip.id)
     assert.ifError(update.error)
-    await assert.rejects(leak, /ingen hendelse/, 'en som ikke er med på turen, skal ikke få hendelsen')
+    await assert.rejects(leak.within(3000), /ingen hendelse/, 'en som ikke er med på turen, skal ikke få hendelsen')
   })
 })

@@ -79,6 +79,8 @@ Deltakeren åpner lenken `/t/<slug>?kode=…`, skriver navnet sitt og trykker «
 
 En deltaker kan ikke sende inn før arrangøren har trykket «Vis destinasjon», fordi postene er skjult til da. Appen holder Rebus lukket til samme tidspunkt.
 
+Endringer som skjer før kanalen lytter, eller mens en telefon er uten nett, kommer aldri som hendelser. Appen henter derfor turen på nytt hver gang Supabase bekrefter at kanalen lytter, også etter et brudd (`src/lib/liveChannel.js`).
+
 **Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
 ## Utsatt arbeid og avgrensninger

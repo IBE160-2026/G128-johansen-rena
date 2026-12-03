@@ -14,6 +14,7 @@ import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { loadShareWith, publishTripWith } from '../../src/lib/liveApi.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -157,7 +158,7 @@ describe('publisering i live', { skip }, () => {
   test('en ny bruker blir med med riktig kode, ikke med feil kode', async (t) => {
     const anon = client()
     const signIn = await anon.auth.signInAnonymously()
-    if (signIn.error) { t.skip(`anonym innlogging er ikke slått på i prosjektet (${signIn.error.message})`); return }
+    if (signIn.error) { t.skip(anonSkipReason(signIn.error)); return }
     userIds.push(signIn.data.user.id)
     const wrong = code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA'
     const bad = await anon.rpc('join_trip', { p_slug: trip.slug, p_code: wrong, p_name: 'Deltaker' })

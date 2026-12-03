@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file) // allerede satte variabler overskrives ikke
@@ -145,7 +146,7 @@ describe('RLS for turer med to arrangører', { skip }, () => {
   test('en anonym bruker kan ikke sette inn en tur', async (t) => {
     const anon = client()
     const signIn = await anon.auth.signInAnonymously()
-    if (signIn.error) { t.skip(`anonym innlogging er ikke slått på i prosjektet (${signIn.error.message})`); return }
+    if (signIn.error) { t.skip(anonSkipReason(signIn.error)); return }
     userIds.push(signIn.data.user.id)
     const id = randomUUID()
     const res = await anon.from('trips').insert({ id, slug: `rls-anon-${run}`, name: 'Anonym tur', start_date: '2027-05-01', end_date: '2027-05-02' })
