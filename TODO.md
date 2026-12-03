@@ -77,7 +77,9 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Story 7.2: bare tastatur (`e2e/tastatur.e2e.js`) og mikrotekst mot «Voice and Tone» (`e2e/tekst.e2e.js`) er testet automatisk. Vinduene fikk riktig tastaturoppførsel (`Dialog.jsx`)
 - [ ] Story 7.2, resten: prøve med skjermleser for hånd, lese mikroteksten selv (testen finner bare tekniske ord), og måle på en ekte telefon og publisert adresse
 - [x] Postmarkørene som lå oppå hverandre på kartet er skjøvet fra hverandre (`markerSpread.js`). Lighthouse Kart: tilgjengelighet 1,0 (var 0,96)
-- [ ] Story 7.3: måle de resterende suksesskriteriene (SM-7 er målt) og ferdigstille README. Noen krever ekte KI og felttest med GPS
+- [x] Story 7.3, delen som kan måles i demo: [suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md) (SM-3, SM-7 og SM-8 oppfylt, SM-5 oppfylt i demo, SM-1, SM-2 og SM-4 delvis)
+- [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live, og ferdigstille README
+- [ ] Bestemme om SM-5 regnes fra lagret godkjenning (10 ms) eller fra trykket (5,0 s, på grunn av angrefristen)
 - [ ] Retrospektiv for resterende epics
 - [ ] Oppdatere SENSOR.md med endelig status og testtall, og kjøre alt fra en ren klon
 

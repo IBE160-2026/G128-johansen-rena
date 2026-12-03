@@ -289,9 +289,9 @@ export async function startSession() {
 
   session.pages.push(await connect(browser.first, session))
 
-  /** Ny fane med samme lagring (localStorage), men egen rolle (sessionStorage). */
-  session.newPage = async () => {
-    const { targetId } = await session.pages[0].send('Target.createTarget', { url: 'about:blank' })
+  /** Ny fane med samme lagring (localStorage), men egen rolle (sessionStorage). `window: true` gir et eget vindu, så begge er synlige. */
+  session.newPage = async ({ window = false } = {}) => {
+    const { targetId } = await session.pages[0].send('Target.createTarget', { url: 'about:blank', newWindow: window })
     const targets = await (await fetch(`http://127.0.0.1:${browser.port}/json/list`)).json()
     const page = await connect(targets.find((t) => t.id === targetId), session)
     session.pages.push(page)

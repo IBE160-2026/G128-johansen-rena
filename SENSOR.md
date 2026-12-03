@@ -95,7 +95,7 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
 | Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient og på en lokal Postgres (`scripts/test-migrasjoner.mjs`), ikke mot Supabase |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
-| Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider unntatt Kart (0,96). Ikke prøvd med skjermleser eller bare tastatur. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
+| Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider (Kart etter retting). Bare tastatur og mikroteksten er testet automatisk. Ikke prøvd med skjermleser. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
 | Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
 «Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Å bli med, sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Migrasjonene for sanntid og lagplassering (`202612030002` og `202612030003`) er ikke kjørt i Supabase. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
@@ -113,7 +113,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
-- Suksesskriteriene i PRD er ikke målt samlet. Bare tiden til første innhold på I dag (SM-7) er målt, på localhost med simulert struping og ikke på en ekte telefon.
+- Suksesskriteriene i PRD er målt så langt det går i demo ([oversikt](docs/maalinger/suksesskriterier-2026-12-03.md)): SM-3, SM-7 og SM-8 er oppfylt, og SM-5 er oppfylt i demo regnet fra lagret godkjenning. SM-1, SM-2 og SM-4 er delvis målt, og SM-6 er ikke målt. Det som mangler, krever ekte KI, testpersoner, felttest med GPS eller live-modus.
 - På kartet ligger to postmarkører delvis oppå hverandre, så Lighthouse gir Kart 0,96 for trykkflater.
 
 Utsatt arbeid med begrunnelser står i [deferred-work.md](implementation-artifacts/deferred-work.md).
