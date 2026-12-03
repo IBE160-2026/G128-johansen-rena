@@ -13,6 +13,7 @@ import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDe
 import { acceptsSubmissions, demoOwn, demoUserForRole, findTripBySlug, roleHome, standings, tripPath, validateImage } from '../lib/core.js'
 import { demoImageDataUrl } from '../lib/demoImage.js'
 import { joinLive } from '../lib/joinTrip.js'
+import { isChangesReady } from '../lib/liveChannel.js'
 
 const Context = createContext(null)
 // Turdata ligger i localStorage (delt mellom faner), men rollen ligger per fane i sessionStorage.
@@ -175,6 +176,8 @@ export function TripProvider({ slug, children }) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: `trip_id=eq.${id}` }, () => refresh(session.user.id))
     }
     channel.on('postgres_changes', { event: '*', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, () => refresh(session.user.id))
+    // Endringer før kanalen lytter (første gang og etter et brudd) kommer aldri som hendelser, så turen hentes på nytt
+    channel.on('system', {}, (payload) => { if (isChangesReady(payload)) refresh(session.user.id) })
     channel.subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [data?.trip?.id, session?.user?.id, refresh])

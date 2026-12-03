@@ -20,3 +20,17 @@ test('private.trip_access er ikke med i sanntid', () => {
   assert.ok(!words(migration.match(/array\[([^\]]+)\]/)[1]).includes('trip_access'))
   assert.doesNotMatch(migration, /add table private\./)
 })
+
+test('isChangesReady godtar bare bekreftelsen på databaseendringer', async () => {
+  const { isChangesReady } = await import('../src/lib/liveChannel.js')
+  // Slik så meldingen ut fra tripbuilder-ai 3. desember 2026
+  assert.equal(isChangesReady({ message: 'Subscribed to PostgreSQL', status: 'ok', extension: 'postgres_changes', channel: 'trip-1' }), true)
+  assert.equal(isChangesReady({ status: 'error', extension: 'postgres_changes', message: 'Unable to subscribe' }), false)
+  assert.equal(isChangesReady({ status: 'ok', extension: 'system' }), false)
+  assert.equal(isChangesReady(undefined), false)
+})
+
+test('appen henter turen på nytt når sanntid er klar, også etter et brudd', () => {
+  assert.match(context, /channel\.on\('system', \{\}, \(payload\) => \{ if \(isChangesReady\(payload\)\) refresh\(session\.user\.id\) \}\)/)
+  assert.ok(context.indexOf("channel.on('system'") < context.indexOf('channel.subscribe()'), 'må registreres før subscribe')
+})

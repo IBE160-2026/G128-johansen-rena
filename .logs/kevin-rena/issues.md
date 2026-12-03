@@ -153,4 +153,5 @@
 - [ ] 2026-12-03 [suksesskriterier](942-2026-12-03-11-32-02-suksesskriterier.md) — SM-1 med 2–3 personer og én uten teknisk bakgrunn (NFR9), SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live
 - [ ] 2026-12-03 [agenda-arbeidsmote](941-2026-12-03-11-36-10-agenda-arbeidsmote.md) — skrive beslutningene fra arbeidsmøtet inn i PRD §8, TODO.md og sprint-status
 - [ ] 2026-12-03 [klon-og-protokoller](940-2026-12-03-11-41-00-klon-og-protokoller.md) — `generate-trip` må logge om utkastet lyktes på første eller andre forsøk før SM-2 måles med ekte KI
-- [ ] 2026-12-03 [status-live](939-2026-12-03-17-50-13-status-live.md) — første kjøring av `test:live` ga 50/51 (sanntid innen 5 s rett etter migrasjonen); prøv sanntid én gang før en demo, og følg med om det skjer igjen
+- [x] 2026-12-03 [status-live](939-2026-12-03-17-50-13-status-live.md) — første kjøring av `test:live` ga 50/51 (sanntid innen 5 s rett etter migrasjonen); prøv sanntid én gang før en demo, og følg med om det skjer igjen (løst 2026-12-03: målingen telte med tilkoblingen; rettet, og 51/51 to ganger, [sanntid-live-maaling](938-2026-12-03-18-18-26-sanntid-live-maaling.md))
+- [ ] 2026-12-03 [sanntid-live-maaling](938-2026-12-03-18-18-26-sanntid-live-maaling.md) — at turen hentes på nytt etter et brudd i sanntid, er ikke prøvd i nettleseren i live-modus

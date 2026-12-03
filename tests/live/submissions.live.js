@@ -21,6 +21,8 @@ import { buildSubmissionEntry } from '../../src/lib/submission.js'
 import { buildReviewUpdate } from '../../src/lib/review.js'
 import { teamScores } from '../../src/lib/scoring.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { listen, ready } from './realtimeWait.js'
+import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -83,7 +85,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
   async function participant(trip, code, name) {
     const c = client()
     const session = await c.auth.signInAnonymously()
-    if (session.error) { anonymousOff = session.error.message; return null }
+    if (session.error) { anonymousOff = anonSkipReason(session.error); return null }
     userIds.push(session.data.user.id)
     const joined = await joinLive(c, { slug: trip.slug, name, code, userId: session.data.user.id })
     assert.equal(joined.ok, true, joined.message)
@@ -91,7 +93,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
   }
 
   const needParticipants = (t) => {
-    if (!A.p1) { t.skip(`anonym innlogging er ikke slått på i prosjektet (${anonymousOff})`); return true }
+    if (!A.p1) { t.skip(anonymousOff); return true }
     return false
   }
 
@@ -264,24 +266,15 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
   test(`godkjenning når deltakeren i sanntid innen ${REALTIME_LIMIT_MS / 1000} s, og poengene stemmer med appen`, async (t) => {
     if (needParticipants(t)) return
     const channel = A.p2.c.channel(`sub-${run}`)
-    const event = new Promise((resolve, reject) => {
-      const start = Date.now()
-      const timer = setTimeout(() => reject(new Error(`ingen hendelse innen ${REALTIME_LIMIT_MS} ms (er 202612030002_sanntid.sql kjørt?)`)), REALTIME_LIMIT_MS)
-      channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'submissions', filter: `trip_id=eq.${A.trip.id}` }, (payload) => {
-        if (payload.new?.id !== A.retry.id || payload.new?.status !== 'approved') return
-        clearTimeout(timer)
-        resolve(Date.now() - start)
-      })
-    })
-    await new Promise((resolve, reject) => channel.subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') resolve()
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(error ?? new Error(status))
-    }))
+    const event = listen(channel, { event: 'UPDATE', table: 'submissions', filter: `trip_id=eq.${A.trip.id}` }, (payload) => payload.new?.id === A.retry.id && payload.new?.status === 'approved')
+    await ready(channel)
+    // Klokka starter rett før godkjenningen sendes (SM-5 regnes fra godkjenningen, ikke fra tilkoblingen)
+    event.start()
     // Sendt direkte, ikke med buildReviewUpdate, så det er databasen som fjerner begrunnelsen
     const approved = await A.org.c.from('submissions').update({ status: 'approved', rejection_reason: 'Skal ikke lagres' }).eq('id', A.retry.id).select('status,rejection_reason').single()
     assert.ifError(approved.error)
     assert.deepEqual(approved.data, { status: 'approved', rejection_reason: null }, 'begrunnelsen følger bare en avvisning')
-    t.diagnostic(`hendelsen kom etter ${await event} ms`)
+    t.diagnostic(`hendelsen kom etter ${await event.within(REALTIME_LIMIT_MS)} ms`)
 
     // Poengene fra databasen (team_scores) skal være de samme som appen regner ut av radene deltakeren kan lese
     const [teams, checkpoints, submissions] = await Promise.all(['teams', 'checkpoints', 'submissions'].map((table) => A.p2.c.from(table).select('*').eq('trip_id', A.trip.id)))
