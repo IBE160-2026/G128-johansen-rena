@@ -11,7 +11,7 @@ Bygge Story 7.4 med bmad-build: oppskrift for deploy til Vercel i live-modus, ba
 - Gjennomgang med tre lag, triagering i spesifikasjonen, og rettinger.
 
 ### Resultat
-- Commit `c525a55` på `story-7-4-live-oppsett-og-deploy`, ikke pushet.
+- Commit `c525a55` på `story-7-4-live-oppsett-og-deploy`, pushet. PR #57: https://github.com/IBE160-2026/G128-johansen-rena/pull/57
 - Endringer:
   - `sendMagicLink` lager ikke nye brukere (`sendMagicLinkWith` i `liveApi.js`).
   - Invitasjonsmelding på `/logg-inn` og på velkomstsiden (`/tur/<slug>`), ny tekst på innloggingssiden.
