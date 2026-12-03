@@ -35,7 +35,7 @@ npm run test:e2e   # nettlesertester, se e2e/README.md
 3. Lag `.env.local` fra `.env.example`. Sett `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` til URL og publishable key for utviklingsprosjektet (for lokale nøkler: `npx supabase status`). Start Vite på nytt.
 4. For en hostet Supabase-instans: kjør migrasjonen som en migrasjon via CLI mot **utviklingsinstansen**. Opprett tur/lag og kodehash for denne instansen; **ikke bruk demokoden i produksjon**.
 5. Under **Authentication**: aktiver Anonymous Sign-Ins for deltakerflyten og Email OTP/magic links for arrangøren. Sett riktig Site URL/redirect URL til lokal Vite/Vercel-URL. Anonymous Sign-Ins bør ha bot-beskyttelse (CAPTCHA/Turnstile) før offentlig deploy.
-6. Arrangøren logger inn via e-postlenke. En tur arrangøren selv oppretter i appen, får arrangørraden automatisk (en trigger i databasen). Bare for en tur som er lagt inn på annen måte, for eksempel fra seed, må du knytte brukeren til turen i SQL Editor (under). Deltakere bruker invitasjonskoden og velger navn, men nye turer får ingen kode før live-publisering er laget.
+6. Arrangøren logger inn via e-postlenke. En tur arrangøren selv oppretter i appen, får arrangørraden automatisk (en trigger i databasen). Bare for en tur som er lagt inn på annen måte, for eksempel fra seed, må du knytte brukeren til turen i SQL Editor (under). Når arrangøren publiserer en tur, får den en turkode (se «Publisering i live-modus» i [README](../README.md)). Deltakere bruker koden og velger navn, men flyten for å bli med er ikke gjennomgått som Story 3.1.
 7. For sanntid må du aktivere Postgres Changes for `trips`, `trip_members`, `teams`, `program_items`, `checkpoints`, `submissions` og `photos` i Supabase Realtime-publication. Uten dette kan deltakerne oppdatere siden manuelt for å se nye data.
 
 Eksempel (kjør etter at arrangøren har logget inn, med **ekte** bruker-UUID):
@@ -70,7 +70,7 @@ Et gyldig utkast kan publiseres fra **Utkast**. Turen får turkode, lenke og QR-
 
 ## Ikke implementert ennå
 
-- Publisering i live-modus med turkode, og å bli med med turkode og navn (Story 3.1).
+- Å bli med med turkode og navn (Story 3.1). Live-publisering finnes, men en publisert tur kan ikke avpubliseres eller slettes.
 - Et ekte kall til språkmodellen er aldri prøvd. Funksjonen kjører med mock til gruppen har en nøkkel. Hver bruker kan be om høyst 10 utkast (se README).
 - Nye KI-forslag for deler av turen (Epic 6).
 - Opplåsing med GPS er laget (Story 3.2), men ikke felttestet. Den skjer i klienten, og posisjonen sendes aldri til serveren (AD-6). Arrangørens godkjenning er kontrollen.

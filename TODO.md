@@ -14,7 +14,7 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [ ] Epic 6: nye KI-forslag
 - [ ] Epic 7: verifisering og levering
 - [x] Sensorstøtte og nettlesertester
-- [ ] Live-modus: innlogging, KI-utkast og redigering av utkast virker. Publisering og deltakerflyten mangler
+- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Deltakerflyten (3.1), sanntid og bilder mangler
 
 **24 av 34 stories er `done`, og 2 står som `review`.** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
 
@@ -23,8 +23,9 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 ### 1. Må gjøres nå
 
 - [x] Migrasjonene `202611290001`–`003` er lest (bekreftet 30. november)
+- [x] Migrasjonene for publisering (`202612020001` og `002`) er lest av Stian og gjennomgått av meg
 - [ ] Lese migrasjonen `202612030001_ai_generation_limit.sql` (grensen på 10 utkast)
-- [ ] Kjøre migrasjonen med `npx supabase db push` **før** funksjonen legges ut
+- [ ] Kjøre `npx supabase db push` (tar med grensen etter Stians to fra 2. desember) **før** funksjonen legges ut
 - [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
 - [ ] Kjøre `npm run test:live`, som nå også prøver grensen
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
@@ -40,10 +41,11 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 
 ### 3. Resten av live-modus
 
-- [ ] Tette sletteregelen: arrangøren kan i dag sette en publisert tur tilbake til utkast og så prøve å slette den
+- [x] Sletteregelen er tettet (PR 37). En publisert tur kan nå verken avpubliseres eller slettes. Avgjør om det trengs en administratorvei
 - [ ] Hindre halve utkast hvis nettet faller ut under lagring
-- [ ] Live-publisering med turkode (2.7 live)
-- [ ] Story 3.1: bli med med turkode og navn
+- [x] Live-publisering med turkode (2.7 live) er bygget (PR 37)
+- [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)
+- [ ] Story 3.1: bli med med turkode og navn (skriv koden om til store bokstaver før den sendes)
 - [ ] Legge oppsettet av sanntid inn i en migrasjon, og prøve sanntid, innsendinger, poeng og bilder mot Supabase (live-testene fra retrospektivene for Epic 4 og 5)
 - [ ] Story 7.4: live-oppsett og deploy
 
