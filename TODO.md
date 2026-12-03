@@ -108,3 +108,4 @@ Ikke kjør to KI-økter i samme mappe samtidig.
 - [Epics og stories](planning-artifacts/epics.md)
 - [Notat fra Stian, 29. november](docs/til-kevin-2026-11-29.md)
 - [Notat til Stian, 3. desember](docs/til-stian-2026-12-03.md): status, stegene i Supabase og beslutningene vi må ta
+- [Agenda for arbeidsmøtet 3. desember](docs/arbeidsmote-2026-12-03.md), med plass til beslutningene
