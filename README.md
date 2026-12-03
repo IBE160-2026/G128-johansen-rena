@@ -6,9 +6,9 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 > **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
 
-## Status (2. desember 2026)
+## Status (3. desember 2026)
 
-- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode (migrasjonen `202612020001` må leses og kjøres først). KI-en er fortsatt simulert (det ekte kallet er ikke prøvd), og å bli med på turen med kode i appen mangler (Story 3.1). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode (migrasjonen `202612020001` må leses og kjøres først). KI-en er fortsatt simulert (det ekte kallet er ikke prøvd). Å bli med med kode (Story 3.1) og sanntid har kode og migrasjoner, men er ikke kjørt mot Supabase ennå (se under). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
@@ -45,7 +45,7 @@ Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av t
 
 En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>';`. Grensen gjelder per konto. Så lenge alle kan registrere seg med e-post, kan en ny adresse gi 10 nye utkast. Før en offentlig lansering bør registreringen begrenses, og det bør settes en kostnadsgrense hos Anthropic.
 
-**Utsatt:** Å bli med med kode (Story 3.1). Publisering i live: se Story 2.7 under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
+**Se også:** Publisering i live (Story 2.7) og å bli med (Story 3.1) under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
 ## Redigering av utkast i live-modus (Story 2.5)
 
@@ -65,15 +65,26 @@ Publiser på `/utkast/<slug>` er aktiv når utkastet er uten feil og alle endrin
 2. **Avvik fra arkitekturen:** Turkoden lagres også i klartekst (`private.trip_access.code`) ved siden av hashen, så delingssiden kan vise den igjen (beslutning 2026-12-02). Tabellen kan ikke leses av klienten; bare turens arrangør får koden via `get_join_code`.
 3. **Live-test:** `npm run test:live` kjører også `tests/live/publish.live.js` (en annen arrangør får `NOT_FOUND`, direkte oppdatering av status avvises begge veier, en ny tur kan ikke settes inn som publisert (migrasjon `202612020002`), ny publisering gir `ALREADY_PUBLISHED`, en publisert tur kan ikke slettes, og en anonym bruker blir med med riktig kode, men ikke med feil kode). `draftEdit.live.js` og `generate.live.js` publiserer nå med `publish_trip`, så de krever også migrasjonen.
 
-**Utsatt:** Avpublisering, sletting av publiserte turer og ny turkode. Deltakere kan bli med via skjemaet fra malen på `/t/<slug>` (anonym innlogging og `join_trip`), men flyten er ikke gjennomgått som Story 3.1 ennå, og koden må skrives med store bokstaver. Ingen grense på antall forsøk med feil kode. Slugen står i lenken og hjelper ikke mot gjetting. Bare bcrypt gjør hvert forsøk tregt, og hvert forsøk koster serveren én bcrypt-runde. Et utkast som er halvt lagret når nettet faller ut under generering, ryddes ikke (eget punkt i TODO).
+**Utsatt:** Avpublisering, sletting av publiserte turer og ny turkode. Å bli med står under Story 3.1. Ingen grense på antall forsøk med feil kode. Slugen står i lenken og hjelper ikke mot gjetting. Bare bcrypt gjør hvert forsøk tregt, og hvert forsøk koster serveren én bcrypt-runde. Et utkast som er halvt lagret når nettet faller ut under generering, ryddes ikke (eget punkt i TODO).
+
+## Bli med og sanntid i live-modus (Story 3.1, 4.3 og 5.4)
+
+Deltakeren åpner lenken `/t/<slug>?kode=…`, skriver navnet sitt og trykker «Bli med på turen». Appen lager en anonym sesjon og kaller `join_trip` (`src/lib/joinTrip.js`). Koden skrives om til store bokstaver uten mellomrom før den sendes, og feil vises på norsk: feil kode og en tur som ikke er publisert gir begge «Fant ikke turen. Sjekk koden og prøv igjen.», med vilje, så svaret ikke røper at turen finnes.
+
+1. **Migrasjoner:** `202612030003_story_3_1_lagplassering.sql` endrer `join_trip`, så en ny deltaker havner på laget med færrest medlemmer (likt antall: `team-1` først). En som alt er med, beholder rolle og lag. `202612030002_sanntid.sql` legger tabellene appen lytter på inn i publikasjonen `supabase_realtime`. Uten den kommer ingen endringer i sanntid. Begge skal leses av et menneske før `npx supabase db push`.
+2. **Supabase:** Anonym innlogging må være slått på (Authentication → Sign In / Providers).
+3. **Før Supabase:** `npm install --no-save @electric-sql/pglite` og `node scripts/test-migrasjoner.mjs` kjører alle migrasjonene på en tom Postgres i minnet og prøver lagplasseringen og publikasjonen. Supabase-delene er stubber, så dette erstatter ikke live-testen.
+4. **Live-test:** `npm run test:live` kjører også `tests/live/join.live.js`: tre anonyme deltakere blir med med små bokstaver i koden og fordeles på lagene, en som blir med på nytt beholder laget, deltakeren får endret beskjed og lagflytting innen 5 sekunder (SM-5), og en som er tatt ut av turen får ingen hendelser.
+
+**Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
 ## Utsatt arbeid og avgrensninger
 
 Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementation-artifacts/deferred-work.md](implementation-artifacts/deferred-work.md). Oversikten over hva som er laget og ikke, og kjente begrensninger, står i del 4 av [SENSOR.md](SENSOR.md). Det viktigste:
 
 - KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
-- Live-modus er prøvd mot Supabase bare av Stian (innlogging, KI-utkast, redigering og publisering). Sanntid, innsendinger, poeng og bilder i live er ikke prøvd.
-- Å bli med på en tur med turkode (Story 3.1), nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
+- Live-modus er prøvd mot Supabase bare av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder i live er ikke prøvd.
+- Nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
 
 ## Medlemmer

@@ -1,6 +1,6 @@
 # Todo – videre prosess for TripBuilder AI
 
-Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
+Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
 
 ## Status
 
@@ -8,13 +8,13 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [ ] UX og arkitektur gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
 - [ ] Epic 2: alt er bygget. 2.1 (innlogging) og 2.4 (KI-utkast) står som `review`, og det ekte KI-kallet er ikke prøvd
-- [ ] Epic 3: 3.1 (bli med med turkode) er bygget og testet med fakeklient, men ikke prøvd mot Supabase
+- [ ] Epic 3: 3.1 (bli med med turkode og plassering på lag) er bygget og testet med fakeklient og lokal Postgres, men ikke prøvd mot Supabase
 - [x] Epic 4: lag, ledertavle og bilder (godkjent for demo, med åpne punkter)
 - [x] Epic 5: endringer underveis (godkjent for demo, med åpne punkter)
 - [ ] Epic 6: nye KI-forslag
 - [ ] Epic 7: verifisering og levering
 - [x] Sensorstøtte og nettlesertester
-- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Deltakerflyten (3.1) er bygget men ikke prøvd live. Sanntid og bilder mangler
+- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Å bli med (3.1) og sanntid har migrasjoner, men er ikke kjørt i Supabase. Innsendinger og bilder er ikke prøvd live
 
 **24 av 34 stories er `done`, og 2 står som `review`.** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
 
@@ -24,10 +24,11 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 
 - [x] Migrasjonene `202611290001`–`003` er lest (bekreftet 30. november)
 - [x] Migrasjonene for publisering (`202612020001` og `002`) er lest av Stian og gjennomgått av meg
-- [ ] Lese migrasjonen `202612030001_ai_generation_limit.sql` (grensen på 10 utkast)
-- [ ] Kjøre `npx supabase db push` (tar med grensen etter Stians to fra 2. desember) **før** funksjonen legges ut
+- [ ] Lese migrasjonene `202612030001_ai_generation_limit.sql` (grensen på 10 utkast), `202612030002_sanntid.sql` og `202612030003_story_3_1_lagplassering.sql`. Kjør gjerne `node scripts/test-migrasjoner.mjs` først (se README)
+- [ ] Slå på anonym innlogging i Supabase
+- [ ] Kjøre `npx supabase db push` (tar med de tre migrasjonene over) **før** funksjonen legges ut
 - [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
-- [ ] Kjøre `npm run test:live`, som nå også prøver grensen
+- [ ] Kjøre `npm run test:live`, som nå også prøver grensen, å bli med med lagplassering og sanntid innen 5 sekunder (`join.live.js`)
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
 - [ ] Bestemme om 2.1 og 2.4 skal settes til `done`
 
@@ -46,7 +47,8 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [x] Live-publisering med turkode (2.7 live) er bygget (PR 37)
 - [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)
 - [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk (`src/lib/joinTrip.js`, 8 tester med fakeklient). Står som `review` til den er prøvd mot Supabase
-- [ ] Legge oppsettet av sanntid inn i en migrasjon, og prøve sanntid, innsendinger, poeng og bilder mot Supabase (live-testene fra retrospektivene for Epic 4 og 5)
+- [x] Oppsettet av sanntid ligger i en migrasjon (`202612030002_sanntid.sql`), og en ny deltaker plasseres på laget med færrest (`202612030003`)
+- [ ] Prøve sanntid, innsendinger, poeng og bilder mot Supabase (live-testene fra retrospektivene for Epic 4 og 5). Innsendinger og bilder har ingen live-test ennå
 - [ ] Story 7.4: live-oppsett og deploy
 
 ### 4. Kvalitet og opprydding
