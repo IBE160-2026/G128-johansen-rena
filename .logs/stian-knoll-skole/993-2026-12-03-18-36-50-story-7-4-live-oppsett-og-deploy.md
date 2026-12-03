@@ -26,6 +26,7 @@ Bygge Story 7.4 med bmad-build: oppskrift for deploy til Vercel i live-modus, ba
   - `test:e2e`: 64 av 64.
   - `test:live` kl. 18:35 fra en ny IP-adresse: 52 av 52, med registrering av. Anonym innlogging virker altså fortsatt. Kjøringen før ga 51 av 52 (sanntid > 5 s én gang).
   - Databasen er ren etterpå (1 tur, 1 bruker).
+- PR #57 hadde konflikt med `main` etter PR #55 og #56. Grenen er rebaset på `main` (5db4ba8), og begge sider er beholdt i `deferred-work.md`, `sprint-status.yaml`, `tests/live/rls.live.js` (begge importene) og `issues.md`. Etterpå: `npm test` 958 av 958 og `check:dist` uten treff. PR-en kan merges.
 - Spesifikasjonen er `done`, og 7-4 står som `review` i sprint-status.
 
 ### Åpne punkter
