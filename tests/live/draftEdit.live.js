@@ -15,6 +15,7 @@ import { loadDraftTripWith, publishTripWith, saveDraftChangesWith } from '../../
 import { draftChanges } from '../../src/lib/draftSync.js'
 import { updateArea, updateElement } from '../../src/lib/draftEdit.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { createEmailUser } from './emailUser.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -29,7 +30,6 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Edit-${randomUUID()}`
 const userIds = []
 const tripIds = []
 
@@ -45,13 +45,7 @@ describe('redigering av utkast i live', { skip }, () => {
 
   async function signIn(label) {
     const email = `edit-${label}-${run}@example.com`
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error) throw error
-    userIds.push(data.user.id)
-    const c = createClient(url, publishableKey, noSession)
-    const res = await c.auth.signInWithPassword({ email, password })
-    if (res.error) throw res.error
-    return c
+    return (await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })).client
   }
 
   async function saveTrip(client) {

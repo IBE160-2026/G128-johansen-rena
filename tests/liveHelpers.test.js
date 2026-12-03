@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { listen, ready } from './live/realtimeWait.js'
 import { anonSkipReason } from './live/anonSkip.js'
+import { isCaptchaError } from '../src/lib/auth.js'
 
 function fakeChannel() {
   const handlers = { system: [], postgres_changes: [] }
@@ -110,4 +111,16 @@ test('anonSkipReason skiller grensen per time fra at anonym innlogging er slått
   assert.match(anonSkipReason({ status: 429, message: 'Request rate limit reached' }), /grensen for anonyme innlogginger per time/)
   assert.match(anonSkipReason({ message: 'Request rate limit reached' }), /grensen for anonyme innlogginger per time/)
   assert.match(anonSkipReason({ status: 422, message: 'Anonymous sign-ins are disabled' }), /ikke slått på.*Anonymous sign-ins are disabled/)
+})
+
+test('anonSkipReason nevner CAPTCHA når Supabase avviser innloggingen uten token', () => {
+  assert.match(anonSkipReason({ status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed (no captcha response)' }), /^CAPTCHA \(Turnstile\) er slått på/)
+  assert.match(anonSkipReason({ status: 500, message: 'captcha verification process failed' }), /CAPTCHA/)
+})
+
+test('isCaptchaError kjenner igjen captcha_failed og meldinger med «captcha»', () => {
+  assert.equal(isCaptchaError({ code: 'captcha_failed' }), true)
+  assert.equal(isCaptchaError({ message: 'Captcha protection: request disallowed' }), true)
+  assert.equal(isCaptchaError({ status: 429, message: 'Request rate limit reached' }), false)
+  assert.equal(isCaptchaError(null), false)
 })

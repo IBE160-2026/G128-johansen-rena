@@ -1,6 +1,6 @@
 // Live-integrasjonstest for tilgangen til turer (Story 2.1). Kjøres med `npm run test:live` mot et eget
 // Supabase-prosjekt (tripbuilder-ai, aldri «CharterFeber AI»). Lager to arrangører med admin-API-et,
-// logger inn med passord, prøver direkte API-kall og sletter alt etterpå.
+// logger inn med magisk lenke fra admin-API-et (ingen CAPTCHA, se emailUser.js), prøver direkte API-kall og sletter alt etterpå.
 //
 // SUPABASE_SECRET_KEY brukes bare her. Den har ikke VITE_-prefiks og havner aldri i frontend eller dist/.
 import { after, before, describe, test } from 'node:test'
@@ -9,6 +9,8 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { anonSkipReason } from './anonSkip.js'
+import { createEmailUser } from './emailUser.js'
+import { isCaptchaError } from '../../src/lib/auth.js'
 import { authErrorMessage } from '../../src/lib/auth.js'
 
 for (const file of ['.env.local', '.env']) {
@@ -24,7 +26,6 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Rls-${randomUUID()}`
 const userIds = []
 const tripIds = []
 
@@ -33,13 +34,7 @@ function client() {
 }
 
 async function makeOrganizer(admin, letter, email = `rls-${letter}-${run}@example.com`) {
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-  if (error) throw error
-  userIds.push(data.user.id)
-  const c = client()
-  const signIn = await c.auth.signInWithPassword({ email, password })
-  if (signIn.error) throw signIn.error
-  return { client: c, id: data.user.id, email }
+  return createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })
 }
 
 async function createTrip(c, letter) {
@@ -144,9 +139,10 @@ describe('RLS for turer med to arrangører', { skip }, () => {
     assert.deepEqual(data.map((m) => m.user_id), [a.id])
   })
 
-  test('ukjent e-post får ingen lenke, ingen bruker lages, og meldingen er invitasjonsmeldingen (Story 7.4)', async () => {
+  test('ukjent e-post får ingen lenke, ingen bruker lages, og meldingen er invitasjonsmeldingen (Story 7.4)', async (t) => {
     const email = `rls-ukjent-${run}@example.com`
     const res = await client().auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+    if (isCaptchaError(res.error)) { t.skip(`CAPTCHA (Turnstile) er slått på i Supabase, så signInWithOtp uten token avvises før e-posten sjekkes (${res.error.message})`); return }
     assert.ok(res.error, 'Supabase skal avvise en ukjent adresse når appen ikke lager brukere')
     assert.equal(authErrorMessage(res.error), 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.', `fikk ${res.error.code}: ${res.error.message}`)
     const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 })

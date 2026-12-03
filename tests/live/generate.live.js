@@ -15,6 +15,7 @@ import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { seedDraft } from '../../src/data/demo.js'
 import { anonSkipReason } from './anonSkip.js'
+import { createEmailUser } from './emailUser.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -30,7 +31,6 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Gen-${randomUUID()}`
 const userIds = []
 const tripIds = []
 
@@ -59,12 +59,7 @@ describe('generate-trip og lagring av utkast', { skip }, () => {
   before(async () => {
     admin = createClient(url, secretKey, noSession)
     const email = `gen-${run}@example.com`
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error) throw error
-    userIds.push(data.user.id)
-    organizer = client()
-    const signIn = await organizer.auth.signInWithPassword({ email, password })
-    if (signIn.error) throw signIn.error
+    organizer = (await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })).client
   })
 
   after(async () => {
@@ -82,12 +77,7 @@ describe('generate-trip og lagring av utkast', { skip }, () => {
   // Migrasjon 202612030001. Egen bruker, så de andre testene ikke bruker av grensen.
   test('grensen for utkast: 10 plasser, så nei', async () => {
     const email = `grense-${run}@example.com`
-    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (created.error) throw created.error
-    userIds.push(created.data.user.id)
-    const user = client()
-    const signIn = await user.auth.signInWithPassword({ email, password })
-    if (signIn.error) throw signIn.error
+    const { client: user } = await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })
     const answers = []
     for (let i = 0; i < 11; i += 1) {
       const { data, error } = await user.rpc('claim_ai_generation')

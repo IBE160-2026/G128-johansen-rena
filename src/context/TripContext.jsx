@@ -255,14 +255,15 @@ export function TripProvider({ slug, children }) {
     }
   }
 
-  async function join(name, code) {
-    const result = await joinLive(supabase, { slug, name, code, userId: session?.user?.id })
+  /** `captchaToken` er Turnstile-tokenet (eller null). Det trengs bare når deltakeren ikke har en økt fra før. */
+  async function join(name, code, captchaToken = null) {
+    const result = await joinLive(supabase, { slug, name, code, userId: session?.user?.id, captchaToken })
     if (!result.ok) throw new Error(result.message)
     await refresh(result.userId)
   }
 
-  async function organizerEmail(email) {
-    await sendMagicLink(email, `${window.location.origin}${tripPath(slug)}`)
+  async function organizerEmail(email, captchaToken = null) {
+    await sendMagicLink(email, `${window.location.origin}${tripPath(slug)}`, captchaToken)
   }
 
   async function write(collection, record, id = null) {

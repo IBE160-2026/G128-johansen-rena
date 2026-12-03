@@ -198,3 +198,11 @@
 - source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
   summary: En anonym deltaker kan kanskje legge til e-post med `supabase.auth.updateUser({ email })`, bli en vanlig bruker og dermed få arrangørtilgang og 10 nye KI-utkast, selv om bare inviterte skal kunne logge inn.
   evidence: Ikke verifisert (high hvis sant). Avgjøres med et live-forsøk mot `tripbuilder-ai` etter at registrering er slått av: logg inn anonymt, kall `updateUser({ email })`, bekreft lenken, og se om `is_anonymous` blir false og `generate-trip` godtar brukeren. Hullet kommer av anonym innlogging, ikke av Story 7.4. Lukkes trolig sammen med CAPTCHA-storyen.
+  result: Uavklart (3. desember 2026, `node --test tests/live/anonEmail.live.js`, CAPTCHA av). Supabase avviste med `email_address_invalid`, brukeren var fortsatt anonym og fikk ingen KI-plass. En vanlig e-postbruker avvises likt når den nye adressen er på `example.com`, så avvisningen kommer trolig av adressen. Må prøves for hånd med en ekte e-postadresse (se README, «Resultat av `updateUser`-testen»). Finnes hullet, blir en serversjekk for arrangører en egen story. CAPTCHA gjør risikoen mindre.
+
+- source_spec: `implementation-artifacts/spec-captcha-turnstile.md`
+  summary: Ingen test sjekker at Turnstile-tokenet går fra skjemaet via `TripContext` og `api.sendMagicLink` til `signInAnonymously` og `signInWithOtp`.
+  evidence: Bladfunksjonene testes med egne token, men ingen test importerer sidene, TripContext eller api.js, og e2e kjører bare demo. Fjernes tokenet i TripContext, består alle tester, og med CAPTCHA på feiler all innlogging. Dekkes av den manuelle sjekken på Vercel til det finnes React-tester eller e2e i live.
+- source_spec: `implementation-artifacts/spec-captcha-turnstile.md`
+  summary: `src/components/Turnstile.jsx` og `src/hooks/useCaptcha.js` (lastefeil, `reset()`, opprydding ved unmount) har ingen test.
+  evidence: Repoet har ikke oppsett for å teste React-komponenter. Prøves for hånd: blokker `challenges.cloudflare.com` og se meldingen, og send to ganger for å se at widgeten nullstilles.

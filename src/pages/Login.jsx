@@ -3,6 +3,8 @@ import { Link, Navigate } from 'react-router-dom'
 import useSession from '../hooks/useSession.js'
 import { sendMagicLink } from '../lib/api.js'
 import { authErrorMessage, validateEmail } from '../lib/auth.js'
+import useCaptcha from '../hooks/useCaptcha.js'
+import Turnstile from '../components/Turnstile.jsx'
 
 // Innlogging for arrangøren i live-modus (Story 2.1): e-post og magisk lenke tilbake til Mine turer.
 export default function Login() {
@@ -12,6 +14,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const captcha = useCaptcha()
 
   // En utløpt eller brukt lenke kommer tilbake med #error_code=… i adressen.
   useEffect(() => {
@@ -26,14 +29,15 @@ export default function Login() {
     setError('')
     const problem = validateEmail(email)
     setFieldError(problem)
-    if (problem) return
+    if (problem || captcha.blocked) return
     setBusy(true)
     try {
-      await sendMagicLink(email, `${window.location.origin}/mine-turer`)
+      await sendMagicLink(email, `${window.location.origin}/mine-turer`, captcha.token)
       setSent(true)
     } catch (err) {
       setError(authErrorMessage(err))
     } finally {
+      captcha.reset() // et token kan bare brukes én gang
       setBusy(false)
     }
   }
@@ -65,7 +69,9 @@ export default function Login() {
                 aria-describedby={fieldError ? 'login-email-error' : undefined}
               />
               {fieldError && <p id="login-email-error" className="field-error" role="alert">{fieldError}</p>}
-              <button type="submit" className="button primary full role-button" disabled={busy}>{busy ? 'Et øyeblikk …' : 'Send lenke'}</button>
+              <Turnstile {...captcha.widget}/>
+              {captcha.loadError && <p className="field-error" role="alert">{captcha.loadError}</p>}
+              <button type="submit" className="button primary full role-button" disabled={busy || captcha.blocked}>{busy ? 'Et øyeblikk …' : 'Send lenke'}</button>
             </form>
           </>
         )}

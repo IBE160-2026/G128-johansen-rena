@@ -1,4 +1,5 @@
 // Deltakeren blir med på en tur med turkode og navn (Story 3.1). Ren modul: klienten sendes inn, så alt kan testes med en fakeklient.
+import { CAPTCHA_TEXT, isCaptchaError } from './auth.js'
 
 export const MIN_NAME = 2
 export const MAX_NAME = 50
@@ -10,6 +11,7 @@ export const JOIN_TEXTS = {
   CODE: 'Skriv inn turkoden du fikk av arrangøren.',
   NETWORK: 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.',
   FAILED: 'Noe gikk galt da du skulle bli med. Prøv igjen.',
+  CAPTCHA: CAPTCHA_TEXT,
 }
 
 /** Koden slik databasen lagrer den: store bokstaver uten mellomrom og bindestreker (koden leses ofte opp og skrives av). */
@@ -31,6 +33,7 @@ export function validateJoin({ name, code }) {
 export function joinErrorText(error) {
   const message = String(error?.message ?? '').toLowerCase()
   const code = String(error?.code ?? '').toLowerCase()
+  if (isCaptchaError(error)) return JOIN_TEXTS.CAPTCHA
   if (message.includes('ugyldig invitasjonskode')) return JOIN_TEXTS.NOT_FOUND
   if (message.includes('navn må være')) return JOIN_TEXTS.NAME
   if (error?.name === 'AuthRetryableFetchError' || error?.name === 'TypeError' || message.includes('failed to fetch') || message.includes('network') || code === 'fetch_error') return JOIN_TEXTS.NETWORK
@@ -38,18 +41,19 @@ export function joinErrorText(error) {
 }
 
 /**
- * Oppretter en anonym sesjon om det ikke finnes en, og kaller `join_trip`.
+ * Oppretter en anonym sesjon om det ikke finnes en, og kaller `join_trip`. `captchaToken` (Turnstile) sendes med den
+ * anonyme innloggingen når det finnes. Har deltakeren alt en økt, trengs det ikke.
  * @param {{ auth: { signInAnonymously: Function }, rpc: Function }} client
- * @param {{ slug: string, name: string, code: string, userId?: string | null }} input
+ * @param {{ slug: string, name: string, code: string, userId?: string | null, captchaToken?: string | null }} input
  * @returns {Promise<{ ok: true, userId: string } | { ok: false, message: string, field?: 'name' | 'code' }>}
  */
-export async function joinLive(client, { slug, name, code, userId = null }) {
+export async function joinLive(client, { slug, name, code, userId = null, captchaToken = null }) {
   const checked = validateJoin({ name, code })
   if (!checked.ok) return { ok: false, message: checked.errors.name ?? checked.errors.code, field: checked.errors.name ? 'name' : 'code' }
   let id = userId
   try {
     if (!id) {
-      const { data, error } = await client.auth.signInAnonymously()
+      const { data, error } = await client.auth.signInAnonymously(captchaToken ? { options: { captchaToken } } : undefined)
       if (error || !data?.user?.id) return { ok: false, message: joinErrorText(error) }
       id = data.user.id
     }

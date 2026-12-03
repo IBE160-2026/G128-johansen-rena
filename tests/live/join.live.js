@@ -1,7 +1,8 @@
 // Live-integrasjonstest for å bli med (Story 3.1) og sanntid (Story 4.3 og 5.4). Kjøres med `npm run test:live`
 // mot tripbuilder-ai etter at migrasjonene 202612030002_sanntid.sql og 202612030003_story_3_1_lagplassering.sql er kjørt.
-// Krever at anonym innlogging er slått på i prosjektet (ellers hoppes testene over).
-// Lager en arrangør med admin-API-et, publiserer en tur med to lag, lar tre anonyme deltakere bli med og sletter alt etterpå.
+// Lager en arrangør med admin-API-et, publiserer en tur med to lag, lar tre deltakere bli med og sletter alt etterpå.
+// Arrangør og deltakere er e-postbrukere innlogget med magisk lenke fra admin-API-et (emailUser.js), så testen virker
+// med CAPTCHA på. join_trip krever bare en innlogget bruker.
 //
 // SUPABASE_SECRET_KEY brukes bare her. Den har ikke VITE_-prefiks og havner aldri i frontend eller dist/.
 import { after, before, describe, test } from 'node:test'
@@ -16,6 +17,7 @@ import { publishTripWith } from '../../src/lib/liveApi.js'
 import { joinLive } from '../../src/lib/joinTrip.js'
 import { seedDraft } from '../../src/data/demo.js'
 import { listen, ready } from './realtimeWait.js'
+import { createEmailUser } from './emailUser.js'
 import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
@@ -31,14 +33,11 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Join-${randomUUID()}`
 const userIds = []
 const tripIds = []
 const REALTIME_LIMIT_MS = 5000 // SM-5: innen 5 sekunder
 
 const request = { destination: 'Budapest', start_date: '2027-08-01', end_date: '2027-08-02', participant_count: 6, team_count: 2, post_count: 3, description: 'To dager i Budapest med rebus, middag og felles program for hele gjengen.' }
-
-const client = () => createClient(url, publishableKey, noSession)
 
 const freshIds = (draft) => {
   const withId = (x) => ({ ...x, id: randomUUID() })
@@ -52,12 +51,7 @@ describe('bli med og sanntid i live', { skip }, () => {
   before(async () => {
     admin = createClient(url, secretKey, noSession)
     const email = `join-${run}@example.com`
-    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (created.error) throw created.error
-    userIds.push(created.data.user.id)
-    organizer = client()
-    const res = await organizer.auth.signInWithPassword({ email, password })
-    if (res.error) throw res.error
+    organizer = (await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })).client
     const rows = draftRows(freshIds(buildMockDraft(request, seedDraft)), request, { tripId: randomUUID(), random: Math.random })
     tripIds.push(rows.trip.id)
     assert.deepEqual(await saveDraftRows(organizer, rows), { ok: true })
@@ -91,11 +85,16 @@ describe('bli med og sanntid i live', { skip }, () => {
     assert.equal(teams.length, 2)
     const got = []
     for (let i = 1; i <= 3; i += 1) {
-      const c = client()
-      const session = await c.auth.signInAnonymously()
-      if (session.error) { t.skip(anonSkipReason(session.error)); return }
-      userIds.push(session.data.user.id)
-      const result = await joinLive(c, { slug: trip.slug, name: `Deltaker ${i}`, code: code.toLowerCase(), userId: session.data.user.id })
+      let c, id
+      if (i === 1) {
+        // Ekte deltakere er anonyme: den første prøver anonym innlogging, og blir e-postbruker bare når den feiler (CAPTCHA på)
+        c = createClient(url, publishableKey, noSession)
+        const anon = await c.auth.signInAnonymously()
+        if (anon.error) t.diagnostic(anonSkipReason(anon.error))
+        else { id = anon.data.user.id; userIds.push(id) }
+      }
+      if (!id) ({ client: c, id } = await createEmailUser(admin, { url, publishableKey, email: `join-deltaker-${i}-${run}@example.com`, onCreated: (uid) => userIds.push(uid) }))
+      const result = await joinLive(c, { slug: trip.slug, name: `Deltaker ${i}`, code: code.toLowerCase(), userId: id })
       assert.equal(result.ok, true, result.message)
       participants.push(c)
       got.push(await teamOf(result.userId))

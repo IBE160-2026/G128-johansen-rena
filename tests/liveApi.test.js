@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
 import { draftErrors } from '../src/lib/draftEdit.js'
+import { authErrorMessage } from '../src/lib/auth.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
 import { seedDraft } from '../src/data/demo.js'
 
@@ -311,4 +312,21 @@ test('sendMagicLinkWith kaster feilen fra Supabase', async () => {
   const error = { code: 'otp_disabled', message: 'Signups not allowed for otp' }
   const client = { auth: { signInWithOtp: async () => ({ error }) } }
   await assert.rejects(sendMagicLinkWith(client, 'ukjent@eksempel.no', 'https://tur.vercel.app/mine-turer'), (err) => err === error)
+})
+
+test('sendMagicLinkWith sender captchaToken når det finnes, og ikke ellers (CAPTCHA)', async () => {
+  const calls = []
+  const client = { auth: { signInWithOtp: async (args) => { calls.push(args); return { error: null } } } }
+  await sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer', 'tok-1')
+  await sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer')
+  assert.equal(calls[0].options.captchaToken, 'tok-1')
+  assert.equal(calls[0].options.shouldCreateUser, false)
+  assert.equal('captchaToken' in calls[1].options, false)
+})
+
+test('sendMagicLinkWith kaster captcha_failed videre, og meldingen blir norsk (CAPTCHA)', async () => {
+  const error = { status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed (no captcha response)' }
+  const client = { auth: { signInWithOtp: async () => ({ error }) } }
+  await assert.rejects(sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer'), (err) => err === error)
+  assert.equal(authErrorMessage(error), 'Bekreft at du ikke er en robot, og prøv igjen.')
 })
