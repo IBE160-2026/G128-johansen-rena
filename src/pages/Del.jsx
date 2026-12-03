@@ -23,7 +23,7 @@ export default function Del() {
       <DemoBanner />
       {trip
         ? <ShareView name={trip.name} slug={trip.slug} code={trip.join_code}
-            note={`I demo spilles turen med fiktive deltakere (${published.members.length}) i denne nettleseren. Deltakere på egne telefoner kommer først med innlogging og Supabase.`} />
+            note={`I demo spilles turen med fiktive deltakere (${published.members.length}) i denne nettleseren. På en ekte tur blir deltakerne med fra sine egne telefoner.`} />
         : <ShareMessage title="Fant ikke turen." text="Sjekk adressen, eller finn turen i Mine turer." />}
     </>
   )

@@ -91,12 +91,12 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
 | Grense på 10 KI-utkast per bruker (live) | Laget og testet i en lokal testdatabase. Ikke kjørt i Supabase ennå |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
-| Bli med med turkode og navn (Story 3.1) | Ikke ferdig. Skjemaet fra malen finnes, men flyten er ikke gjennomgått, og koden må skrives med store bokstaver |
+| Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient og på en lokal Postgres (`scripts/test-migrasjoner.mjs`), ikke mot Supabase |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider unntatt Kart (0,96). Ikke prøvd med skjermleser eller bare tastatur. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
 | Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
-«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
+«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Å bli med, sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Migrasjonene for sanntid og lagplassering (`202612030002` og `202612030003`) er ikke kjørt i Supabase. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
 Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.yaml).
 
@@ -107,7 +107,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Publiserte demoturer kan ikke slettes.
 - I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Gruppen har ingen API-nøkkel ennå, så ingen kostnadsgrense hos leverandøren er satt opp.
 - I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren.
-- Deltakere kan ikke bli med via en gjennomgått flyt ennå (Story 3.1). Turkoden må skrives med store bokstaver.
+- Å bli med (Story 3.1) er ikke prøvd mot Supabase, og sanntid i live virker først når migrasjonen `202612030002_sanntid.sql` er kjørt.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.

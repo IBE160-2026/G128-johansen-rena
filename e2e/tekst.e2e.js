@@ -6,7 +6,7 @@ import { startSession, stepWith } from './harness.js'
 import { createDraft, publish } from './actions.js'
 
 /** Ord vi ikke vil vise brukeren (EXPERIENCE.md: «Tekniske ord som JSON, API og geofencing»). */
-const FORBIDDEN = [/\bJSON\b/, /\bAPI\b/i, /geofenc/i, /\bundefined\b/, /\bnull\b/, /\bNaN\b/, /\[object /, /\b404\b/, /\bpending\b/i, /\bapproved\b/i, /\brejected\b/i, /\bsubmission\b/i, /\bcheckpoint\b/i, /\bloading\b/i, /\berror\b/i, /\bexception\b/i, /status:/i, /\bgenerering fullført\b/i]
+const FORBIDDEN = [/\bJSON\b/, /\bAPI\b/i, /geofenc/i, /\bundefined\b/, /\bnull\b/, /\bNaN\b/, /\[object /, /\b404\b/, /\bpending\b/i, /\bapproved\b/i, /\brejected\b/i, /\bsubmission\b/i, /\bcheckpoint\b/i, /\bloading\b/i, /\berror\b/i, /\bexception\b/i, /status:/i, /\bgenerering fullført\b/i, /supabase/i, /edge function/i, /\bRLS\b/, /\bRPC\b/]
 const MAX_EXCLAMATIONS = 1
 
 describe('mikrotekst (Voice and Tone)', () => {
