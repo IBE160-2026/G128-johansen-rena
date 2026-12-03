@@ -62,7 +62,7 @@ export default function Leaderboard() {
   }
 
   return <div className="page-stack" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}><div className="page-heading"><span className="eyebrow">KONKURRANSEN</span><h1>Ledertavle<span className="copper-dot">.</span></h1><p>Slik ligger lagene an.</p></div>
-    <section className="surface"><div className="section-title"><div><span className="eyebrow">LEDERTAVLE</span><h3>Stillingen</h3></div><span className="pill">Oppdateres live</span><button type="button" className="button small outline" onClick={reload} disabled={refreshing || offline}>{refreshing ? 'Oppdaterer…' : 'Oppdater'}</button></div>
+    <section className="surface"><div className="section-title"><div><span className="eyebrow">LEDERTAVLE</span><h2 className="h3">Stillingen</h2></div><span className="pill">Oppdateres live</span><button type="button" className="button small outline" onClick={reload} disabled={refreshing || offline}>{refreshing ? 'Oppdaterer…' : 'Oppdater'}</button></div>
       <div className="sr-only" aria-live="polite" role="status">{announcement}</div>
       {offline ? <p className="muted">Stillingen vises ikke uten nett.</p> : !ranked.length ? <p className="muted">Ingen lag ennå.</p> : <div className="leaderboard">{ranked.map((team) => {
         const mine = !!own?.team_id && team.id === own.team_id

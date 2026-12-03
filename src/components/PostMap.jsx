@@ -94,7 +94,7 @@ export default function PostMap({ checkpoints, submissions, teamId, position, po
         <aside className="post-card" aria-live="polite" aria-label={`Post ${numberOf(selected)}: ${selected.title}`}>
           <button type="button" className="post-card-close" aria-label="Lukk postkortet" onClick={() => onSelect(null)}>×</button>
           <span className="eyebrow">POST {pad(numberOf(selected))} · +{selected.points} POENG</span>
-          <h3>{selected.title}{isChanged?.(selected) && <> <ChangedChip /></>}</h3>
+          <h2 className="h3">{selected.title}{isChanged?.(selected) && <> <ChangedChip /></>}</h2>
           <span className={`status ${status.submission}`}>{status.icon} {status.label}</span>{status.chip && <span className="status deactivated"> ⊘ Deaktivert</span>}
           {status.reason && <p className="notice danger">Begrunnelse: {status.reason}</p>}
           {status.canSeeTask ? <p>{selected.description}</p> : <p className="muted">{!position && (positionStatus === 'denied' || positionStatus === 'unavailable') ? 'Vi vet ikke hvor du er, så posten forblir låst. Trykk «Prøv igjen» over kartet.' : status.hint ?? LOCKED_HINT}</p>}

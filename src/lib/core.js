@@ -145,7 +145,13 @@ export const acceptsSubmissions = (checkpoint) => checkpoint?.status !== 'deacti
 /** Teksten for en låst post (kortet og listen sier det samme). */
 export const LOCKED_HINT = 'Posten er låst. Oppgaven vises når du er på stedet.'
 
-const SUBMISSION_STATUSES = ['approved', 'pending', 'rejected']
+/** Ikon og etikett for en innsending, én kilde for kartkort, postliste og Laget-fanen. */
+export const SUBMISSION_STATUS = {
+  approved: { icon: '✓', label: 'Godkjent' },
+  pending: { icon: '⏳', label: 'Venter på godkjenning' },
+  rejected: { icon: '↺', label: 'Avvist' },
+}
+const SUBMISSION_STATUSES = Object.keys(SUBMISSION_STATUS)
 
 /**
  * Tilstanden til en post for et lag.
@@ -168,8 +174,8 @@ export function checkpointStatus(checkpoint, submissions, teamId, position = nul
   const canSubmit = !deactivated && Boolean(teamId) && (submission === 'rejected' || (lock !== 'locked' && submission === 'none'))
   const canSeeTask = deactivated ? submission !== 'none' : lock !== 'locked' || submission !== 'none'
   const closed = deactivated && submission === 'none'
-  const label = closed ? 'Deaktivert' : { approved: 'Godkjent', pending: 'Venter på godkjenning', rejected: deactivated ? 'Avvist, posten er stengt' : 'Avvist, prøv igjen' }[submission] ?? { open: 'Åpen', unlocked: 'Opplåst', locked: 'Låst' }[lock]
-  const icon = closed ? '⊘' : { approved: '✓', pending: '⏳', rejected: '↺' }[submission] ?? { open: '○', unlocked: '🔓', locked: '🔒' }[lock]
+  const label = closed ? 'Deaktivert' : (submission === 'rejected' ? `${SUBMISSION_STATUS.rejected.label}, ${deactivated ? 'posten er stengt' : 'prøv igjen'}` : SUBMISSION_STATUS[submission]?.label) ?? { open: 'Åpen', unlocked: 'Opplåst', locked: 'Låst' }[lock]
+  const icon = closed ? '⊘' : SUBMISSION_STATUS[submission]?.icon ?? { open: '○', unlocked: '🔓', locked: '🔒' }[lock]
   const action = canSubmit ? 'solve' : closed || (deactivated && submission === 'rejected') ? 'deactivated' : !teamId ? 'noteam' : submission === 'none' ? 'locked' : 'sent'
   const noCoordinates = !hasCoordinates(checkpoint) // posten kan aldri låses opp uten posisjon
   const hint = closed ? 'Posten er deaktivert og tar ikke imot svar.' : !deactivated && lock === 'locked' && submission === 'none' ? (noCoordinates ? 'Posten mangler posisjon og kan ikke låses opp ennå.' : distanceHint(unlock.distance)) : null

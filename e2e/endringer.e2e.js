@@ -81,7 +81,7 @@ describe('endringer mellom to faner (Epic 4 og 5)', () => {
     await o.waitFor((id, team) => JSON.parse(localStorage.getItem('tripbuilder-demo-v2')).members.find((m) => m.id === id).team_id === team, [me.id, newTeam.id])
     const teamName = (await o.db()).teams.find((t) => t.id === newTeam.id).name
     await participantAt('/laget')
-    await p.waitFor((name) => document.querySelector('.team-banner h3')?.textContent.includes(name), [teamName])
+    await p.waitFor((name) => document.querySelector('.team-banner .h3')?.textContent.includes(name), [teamName])
     assert.equal((await p.db()).submissions.find((s) => s.note === 'Første bevis').team_id, oldTeam.id)
   })
 

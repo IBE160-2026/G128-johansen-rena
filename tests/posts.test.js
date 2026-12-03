@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LOCKED_HINT, activeCheckpoints, checkpointBounds, checkpointStatus, hasCoordinates } from '../src/lib/core.js'
+import { LOCKED_HINT, SUBMISSION_STATUS, activeCheckpoints, checkpointBounds, checkpointStatus, hasCoordinates } from '../src/lib/core.js'
 import { seedDraft } from '../src/data/demo.js'
 
 const cp = (over = {}) => ({ id: 'c1', title: 'Post', latitude: 47.5, longitude: 19.0, requires_location: true, status: 'active', position: 1, ...over })
@@ -206,4 +206,18 @@ test('acceptsSubmissions: bare deaktiverte poster avviser', async () => {
   assert.equal(acceptsSubmissions({ status: 'active' }), true)
   assert.equal(acceptsSubmissions({}), true)
   assert.equal(acceptsSubmissions(undefined), true)
+})
+
+test('statustekstene for innsendinger har én kilde: kartkort og Laget-fanen sier det samme', () => {
+  const post = { id: 'p1', status: 'active', requires_location: false }
+  const sub = (status) => [{ id: 's', team_id: 't1', checkpoint_id: 'p1', status, created_at: '2026-01-01T00:00:00Z' }]
+  for (const status of ['approved', 'pending']) {
+    const card = checkpointStatus(post, sub(status), 't1')
+    assert.equal(card.label, SUBMISSION_STATUS[status].label)
+    assert.equal(card.icon, SUBMISSION_STATUS[status].icon)
+  }
+  // avvist: kortet legger til hva laget kan gjøre, men starter med den felles teksten
+  assert.equal(checkpointStatus(post, sub('rejected'), 't1').label, `${SUBMISSION_STATUS.rejected.label}, prøv igjen`)
+  assert.equal(checkpointStatus({ ...post, status: 'deactivated' }, sub('rejected'), 't1').label, `${SUBMISSION_STATUS.rejected.label}, posten er stengt`)
+  assert.deepEqual(Object.keys(SUBMISSION_STATUS), ['approved', 'pending', 'rejected'])
 })

@@ -672,7 +672,7 @@ slik at lagene blir slik jeg vil ha dem (FR8).
 
 **Akseptansekriterier:**
 
-**Gitt** Turoversikt for en publisert tur
+**Gitt** Admin for en tur, fanen Lag (bygget i Admin, ikke i en egen Turoversikt)
 **Når** jeg flytter en deltaker til et annet lag
 **Så** oppdateres `team_id`, og deltakeren ser det nye laget med lagfarge på Laget-fanen
 
@@ -758,8 +758,8 @@ slik at jeg kan bytte til den kule restauranten vi fant underveis (FR17).
 **Akseptansekriterier:**
 
 **Gitt** en publisert tur
-**Når** jeg trykker «Endre turen» i Turoversikt
-**Så** åpnes Rediger underveis med de samme fanene som Utkast, laget for mobil først (UX-DR26)
+**Når** jeg åpner Admin (fanene Program og Rebusposter)
+**Så** kan jeg redigere programposter og poster, laget for mobil først. *Endret etter bygging (valg 2026-11-25): Dette bygger på dagens Admin og ikke en egen «Rediger underveis» med samme faner som Utkast (UX-DR26). Se retrospektivet for Epic 5.*
 
 **Gitt** en endring i en programpost eller post
 **Når** jeg lagrer

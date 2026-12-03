@@ -1,0 +1,84 @@
+{
+  "dato": "2026-12-03",
+  "metode": {
+    "lighthouse": "13.7.0",
+    "chrome": "Chrome/158.0.0.0",
+    "strupning": "simulate",
+    "rttMs": 150,
+    "kbps": 1638.4,
+    "cpuSlowdown": 4,
+    "skjerm": "390 x 844, mobil",
+    "cache": "kald (ny Chrome-profil og tømt nettverkscache for hver måling)",
+    "app": "produksjonsbygg (npm run build) via vite preview, demomodus, rolle: første deltaker i prøveturen"
+  },
+  "idag": [
+    {
+      "lcp_ms": 1758,
+      "ytelse": 0.99,
+      "tilgjengelighet": 1,
+      "best_practices": 0.96,
+      "lcpElement": "main.page-content > div.page-stack > div.page-heading > h1"
+    },
+    {
+      "lcp_ms": 1682,
+      "ytelse": 0.99,
+      "tilgjengelighet": 1,
+      "best_practices": 0.96,
+      "lcpElement": "main.page-content > div.page-stack > div.page-heading > h1"
+    },
+    {
+      "lcp_ms": 1683,
+      "ytelse": 0.99,
+      "tilgjengelighet": 1,
+      "best_practices": 0.96,
+      "lcpElement": "main.page-content > div.page-stack > div.page-heading > h1"
+    }
+  ],
+  "tilgjengelighet": {
+    "/ (uten rolle)": {
+      "score": 1,
+      "feil": []
+    },
+    "/mine-turer": {
+      "score": 1,
+      "feil": []
+    },
+    "/ny-tur": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur/admin": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur/bilder": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur/kart": {
+      "score": 0.96,
+      "feil": [
+        "target-size (2)"
+      ]
+    },
+    "/t/provetur/laget": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur/ledertavle": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur/program": {
+      "score": 1,
+      "feil": []
+    },
+    "/t/provetur (uten rolle)": {
+      "score": 1,
+      "feil": []
+    }
+  },
+  "median_lcp_ms": 1683,
+  "krav_lcp_ms": 3000,
+  "oppfylt": true
+}

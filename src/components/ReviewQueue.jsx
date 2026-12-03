@@ -48,7 +48,7 @@ export default function ReviewQueue({ pending, checkpoints, teams, review, onErr
     for (const id of queue.ids()) if (!visible.has(id)) queue.undo(id)
   }, [pending, queue])
 
-  if (!pending.length) return <div className="empty-state"><span>✓</span><h3>{EMPTY_QUEUE_MESSAGE}</h3><p>Ingen oppgaver venter på godkjenning.</p></div>
+  if (!pending.length) return <div className="empty-state"><span>✓</span><h2 className="h3">{EMPTY_QUEUE_MESSAGE}</h2><p>Ingen oppgaver venter på godkjenning.</p></div>
 
   return pending.map((entry) => {
     const checkpoint = checkpoints.find((task) => task.id === entry.checkpoint_id)
@@ -60,7 +60,7 @@ export default function ReviewQueue({ pending, checkpoints, teams, review, onErr
       <div className="submission-card" key={entry.id}>
         <div className="submission-details">
           <span className="eyebrow">{team?.emoji} {team?.name} · {checkpoint?.points ?? 0} POENG</span>
-          <h3>{checkpoint?.title}</h3>
+          <h2 className="h3">{checkpoint?.title}</h2>
           <small className="muted">{timeOf(entry.created_at)}</small>
           {entry.note && <p className="submission-note">{entry.note}</p>}
           {entry.url ? <button className="submission-thumbnail" onClick={() => onFocus(entry)} title="Se innsendt bilde i stort format"><img src={entry.url} alt={`Bildebevis fra ${team?.name ?? 'laget'}`} /><span>Se større bilde ↗</span></button> : <p className="muted">Bildebevis mangler fra eldre innsending.</p>}

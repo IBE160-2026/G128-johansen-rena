@@ -149,7 +149,7 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
       <ul className="draft-list">
         {checkpoints.map((cp) => (
           <li key={cp.id} className={`surface draft-card${selectedPost?.id === cp.id ? ' selected' : ''}`} onFocusCapture={() => setSelected(cp.id)}>
-            <h3>{cp.position ? `${cp.position}. ` : ''}{cp.title || 'Post uten tittel'}</h3>
+            <h2 className="h3">{cp.position ? `${cp.position}. ` : ''}{cp.title || 'Post uten tittel'}</h2>
             {text('checkpoints', cp, 'title', 'Tittel')}
             {text('checkpoints', cp, 'description', 'Beskrivelse', { multiline: true })}
             <div className="draft-fields">
@@ -287,7 +287,7 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
           </div>
           {hasMap && (
             <div className="draft-map surface">
-              <h3>{selectedPost.title || 'Post uten tittel'}</h3>
+              <h2 className="h3">{selectedPost.title || 'Post uten tittel'}</h2>
               <LocationPicker key={`${selectedPost.id}-${trip.area.center.lat}-${trip.area.center.lng}-${trip.area.radius_m}`} lat={selectedPost.latitude} lng={selectedPost.longitude} radius={selectedPost.radius_m} area={trip.area}
                 onPick={({ lat, lng }) => edit('checkpoints', selectedPost.id, { latitude: lat, longitude: lng })} />
             </div>

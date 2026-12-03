@@ -71,7 +71,7 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 
 `npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er utviklet og kjørt på macOS. Ifølge Stian besto de også hos ham, men operativsystemet er ikke notert, og Linux og Windows er ikke prøvd. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
-3. desember 2026 besto 914 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
+3. desember 2026 besto 916 enhetstester og alle 43 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
 
 **Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). I live-modus kjører KI-funksjonen den samme kontrollen og ber om ett nytt forsøk med feilene hvis utkastet avvises. Se [aiDraft.js](src/lib/aiDraft.js), [funksjonen generate-trip](supabase/functions/generate-trip/index.ts) og [tests/aiDraft.test.js](tests/aiDraft.test.js). Kontrollene er hittil bare brukt på prøveturen, mock-KI-en og falske svar i testene, ikke på svar fra en ekte språkmodell.
 
@@ -93,7 +93,8 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
 | Bli med med turkode og navn (Story 3.1) | Ikke ferdig. Skjemaet fra malen finnes, men flyten er ikke gjennomgått, og koden må skrives med store bokstaver |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
-| Samlet sluttkontroll, måling av suksesskriterier og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
+| Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider unntatt Kart (0,96). Ikke prøvd med skjermleser eller bare tastatur. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
+| Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
 «Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
@@ -110,7 +111,8 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
-- Suksesskriteriene i PRD er ikke målt samlet.
+- Suksesskriteriene i PRD er ikke målt samlet. Bare tiden til første innhold på I dag (SM-7) er målt, på localhost med simulert struping og ikke på en ekte telefon.
+- På kartet ligger to postmarkører delvis oppå hverandre, så Lighthouse gir Kart 0,96 for trykkflater.
 
 Utsatt arbeid med begrunnelser står i [deferred-work.md](implementation-artifacts/deferred-work.md).
 
@@ -158,7 +160,7 @@ Se del 3, [tests/](tests/), [e2e/](e2e/), reviewloggene i spesifikasjonene og re
 
 ### Design og brukeropplevelse
 
-[DESIGN.md og EXPERIENCE.md](planning-artifacts/ux-designs/) beskriver utseende, flyter og tilstander. [e2e/utseende.e2e.js](e2e/utseende.e2e.js) måler på 390 px at trykkflatene er minst 48 px, og at sidene ikke kan rulles sidelengs. En samlet gjennomgang av tilgjengelighet og ytelse (Story 7.2) er ikke gjort.
+[DESIGN.md og EXPERIENCE.md](planning-artifacts/ux-designs/) beskriver utseende, flyter og tilstander. [e2e/utseende.e2e.js](e2e/utseende.e2e.js) måler på 390 px at trykkflatene er minst 48 px, at sidene ikke kan rulles sidelengs, at overskriftene ikke hopper over nivåer og at hver side har ett hovedområde. Lighthouse-målinger av ytelse og tilgjengelighet 3. desember står i [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md). De automatiske kontrollene finner bare en del av feilene, og en gjennomgang med skjermleser og tastatur (resten av Story 7.2) er ikke gjort.
 
 ### Kodekvalitet og arkitektur
 

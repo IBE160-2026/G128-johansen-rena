@@ -79,6 +79,27 @@ describe('utseende på mobil (390 px)', () => {
     }
   })
 
+  step('overskriftene hopper ikke over nivåer, og hver side har ett hovedområde', async () => {
+    const check = () => page.run(() => {
+      const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.getClientRects().length).map((h) => Number(h.tagName[1]))
+      const jumps = levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1)
+      return { levels, jumps, h1: levels.filter((l) => l === 1).length, main: document.querySelectorAll('main, [role=main]').length }
+    })
+    for (const path of ['', '/program', '/kart', '/ledertavle', '/laget', '/bilder']) {
+      await page.goto(`/t/provetur${path}`)
+      await page.waitFor(() => document.querySelector('.page-content h1'), [])
+      const r = await check()
+      assert.deepEqual(r.jumps, [], `${path || 'I dag'}: nivåene hopper (${r.levels})`)
+      assert.equal(r.h1, 1, `${path || 'I dag'}: skal ha én h1`)
+      assert.equal(r.main, 1, `${path || 'I dag'}: skal ha ett hovedområde`)
+    }
+    await page.run(() => sessionStorage.clear())
+    await page.goto('/t/provetur') // velkomstsiden
+    await page.waitFor(() => document.querySelector('#demo-member'), [])
+    assert.equal((await check()).main, 1, 'velkomstsiden mangler hovedområde')
+    await session.enterAs(page, 'participant')
+  })
+
   step('menyen nederst dekker ingen knapper når siden er rullet helt ned', async () => {
     for (const sub of ['', '/program', '/kart', '/ledertavle', '/laget']) {
       await page.goto(`/t/provetur${sub}`)

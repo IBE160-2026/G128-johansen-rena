@@ -58,3 +58,15 @@ test('tema med to ugyldige verdier gir to feil, og themeVars har alle variablene
   assert.deepEqual(r.issues.map((i) => i.path).sort(), ['trip.theme.accent', 'trip.theme.icon'])
   assert.deepEqual(Object.keys(themeVars({ accent: 'fjord', icon: 'kompass' })).sort(), ['--accent', '--copper', '--on-primary', '--primary', '--primary-pressed'])
 })
+
+// Fast tekst på faste bakgrunner i styles.css (Lighthouse fant 4,36:1 og 4,3:1 før 3. desember)
+test('poengmerket og dagfanene har minst 4,5:1 kontrast', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  const pill = /\.points-pill\{[^}]*background:(#[0-9a-f]{6});[^}]*color:(#[0-9a-f]{6})/i.exec(css)
+  const tabs = /\.day-tabs button\{background:(#[0-9a-f]{6});[^}]*color:(#[0-9a-f]{6})/i.exec(css)
+  assert.ok(pill && tabs, 'fant reglene i styles.css')
+  for (const [name, [, background, color]] of [['poengmerket', pill], ['dagfanene', tabs]]) {
+    assert.ok(contrastRatio(color, background) >= 4.5, `${name}: ${contrastRatio(color, background).toFixed(2)}:1`)
+  }
+})

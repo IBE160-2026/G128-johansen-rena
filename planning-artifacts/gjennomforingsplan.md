@@ -127,11 +127,13 @@ Planen bryter product brief og PRD ned i små steg som kan tas ett om gangen. Hv
 
 ## Fremdrift
 
-- [x] Fase 0 – Planlegging (ferdig 2026-10-28, sprint planning ga CONCERNS, se `implementation-artifacts/sprint-status.yaml`)
-- [ ] Fase 1 – Fundament
-- [ ] Trinn A – KI-generert tur (milepæl A)
-- [ ] Trinn B – Geolåst rebus og poeng (milepæl B)
-- [ ] Trinn C – Sanntid, lag og bilder (milepæl C)
-- [ ] Trinn D – Endringer underveis (milepæl D)
-- [ ] Trinn E – Regenerering og KI-forslag
-- [ ] Fase 2 – Avslutning
+Status 3. desember 2026. «I demo» betyr testet i demomodus uten database. Detaljer: [sprint-status.yaml](../implementation-artifacts/sprint-status.yaml) og [SENSOR.md](../SENSOR.md).
+
+- [x] Fase 0 – Planlegging (ferdig 2026-10-28)
+- [x] Fase 1 – Fundament (Epic 1)
+- [ ] Trinn A – KI-generert tur: ferdig i demo med mock-KI. Live: innlogging, utkast fra funksjonen, redigering og publisering er bygget. Det ekte KI-kallet er ikke prøvd
+- [ ] Trinn B – Geolåst rebus og poeng: ferdig i demo. Å bli med med turkode (3.1) mangler
+- [x] Trinn C – Sanntid, lag og bilder: ferdig i demo (live er ikke prøvd)
+- [x] Trinn D – Endringer underveis: ferdig i demo
+- [ ] Trinn E – Regenerering og KI-forslag: ikke startet
+- [ ] Fase 2 – Avslutning: nettlesertester, sensorstøtte og retrospektiv for Epic 4 og 5 er gjort. Måling av suksesskriterier, deploy og sluttkontroll gjenstår
