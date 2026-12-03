@@ -351,7 +351,7 @@ Agentflyten skal kunne kjøres med mock- eller stub-data når eksterne API-er ik
 
 **Fortsatt åpent:**
 
-- Om UX og arkitektur er godkjent av begge
+- Om arkitekturen er godkjent av begge. UX er gjennomgått og godkjent av begge (3. desember)
 
 ## 9. Assumsjonsindeks
 

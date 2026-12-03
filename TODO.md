@@ -5,7 +5,8 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 ## Status
 
 - [x] Planlegging: brief, PRD, UX, arkitektur, epics og stories, QA av planene og sprint planning
-- [ ] UX og arkitektur gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
+- [x] UX er gjennomgått og godkjent av begge (Kevin, 3. desember)
+- [ ] Arkitekturen gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
 - [x] Epic 2: arrangørflyten. 2.1 og 2.4 er satt til `done` etter live-testene (arbeidsmøtet 3. desember). Det ekte KI-kallet er ikke prøvd ennå
 - [x] Epic 3: geolåst rebus og poeng. 3.1 er satt til `done` etter live-testen (arbeidsmøtet 3. desember), men er ikke prøvd for hånd i live
@@ -87,7 +88,9 @@ Tatt i arbeidsmøtet 3. desember og ført inn i PRD §8 ([agendaen](docs/arbeids
 - [x] Gruppen skaffer og betaler Claude-nøkkelen selv
 - [x] Stian eier Vercel-kontoen
 
-Ikke avklart: om UX og arkitektur er godkjent av begge (se Status øverst).
+- [x] UX er godkjent av begge (3. desember)
+
+Ikke avklart: om arkitekturen er godkjent av begge (se Status øverst).
 
 ### 6. Før levering
 
