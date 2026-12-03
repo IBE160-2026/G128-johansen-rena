@@ -88,12 +88,12 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Geolåste poster, simulator, bilde som svar, godkjenning og poeng (Story 3.2–3.6) | Ferdig i demo |
 | Lag, ledertavle, oppdatering mellom faner og bildegalleri (Epic 4) | Ferdig i demo |
 | Endre, legge til og deaktivere under turen, med varsel til deltakerne (Epic 5) | Ferdig i demo |
-| Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Spesifikasjonen er `done`, men sprint-status står på `review` |
-| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Spesifikasjonen er `done`, men sprint-status står på `review` |
+| Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus og testet mot Supabase. `done` |
+| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. `done` etter beslutning 3. desember, med det ekte kallet som åpent punkt |
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
 | Grense på 10 KI-utkast per bruker (live) | Laget, kjørt i Supabase og testet med live-testene 3. desember |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
-| Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient, på en lokal Postgres (`scripts/test-migrasjoner.mjs`) og med live-testen `join.live.js` mot Supabase 3. desember. Ikke prøvd for hånd i live. Sprint-status står på `review` |
+| Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient, på en lokal Postgres (`scripts/test-migrasjoner.mjs`) og med live-testen `join.live.js` mot Supabase 3. desember. Ikke prøvd for hånd i live. `done`. Feil kode og en tur som ikke er publisert gir samme melding, etter beslutning 3. desember |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider (Kart etter retting). Bare tastatur og mikroteksten er testet automatisk. Ikke prøvd med skjermleser. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
 | Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |

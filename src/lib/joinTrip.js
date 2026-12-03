@@ -6,7 +6,6 @@ export const MAX_CODE_INPUT = 40
 
 export const JOIN_TEXTS = {
   NOT_FOUND: 'Fant ikke turen. Sjekk koden og prøv igjen.',
-  NOT_OPEN: 'Turen er ikke åpnet ennå.',
   NAME: `Navnet må være ${MIN_NAME}–${MAX_NAME} tegn.`,
   CODE: 'Skriv inn turkoden du fikk av arrangøren.',
   NETWORK: 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.',

@@ -7,16 +7,16 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Planlegging: brief, PRD, UX, arkitektur, epics og stories, QA av planene og sprint planning
 - [ ] UX og arkitektur gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
-- [ ] Epic 2: alt er bygget. 2.1 (innlogging) og 2.4 (KI-utkast) står som `review`, og det ekte KI-kallet er ikke prøvd
-- [ ] Epic 3: 3.1 (bli med med turkode og plassering på lag) er bygget og består live-testen mot Supabase, men er ikke prøvd for hånd. Står som `review`
+- [x] Epic 2: arrangørflyten. 2.1 og 2.4 er satt til `done` etter live-testene (arbeidsmøtet 3. desember). Det ekte KI-kallet er ikke prøvd ennå
+- [x] Epic 3: geolåst rebus og poeng. 3.1 er satt til `done` etter live-testen (arbeidsmøtet 3. desember), men er ikke prøvd for hånd i live
 - [x] Epic 4: lag, ledertavle og bilder (godkjent for demo, med åpne punkter)
 - [x] Epic 5: endringer underveis (godkjent for demo, med åpne punkter)
-- [ ] Epic 6: nye KI-forslag
+- [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast), etter deploy og test på telefon. 6.2 og 6.3 er utsatt arbeid
 - [ ] Epic 7: verifisering og levering
 - [x] Sensorstøtte og nettlesertester
 - [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode er prøvd for hånd. Å bli med, sanntid, innsendinger, poeng og bilder består live-testene (51 av 51, 3. desember), men er ikke prøvd for hånd
 
-**24 av 34 stories er `done`, og 3 står som `review` (2.1, 2.4 og 3.1).** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
+**27 av 34 stories er `done`. 6.2 og 6.3 bygges ikke.** For Epic 1–5 betyr `done` testet i demomodus. Live-delene består live-testene mot Supabase-prosjektet `tripbuilder-ai` (51 av 51).
 
 ## Neste steg
 
@@ -27,30 +27,34 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Migrasjonene `202612030001`–`003` (grensen, sanntid og lagplassering) er lest av Stian og kjørt med `db push` (3. desember)
 - [x] Anonym innlogging er slått på i Supabase
 - [x] KI-funksjonen er lagt ut på nytt etter migrasjonene
-- [x] `npm run test:live`: 51 av 51, også `join.live.js` og `submissions.live.js` ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51)). Første kjøring ga 50 av 51 (sanntid innen 5 s rett etter migrasjonen)
+- [x] `npm run test:live`: 51 av 51, også `join.live.js` og `submissions.live.js` ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51)). Første kjøring ga 50 av 51. Feilen lå i målingen i testen og er rettet ([PR 54](https://github.com/IBE160-2026/G128-johansen-rena/pull/54))
 - [ ] Prøve deltakerflyten for hånd i live: publisere, bli med i et privat vindu, sjekke lag og at en ny beskjed fra Admin kommer uten ny lasting
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
-- [ ] Bestemme om 2.1, 2.4 og 3.1 skal settes til `done` (arbeidsmøtet)
+- [x] 2.1, 2.4 og 3.1 er satt til `done` (arbeidsmøtet 3. desember)
 
 ### 2. Før en ekte Claude-nøkkel
 
-- [x] Grense på 10 utkast per bruker er bygget (ikke prøvd mot Supabase ennå)
-- [ ] Begrense hvem som kan registrere seg, og sette en kostnadsgrense hos Anthropic (en ny e-postadresse gir i dag 10 nye utkast)
+- [x] Grense på 10 utkast per bruker er bygget og prøvd mot Supabase
+- [ ] Bare inviterte arrangører kan registrere seg (besluttet). Slå av åpen registrering i Supabase og inviter arrangørene
+- [ ] Én nøkkel med lav kostnadsgrense hos Anthropic (besluttet). Avklar hvem som betaler og hvor høy grensen skal være
 - [ ] Prøve en stor bestilling (lang tur, mange poster): 16 000 tokens og 60 sekunder per kall kan være for lite
 - [ ] Prøve det ekte kallet, og sjekke utkastene mot `validateTrip`
 - [ ] La KI-en få vite tekstgrensene i Utkast (500 tegn for beskrivelse og velkomstbeskjed), eller kutte tekstene ved lagring
 
 ### 3. Resten av live-modus
 
-- [x] Sletteregelen er tettet (PR 37). En publisert tur kan nå verken avpubliseres eller slettes. Avgjør om det trengs en administratorvei
+- [x] Sletteregelen er tettet (PR 37). En publisert tur kan verken avpubliseres eller slettes i appen
+- [ ] Dokumentere SQL for å slette en publisert tur (besluttet i stedet for en funksjon i appen)
 - [ ] Hindre halve utkast hvis nettet faller ut under lagring
 - [x] Live-publisering med turkode (2.7 live) er bygget (PR 37)
 - [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)
-- [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk (`src/lib/joinTrip.js`, 8 tester med fakeklient). Står som `review` til den er prøvd mot Supabase
+- [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk. Feil kode og en tur som ikke er publisert gir samme melding (besluttet, kriteriet i epics.md er endret)
 - [x] Oppsettet av sanntid ligger i en migrasjon (`202612030002_sanntid.sql`), og en ny deltaker plasseres på laget med færrest (`202612030003`)
 - [x] Live-test for innsendinger, godkjenning, poeng, lag og bilder er skrevet (`tests/live/submissions.live.js`), og samme scenario består lokalt (`scripts/test-migrasjoner.mjs`)
 - [x] Live-testene for sanntid, innsendinger, poeng og bilder er kjørt mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
-- [ ] Story 7.4: live-oppsett og deploy
+- [ ] Story 7.4: live-oppsett og deploy til Vercel (Stian). Påkrevd, siden eksamensdemoen er live på telefoner med demo som reserve
+- [ ] CAPTCHA på anonym innlogging før appen får en offentlig adresse (besluttet)
+- [ ] Admin skal si tydelig at rebusen åpner når destinasjonen vises (besluttet: destinasjonen er fortsatt skjult i live)
 
 ### 4. Kvalitet og opprydding
 
@@ -63,12 +67,22 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Dele opp de lange linjene i `Admin.jsx` (gjort: delt i fanekomponenter under `src/components/admin/`)
 - [x] [epics.md](planning-artifacts/epics.md) for 4.1 og 5.1 og fremdriften i [gjennomføringsplanen](planning-artifacts/gjennomforingsplan.md) er oppdatert
 
-### 5. Beslutninger gruppen må ta
+### 5. Beslutninger
 
-- [ ] Samtykke, lagringstid og sletting av bilder. Må avklares før ekte bilder lastes opp i live
-- [ ] Hvordan sanntid skal vises på eksamen (PRD §8.4)
-- [ ] Fargene og temaene i DESIGN.md
-- [ ] Om Epic 6 skal bygges, eller om tiden heller skal brukes på live-modus og levering
+Tatt i arbeidsmøtet 3. desember og ført inn i PRD §8 ([agendaen](docs/arbeidsmote-2026-12-03.md) har begrunnelsene).
+
+- [x] Bilder: samtykketekst når man blir med, og automatisk sletting et fast antall dager etter turen
+- [ ] Bygge samtykketeksten og slettingen av bilder før ekte bilder lastes opp i live
+- [x] Sanntid på eksamen: to faner i demo, og to telefoner i live hvis deploy er klar
+- [x] Fargene og temaene i DESIGN.md er godkjent som de er
+- [x] Epic 6: bare 6.1
+- [x] SM-5 regnes fra lagret godkjenning
+
+Ikke avklart:
+
+- [ ] Antall dager før bilder slettes
+- [ ] Hvem som betaler for Claude-nøkkelen, og kostnadsgrensen
+- [ ] Hvem som eier Vercel-kontoen
 
 ### 6. Før levering
 
@@ -78,10 +92,10 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] Story 7.2, resten: prøve med skjermleser for hånd, lese mikroteksten selv (testen finner bare tekniske ord), og måle på en ekte telefon og publisert adresse
 - [x] Postmarkørene som lå oppå hverandre på kartet er skjøvet fra hverandre (`markerSpread.js`). Lighthouse Kart: tilgjengelighet 1,0 (var 0,96)
 - [x] Story 7.3, delen som kan måles i demo: [suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md) (SM-3, SM-7 og SM-8 oppfylt, SM-5 oppfylt i demo, SM-1, SM-2 og SM-4 delvis)
-- [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live, og ferdigstille README. Protokoller: [felttest med GPS](docs/testprotokoller/felttest-gps.md) og [test med personer](docs/testprotokoller/testpersoner.md)
+- [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4) og ferdigstille README. SM-5 består live-testen (godkjenning etter 478 ms). Protokoller: [felttest med GPS](docs/testprotokoller/felttest-gps.md) og [test med personer](docs/testprotokoller/testpersoner.md)
 - [ ] Før SM-2 måles: `generate-trip` må logge om utkastet lyktes på første eller andre forsøk
-- [ ] Bestemme om SM-5 regnes fra lagret godkjenning (10 ms) eller fra trykket (5,0 s, på grunn av angrefristen)
-- [ ] Retrospektiv for resterende epics
+- [ ] Story 6.1, etter deploy og test på telefon
+- [ ] Retrospektiv for Epic 2, 3, 6 og 7
 - [ ] Oppdatere SENSOR.md med endelig status og testtall, og kjøre alt fra en ren klon
 
 ## Slik jobber vi med en story
