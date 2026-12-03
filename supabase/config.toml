@@ -8,3 +8,8 @@ sql_paths = ["./seed.sql"]
 # så gatewayens JWT-sjekk (som ikke virker med de nye JWT-signeringsnøklene) er slått av.
 [functions.generate-trip]
 verify_jwt = false
+
+# Personvern for bilder: purge-media kalles av Supabase Cron, ikke av en innlogget bruker. Den sjekker selv
+# headeren x-purge-token mot secret-en PURGE_MEDIA_TOKEN, så gatewayens JWT-sjekk er slått av (som generate-trip).
+[functions.purge-media]
+verify_jwt = false

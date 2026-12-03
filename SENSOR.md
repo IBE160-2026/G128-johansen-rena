@@ -42,7 +42,7 @@ Du bruker **to faner i samme nettleservindu**: fane A er arrangøren, og fane B 
 | 4 | A | Slett navnet på turen, og se på knappen **Publiser**. Skriv så inn navnet igjen. | Uten navn er **Publiser** deaktivert, og feilen vises ved feltet. |
 | 5 | A | Trykk **Publiser** og bekreft. | Delingssiden viser turkode, lenke og QR-kode. |
 | 6 | A → B | Trykk **Kopier lenke**. Åpne en ny, tom fane, og lim inn lenken. | Velkomstsiden viser turen og «Turkode fra lenken». |
-| 7 | B | Velg et navn under **Velg deltaker**, og trykk **Gå inn på turen**. | Siden **I dag** vises med fargen du valgte. |
+| 7 | B | Velg et navn under **Velg deltaker**. Les samtykket om bilder, kryss av **Jeg har lest dette og samtykker**, og trykk **Gå inn på turen**. | Knappen er deaktivert til boksen er krysset av. Så vises siden **I dag** med fargen du valgte. |
 | 8 | B | Trykk **Kart** nederst. | Fire poster vises, og de er låst. |
 | 9 | B | Trykk **Gå til post 1** i posisjonssimulatoren. | Post 1 låses opp. |
 | 10 | B | Trykk **Send bilde** på post 1. Velg et bilde (JPG, PNG eller WebP), skriv et kort notat, og trykk **Send til godkjenning**. Trykk så **Lukk**. | Kvittering vises, og posten venter på godkjenning. |
@@ -87,6 +87,7 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Beskrive tur, utkast fra mock-KI, redigering, tema og publisering (Story 2.2, 2.3, 2.5–2.7) | Ferdig i demo |
 | Geolåste poster, simulator, bilde som svar, godkjenning og poeng (Story 3.2–3.6) | Ferdig i demo |
 | Lag, ledertavle, oppdatering mellom faner og bildegalleri (Epic 4) | Ferdig i demo |
+| Personvern for bilder: samtykke når man blir med, og sletting 30 dager etter turen (arbeidsmøtet 3. desember) | Ferdig i demo. Edge Function `purge-media` og live-testen `purge.live.js` er skrevet, men funksjonen er ikke lagt ut og den daglige kjøringen er ikke satt opp (README, «Personvern for bilder») |
 | Endre, legge til og deaktivere under turen, med varsel til deltakerne (Epic 5) | Ferdig i demo |
 | Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus og testet mot Supabase. `done` |
 | Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. `done` etter beslutning 3. desember, med det ekte kallet som åpent punkt |
@@ -112,7 +113,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Å bli med (Story 3.1) og sanntid er testet automatisk mot Supabase, men ikke prøvd for hånd i live. Slettinger (en programpost eller et bilde) kommer ikke fram i sanntid, se README.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
-- Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
+- Bildene slettes 30 dager etter turen. I demo skjer det når turen lastes. I live krever det at `purge-media` er lagt ut og kjøres daglig, og det er ikke gjort ennå. Samtykket lagres ikke.
 - Suksesskriteriene i PRD er målt så langt det går i demo ([oversikt](docs/maalinger/suksesskriterier-2026-12-03.md)): SM-3, SM-7 og SM-8 er oppfylt, og SM-5 er oppfylt i demo regnet fra lagret godkjenning. SM-1, SM-2 og SM-4 er delvis målt, og SM-6 er ikke målt. Det som mangler, krever ekte KI, testpersoner, felttest med GPS eller live-modus.
 - På kartet ligger to postmarkører delvis oppå hverandre, så Lighthouse gir Kart 0,96 for trykkflater.
 

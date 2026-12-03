@@ -182,7 +182,15 @@
 - source_spec: `docs/arbeidsmote-2026-12-03.md`
   summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
   evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).
-
+- source_spec: `implementation-artifacts/spec-personvern-bilder-samtykke-og-sletting.md`
+  summary: Sperren for samtykket i live-skjemaet («Bli med på turen» deaktivert til boksen er krysset av) har ingen automatisk test.
+  evidence: Review 2026-12-03 (Verification Gap). Nettlesertestene kjører bare i demo, og ingen test dekker live-grensesnittet. Bør inn i testprotokollen for live når appen er lagt ut.
+- source_spec: `implementation-artifacts/spec-personvern-bilder-samtykke-og-sletting.md`
+  summary: HTTP-delen av Edge Function purge-media (401, 405, 503 og koblingen til purgeExpired) testes bare av tests/live/purge.live.js.
+  evidence: Review 2026-12-03 (Verification Gap). Live-testen hoppes over til Stian har lagt ut funksjonen og satt PURGE_MEDIA_TOKEN. Kjør den før ekte bilder lastes opp (TODO.md).
+- source_spec: `implementation-artifacts/spec-personvern-bilder-samtykke-og-sletting.md`
+  summary: Slettedatoen i galleriet og teksten «Bildebevis mangler eller er slettet etter 30 dager.» har ingen nettlesertest.
+  evidence: Review 2026-12-03 (Verification Gap og Blind Hunter). Regelen (purgeDate) er enhetstestet, og teksten er sett i nettleseren for hånd.
 - source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
   summary: CAPTCHA (Turnstile) på innlogging og anonym innlogging, med `captchaToken` i kallene og ny innlogging i live-testene, før Vercel-adressen deles utenfor gruppen.
   evidence: Skilt ut fra Story 7.4 etter beslutning (Stian, 2026-12-03). CAPTCHA i Supabase gjelder også passord og anonym innlogging, så alle live-testene må skrives om, og storyen ville blitt omtrent dobbelt så stor.

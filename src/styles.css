@@ -149,3 +149,8 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .demo-reset{margin-block:3px}
 .leaflet-container .leaflet-control-zoom.leaflet-bar a{width:var(--tap-min);height:var(--tap-min);line-height:var(--tap-min)}
 .admin-tabs button{min-width:var(--tap-min)}
+/* Personvern for bilder: samtykket der man blir med, og slettedatoen i galleriet */
+.consent{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:12px 14px;border:1px solid #e3d6c4;border-radius:10px;background:#fff}.consent p{margin:0;font-size:12px;line-height:1.55;color:var(--dark)}
+.welcome-form .consent-check,.form-stack .consent-check{display:flex;align-items:center;gap:10px;min-height:var(--tap-min);font-size:13px;font-weight:800;color:var(--dark);cursor:pointer}
+.welcome-form .consent-check input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--copper)}
+.retention-note{margin:4px 0 0;font-size:12px;color:var(--muted)}

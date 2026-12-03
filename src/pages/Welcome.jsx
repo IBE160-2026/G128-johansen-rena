@@ -4,7 +4,18 @@ import { useTrip } from '../context/TripContext.jsx'
 import { DEMO_ORGANIZER_ID, formatDate } from '../lib/core.js'
 import { normalizeJoinCode } from '../lib/joinTrip.js'
 import { authErrorMessage } from '../lib/auth.js'
+import { CONSENT_LABEL, CONSENT_TEXT } from '../lib/mediaRetention.js'
 import DemoBanner from '../components/DemoBanner.jsx'
+
+/** Samtykket til bilder (beslutning 7, 2026-12-03): må hakes av før man blir med, og lagres ikke. */
+function Consent({ checked, onChange }) {
+  return (
+    <div className="consent">
+      <p id="consent-text">{CONSENT_TEXT}</p>
+      <label className="consent-check"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-describedby="consent-text"/><span>{CONSENT_LABEL}</span></label>
+    </div>
+  )
+}
 
 export default function Welcome() {
   const { data, demoMode, demoLogin, join, organizerEmail, error, setError, notMember } = useTrip()
@@ -16,6 +27,7 @@ export default function Welcome() {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const [consent, setConsent] = useState(false)
   const trip = data?.trip
 
   async function handleSubmit(e) {
@@ -47,7 +59,8 @@ export default function Welcome() {
               {linkCode && trip?.join_code && linkCode.toUpperCase() !== trip.join_code && <p className="field-error">Koden stemmer ikke med denne turen.</p>}
               <label htmlFor="demo-member">Velg deltaker</label>
               <select id="demo-member" value={name} onChange={(e) => setName(e.target.value)}><option value="">Velg navn …</option>{(data?.members ?? []).map((member) => <option key={member.id} value={member.user_id}>{member.display_name}</option>)}</select>
-              <button className="button primary full" disabled={!name} onClick={() => demoLogin(name)}>Gå inn på turen →</button>
+              <Consent checked={consent} onChange={setConsent}/>
+              <button className="button primary full" disabled={!name || !consent} onClick={() => demoLogin(name)}>Gå inn på turen →</button>
               <button className="button ghost full" onClick={() => demoLogin(DEMO_ORGANIZER_ID)}>Se som arrangør</button>
               <p className="micro">Demomodus: ingen ekte kontoer eller data brukes.</p>
             </>
@@ -56,8 +69,8 @@ export default function Welcome() {
               <div className="segmented"><button className={mode === 'participant' ? 'chosen' : ''} onClick={() => setMode('participant')}>Deltaker</button><button className={mode === 'organizer' ? 'chosen' : ''} onClick={() => setMode('organizer')}>Arrangør</button></div>
               {sent ? <div className="notice">Vi har sendt deg en innloggingslenke. Sjekk e-posten din.</div> : (
                 <form onSubmit={handleSubmit} className="form-stack">
-                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
-                  <button className="button primary full" disabled={busy}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>
+                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/><Consent checked={consent} onChange={setConsent}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
+                  <button className="button primary full" disabled={busy || (mode === 'participant' && !consent)}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>
                 </form>
               )}
             </>

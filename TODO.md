@@ -72,7 +72,8 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 Tatt i arbeidsmøtet 3. desember og ført inn i PRD §8 ([agendaen](docs/arbeidsmote-2026-12-03.md) har begrunnelsene).
 
 - [x] Bilder: samtykketekst når man blir med, og automatisk sletting 30 dager etter turen
-- [ ] Bygge samtykketeksten og slettingen av bilder før ekte bilder lastes opp i live
+- [x] Bygge samtykketeksten og slettingen av bilder (demo ferdig, Edge Function `purge-media` skrevet, se README «Personvern for bilder»)
+- [ ] Stian: sette secret-en `PURGE_MEDIA_TOKEN`, legge ut `purge-media` og sette opp daglig Cron i Supabase før ekte bilder lastes opp i live. Kjør så `npm run test:live` med nøkkelen i `.env`
 - [x] Sanntid på eksamen: to faner i demo, og to telefoner i live hvis deploy er klar
 - [x] Fargene og temaene i DESIGN.md er godkjent som de er
 - [x] Epic 6: bare 6.1
