@@ -23,9 +23,9 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
-| A | Nesten ferdig. Gjenstår: egen SMTP i Supabase og én innlogging på Vercel | Stian | 1 t | Ingenting |
-| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A (SMTP, så innloggingslenkene ikke stopper) |
-| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Klar. Ekte KI virker, men SMTP bør være på plass før testpersonene logger inn |
+| A | Nesten ferdig. Gjenstår: én innlogging på Vercel og grensen for e-post | Stian | 30 min | Ingenting |
+| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | Ingenting (SMTP er på plass) |
+| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Klar. Ekte KI og SMTP virker |
 | D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
@@ -43,7 +43,8 @@ Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-0
 - [x] De hemmelige nøklene som Supabase-integrasjonen la inn i Vercel, er slettet (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*` og resten). Bare de tre `VITE_`-variablene er igjen (Stian, 3. desember)
 - [ ] Integrasjonen kunne ikke kobles fra, og kan legge nøklene inn igjen. Se over Environment Variables i Vercel av og til, og slett alt som ikke begynner med `VITE_`
 - [ ] Sjekke på Vercel-adressen at en invitert arrangør kan logge inn. Live-modus og robotsjekken er sjekket (3. desember). Stian fikk `over_email_send_rate_limit` etter noen få lenker, se SMTP under
-- [ ] Egen SMTP i Supabase (Authentication → SMTP Settings) før fase B. Den innebygde e-posttjenesten sender bare noen få e-poster i timen for hele prosjektet, og både innlogging fra telefoner og invitasjoner av testpersoner bruker den. Resend krever eget domene; uten domene går Gmail med app-passord eller Brevo med bekreftet avsender. Hev så grensen under Authentication → Rate Limits
+- [x] Egen SMTP i Supabase via Gmail (egen Gmail-konto for prosjektet, app-passord, `smtp.gmail.com` port 587). Første innloggingslenke gikk gjennom 3. desember kl. 21:48 (Stian). Gmail tillater rundt 500 e-poster i døgnet
+- [ ] Heve grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen), hvis det ikke er gjort
 - [x] Site URL og redirect-URL peker på Vercel-adressen, og Kevin og Stian er arrangører. Testpersonene inviteres før fase C
 - [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
@@ -117,6 +118,8 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - Claude-nøkkelen er satt i Supabase med 20 dollar i kreditt, og mock er slått av (Stian, PR 69)
 - Vercel kjører i live-modus med robotsjekken, ekte KI-kall virker på 13–23 s, og de hemmelige nøklene er fjernet fra Vercel (Stian og Kevin, PR 72–75)
 - Måling av suksesskriteriene i demo, ytelse og tilgjengelighet, tastatur og mikrotekst, protokollene for felttest og test med personer
+
+- Egen SMTP i Supabase via Gmail (Stian)
 
 Eldre punkter står i git-historikken og i `.logs/`.
 
