@@ -23,24 +23,24 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
-| A | Resten av oppsettet i Supabase og Vercel | Stian | 2–3 t | Ingenting |
-| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A |
+| A | Resten av oppsettet i Supabase og Vercel | Stian og Kevin | Ferdig 3. desember | – |
+| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | Klar til å starte |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Claude-nøkkelen |
 | D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
-Til sammen gjenstår det omtrent 4–5 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
+Til sammen gjenstår det omtrent 4 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
 
-### Fase A: resten av oppsettet i Supabase og Vercel (Stian)
+### Fase A: resten av oppsettet i Supabase og Vercel (ferdig 3. desember)
 
 Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-03-kveld.md) og i README.
 
-- [ ] Legge ut `generate-trip` på nytt (`npm run sync:edge` og `npx supabase functions deploy generate-trip`), og sjekke én «generate-trip forsøk»-linje i loggen med `"mock":true`
-- [ ] Sette opp daglig Cron for `purge-media` (Cron, Vault og `pg_net`, README «Personvern for bilder» steg 3). Må være på plass før ekte bilder lastes opp
+- [x] `generate-trip` er lagt ut på nytt (Stian, versjon 8, identisk med `main`), og loggen har en «generate-trip forsøk»-linje med `"mock":true` (Kevin)
+- [x] Daglig Cron for `purge-media` kl. 03:00 UTC (Stian). Kjørt én gang for hånd av Kevin: svarte `ok: true` med riktig nøkkel fra Vault
 - [x] Appen er lagt ut på Vercel med `VITE_`-variablene for Production, og CAPTCHA (Turnstile) er på innlogging og anonym innlogging (PR 65 og 66)
-- [ ] Bekrefte at Site URL og redirect-URL i Supabase peker på Vercel-adressen, og invitere arrangørene (Authentication → Users → «Invite user»)
-- [ ] Heve grensen på 30 anonyme innlogginger i timen per IP i Supabase (alle deltakerne kan dele én IP på et nettverk)
+- [x] Site URL og redirect-URL peker på Vercel-adressen, og Kevin og Stian er arrangører. Testpersonene inviteres før fase C
+- [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
 
 ### Fase B: prøve live sammen på telefoner (begge)
@@ -104,6 +104,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - `generate-trip` logger forsøkene for SM-2, og KI-en får tekstgrensene (PR 61)
 - Retrospektiv for Epic 2 og 3, med 10 tiltak i sprint-status (PR 63)
 - Appen er lagt ut på Vercel, og CAPTCHA er slått på (Stian, PR 65 og 66)
+- Fase A er ferdig: `generate-trip` er lagt ut, den daglige slettingen er prøvd, URL-ene stemmer, arrangørene finnes og grensen for anonyme innlogginger er hevet
 - Måling av suksesskriteriene i demo, ytelse og tilgjengelighet, tastatur og mikrotekst, protokollene for felttest og test med personer
 
 Eldre punkter står i git-historikken og i `.logs/`.
