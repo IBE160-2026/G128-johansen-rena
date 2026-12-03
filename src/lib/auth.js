@@ -50,6 +50,11 @@ export function authErrorMessage(error) {
   if (code === 'otp_disabled' || code === 'signup_disabled' || message.includes('signups not allowed')) {
     return 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.'
   }
+  // supabase-js gjør både nettbrudd (status 0) og svar med 5xx fra Supabase til AuthRetryableFetchError. Har serveren
+  // svart med en feil (for eksempel når e-posten ikke kunne sendes fordi SMTP er satt opp feil), er nettet i orden.
+  if (Number(error.status) >= 500 || message.includes('error sending')) {
+    return 'Innloggingen virker ikke akkurat nå. Prøv igjen om litt, og si fra til den som drifter appen hvis det fortsetter.'
+  }
   if (error.name === 'AuthRetryableFetchError' || error.name === 'TypeError' || message.includes('failed to fetch') || message.includes('network')) {
     return 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.'
   }
