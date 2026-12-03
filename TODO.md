@@ -100,6 +100,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [x] Admin-fanene, `draftRows.js` og `draftSync.js` bruker `TEXT_LIMITS` (og `MAX_DESTINATION`) i stedet for innskrevne tall, og en test passer på det (retrospektiv Epic 2, funn 3)
 - [ ] Avgjøre om halve utkast ved nettbrudd skal rettes med en RPC eller godtas (retrospektiv Epic 2, funn 6)
 - [x] Protokoll for live på telefoner er skrevet ([live-telefon.md](docs/testprotokoller/live-telefon.md)), og README punkt 5 under 7.4 lenker dit (retrospektiv Epic 2, funn 1)
+- [x] En feil hos Supabase (svar med 5xx, for eksempel feil i SMTP-oppsettet) viser ikke lenger «Fikk ikke kontakt. Sjekk nettet …», men «Innloggingen virker ikke akkurat nå. Prøv igjen om litt, og si fra til den som drifter appen hvis det fortsetter.» (`authErrorMessage` i `auth.js`)
 - [ ] Følge med på en blank side eller en fane som ikke svarer i nettlesertestene (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))
 
 ## Gjort 3. desember

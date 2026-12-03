@@ -27,6 +27,7 @@ test('for mange forsøk gir norsk melding', () => {
 test('nettfeil gir norsk melding', () => {
   assert.match(authErrorMessage({ name: 'AuthRetryableFetchError', message: 'Failed to fetch' }), /Fikk ikke kontakt/)
   assert.match(authErrorMessage(new TypeError('Failed to fetch')), /Fikk ikke kontakt/)
+  assert.match(authErrorMessage({ name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }), /Fikk ikke kontakt/)
 })
 
 test('ugyldig e-post og utløpt lenke gir egne meldinger', () => {
@@ -83,4 +84,15 @@ test('CAPTCHA-feil gir norsk melding, både med koden og med «captcha» i meldi
   assert.equal(authErrorMessage({ status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed (no captcha response)' }), text)
   assert.equal(authErrorMessage({ status: 500, message: 'captcha verification process failed' }), text)
   assert.equal(isCaptchaError({ code: 'otp_disabled', message: 'Signups not allowed for otp' }), false)
+})
+
+test('en feil hos Supabase (5xx, for eksempel SMTP) skylder ikke på nettet', () => {
+  const server = 'Innloggingen virker ikke akkurat nå. Prøv igjen om litt, og si fra til den som drifter appen hvis det fortsetter.'
+  // Slik så det ut da SMTP-passordet var feil (logg 990, Stian): /otp svarte 500, og supabase-js ga AuthRetryableFetchError
+  assert.equal(authErrorMessage({ name: 'AuthRetryableFetchError', status: 500, message: 'Error sending magic link email' }), server)
+  assert.equal(authErrorMessage({ name: 'AuthRetryableFetchError', status: 503, message: 'HTTP 503' }), server)
+  assert.equal(authErrorMessage({ name: 'AuthApiError', status: 400, message: 'Error sending confirmation email' }), server)
+  // CAPTCHA-feil med 500 og nettbrudd beholder sine meldinger
+  assert.equal(authErrorMessage({ status: 500, message: 'captcha verification process failed' }), CAPTCHA_TEXT)
+  assert.match(authErrorMessage({ name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }), /Fikk ikke kontakt/)
 })
