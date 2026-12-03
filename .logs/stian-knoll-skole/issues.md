@@ -50,8 +50,10 @@
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — `updateUser`-risikoen: prøv for hånd med en ekte e-postadresse
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — ingen automatisk test av tokenveien skjema → Supabase og av Turnstile-komponenten; sjekk for hånd på Vercel fra mobil
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — prøv fra mobil på Vercel-adressen med CAPTCHA på: arrangør får lenke, deltaker blir med
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — sjekk én logglinje `generate-trip forsøk` med `"mock":false` i Supabase
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — sjekk én logglinje `generate-trip forsøk` med `"mock":false` i Supabase (løst 2026-12-03, Bergen-utkast på 13 s)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — prøv en stor bestilling med ekte KI (16 000 tokens og 60 s per kall kan være for lite)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — mål hva et utkast koster (tokenbruk i logglinjen eller Usage i Anthropic Console)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — slett Claude-nøkkelen eller la den utløpe etter eksamen
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — Vercel-bygget kjører i demo-modus: `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` mangler for Production. Legg dem inn og bygg på nytt; prøv så KI-utkast og CAPTCHA på Vercel
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — Vercel-bygget kjører i demo-modus: `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` mangler for Production. Legg dem inn og bygg på nytt; prøv så KI-utkast og CAPTCHA på Vercel (løst 2026-12-03, bygget kl. 21:07 er i live-modus)
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — egen SMTP i Supabase (for eksempel Resend) før eksamen: innebygd e-post gir `over_email_send_rate_limit` etter noen få lenker i timen
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — fjern hemmelige nøkler fra Vercel (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*`) lagt inn av Supabase-integrasjonen
