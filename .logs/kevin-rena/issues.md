@@ -151,3 +151,4 @@
 - [ ] 2026-12-03 [lokalnett-uuid](943-2026-12-03-11-21-32-lokalnett-uuid.md) — appen over lokalnettet er ikke prøvd på en ekte telefon
 - [ ] 2026-12-03 [suksesskriterier](942-2026-12-03-11-32-02-suksesskriterier.md) — bestemme om SM-5 regnes fra lagret godkjenning (10 ms) eller fra trykket (5,0 s, angrefristen)
 - [ ] 2026-12-03 [suksesskriterier](942-2026-12-03-11-32-02-suksesskriterier.md) — SM-1 med 2–3 personer og én uten teknisk bakgrunn (NFR9), SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4), SM-5 i live
+- [ ] 2026-12-03 [agenda-arbeidsmote](941-2026-12-03-11-36-10-agenda-arbeidsmote.md) — skrive beslutningene fra arbeidsmøtet inn i PRD §8, TODO.md og sprint-status
