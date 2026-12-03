@@ -14,6 +14,16 @@ export function validateEmail(email) {
   return ''
 }
 
+/** Teksten når Supabase avviser innloggingen fordi CAPTCHA-tokenet (Turnstile) mangler, er brukt eller er ugyldig. */
+export const CAPTCHA_TEXT = 'Bekreft at du ikke er en robot, og prøv igjen.'
+
+/** Avslag fra CAPTCHA-sjekken i Supabase: koden `captcha_failed` eller en melding med «captcha». */
+export function isCaptchaError(error) {
+  const code = String(error?.code ?? '').toLowerCase()
+  const message = String(error?.message ?? '').toLowerCase()
+  return code === 'captcha_failed' || message.includes('captcha')
+}
+
 /**
  * Oversetter feil fra innloggingen til norsk tekst uten tekniske ord.
  * @param {{ status?: number, code?: string, message?: string, name?: string } | null | undefined} error
@@ -23,6 +33,7 @@ export function authErrorMessage(error) {
   if (!error) return ''
   const code = String(error.code ?? '').toLowerCase()
   const message = String(error.message ?? '').toLowerCase()
+  if (isCaptchaError(error)) return CAPTCHA_TEXT
   if (error.status === 429 || code.includes('rate_limit') || code === 'over_email_send_rate_limit' || message.includes('rate limit') || message.includes('too many')) {
     return 'Du har bedt om for mange lenker på kort tid. Vent litt og prøv igjen.'
   }

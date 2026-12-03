@@ -29,9 +29,10 @@ const TRIP_COLUMNS = 'id,slug,name,description,start_date,end_date,announcement,
 /**
  * Sender en magisk lenke til arrangøren (Story 2.1). `redirectTo` er adressen lenken sender brukeren tilbake til.
  * Bare inviterte arrangører (brukere som finnes i Supabase) får lenke. Appen lager ingen nye brukere (Story 7.4).
+ * `captchaToken` er Turnstile-tokenet når CAPTCHA er på, ellers null.
  */
-export async function sendMagicLink(email, redirectTo) {
-  return sendMagicLinkWith(supabase, email, redirectTo)
+export async function sendMagicLink(email, redirectTo, captchaToken = null) {
+  return sendMagicLinkWith(supabase, email, redirectTo, captchaToken)
 }
 
 /** Gjeldende økt, eller null. */

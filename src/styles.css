@@ -154,3 +154,5 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .welcome-form .consent-check,.form-stack .consent-check{display:flex;align-items:center;gap:10px;min-height:var(--tap-min);font-size:13px;font-weight:800;color:var(--dark);cursor:pointer}
 .welcome-form .consent-check input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--copper)}
 .retention-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+/* Turnstile (CAPTCHA) i live-skjemaene: plass til widgeten så knappen ikke hopper. */
+.turnstile{min-height:65px;max-width:100%}

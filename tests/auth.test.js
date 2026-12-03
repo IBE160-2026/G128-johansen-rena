@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { authErrorMessage, displayNameFromEmail, organizerTrips, validateEmail } from '../src/lib/auth.js'
+import { CAPTCHA_TEXT, authErrorMessage, displayNameFromEmail, isCaptchaError, organizerTrips, validateEmail } from '../src/lib/auth.js'
 
 test('gyldig e-post gir ingen feil', () => {
   assert.equal(validateEmail('kari@eksempel.no'), '')
@@ -75,4 +75,12 @@ test('ukjent e-post når registrering er av, gir invitasjonsmeldingen (Story 7.4
 
 test('e-post slått av beholder sin egen melding', () => {
   assert.equal(authErrorMessage({ code: 'email_provider_disabled', message: 'Email logins are disabled' }), 'Innlogging med e-post er ikke slått på ennå. Kontakt den som drifter appen.')
+})
+
+test('CAPTCHA-feil gir norsk melding, både med koden og med «captcha» i meldingen (CAPTCHA)', () => {
+  const text = 'Bekreft at du ikke er en robot, og prøv igjen.'
+  assert.equal(CAPTCHA_TEXT, text)
+  assert.equal(authErrorMessage({ status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed (no captcha response)' }), text)
+  assert.equal(authErrorMessage({ status: 500, message: 'captcha verification process failed' }), text)
+  assert.equal(isCaptchaError({ code: 'otp_disabled', message: 'Signups not allowed for otp' }), false)
 })

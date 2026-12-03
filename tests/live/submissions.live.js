@@ -1,10 +1,10 @@
 // Live-integrasjonstest for innsendinger, godkjenning, poeng, lag og bilder (Story 3.4–3.6, 4.1, 4.4 og 5.3), og
 // tilgangskravet i Story 7.4: ingen får lese eller skrive i en annen tur. Kjøres med `npm run test:live` mot
-// tripbuilder-ai. Krever anonym innlogging (ellers hoppes testene over). Testen om sanntid krever også migrasjonen
-// 202612030002_sanntid.sql.
+// tripbuilder-ai. Testen om sanntid krever migrasjonen 202612030002_sanntid.sql.
 //
-// Lager to arrangører med hver sin publiserte tur, tre anonyme deltakere på tur A og én på tur B, og sletter alt
-// etterpå (filer i lagringen, turene og brukerne). Radene bygges med de samme funksjonene som appen bruker.
+// Lager to arrangører med hver sin publiserte tur, tre deltakere på tur A og én på tur B, og sletter alt
+// etterpå (filer i lagringen, turene og brukerne). Radene bygges med de samme funksjonene som appen bruker. Alle er
+// e-postbrukere innlogget med magisk lenke fra admin-API-et (emailUser.js), så testen virker med CAPTCHA på.
 //
 // SUPABASE_SECRET_KEY brukes bare her. Den har ikke VITE_-prefiks og havner aldri i frontend eller dist/.
 import { after, before, describe, test } from 'node:test'
@@ -22,6 +22,7 @@ import { buildReviewUpdate } from '../../src/lib/review.js'
 import { teamScores } from '../../src/lib/scoring.js'
 import { seedDraft } from '../../src/data/demo.js'
 import { listen, ready } from './realtimeWait.js'
+import { createEmailUser } from './emailUser.js'
 import { anonSkipReason } from './anonSkip.js'
 
 for (const file of ['.env.local', '.env']) {
@@ -37,7 +38,6 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Sub-${randomUUID()}`
 const userIds = []
 const tripIds = []
 const uploaded = [] // stier i trip-media som skal slettes etterpå
@@ -48,8 +48,6 @@ const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP////////////////////
 
 const request = { destination: 'Budapest', start_date: '2027-08-01', end_date: '2027-08-02', participant_count: 6, team_count: 2, post_count: 3, description: 'To dager i Budapest med rebus, middag og felles program for hele gjengen.' }
 
-const client = () => createClient(url, publishableKey, noSession)
-
 const freshIds = (draft) => {
   const withId = (x) => ({ ...x, id: randomUUID() })
   return { ...draft, program_items: draft.program_items.map(withId), checkpoints: draft.checkpoints.map(withId), teams: draft.teams.map(withId) }
@@ -57,19 +55,13 @@ const freshIds = (draft) => {
 
 describe('innsendinger, poeng og bilder i live', { skip }, () => {
   let admin
-  let anonymousOff = ''
   const A = {} // tur A: arrangør, tur, lag, poster og deltakerne p1, p2 (lag 2) og p3 (lag 1)
   const B = {} // tur B: arrangør, tur og deltakeren q
 
   async function organizer(label) {
     const email = `sub-${label}-${run}@example.com`
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error) throw error
-    userIds.push(data.user.id)
-    const c = client()
-    const res = await c.auth.signInWithPassword({ email, password })
-    if (res.error) throw res.error
-    return { c, id: data.user.id }
+    const { client: c, id } = await createEmailUser(admin, { url, publishableKey, email, onCreated: (uid) => userIds.push(uid) })
+    return { c, id }
   }
 
   async function publishedTrip(c) {
@@ -81,20 +73,25 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     return { trip: rows.trip, teams: rows.teams, checkpoints: rows.checkpoints, code: published.data.code }
   }
 
-  /** Anonym deltaker som blir med via appens egen funksjon. Gir null når anonym innlogging er slått av. */
-  async function participant(trip, code, name) {
-    const c = client()
-    const session = await c.auth.signInAnonymously()
-    if (session.error) { anonymousOff = anonSkipReason(session.error); return null }
-    userIds.push(session.data.user.id)
-    const joined = await joinLive(c, { slug: trip.slug, name, code, userId: session.data.user.id })
+  /**
+   * Deltaker som blir med via appens egen funksjon. Med `tryAnonymous` prøves anonym innlogging først (ekte deltakere
+   * er anonyme). Ellers, eller når den feiler (CAPTCHA på), er deltakeren en e-postbruker (se emailUser.js).
+   */
+  async function participant(trip, code, name, { tryAnonymous = false } = {}) {
+    let c, id
+    if (tryAnonymous) {
+      c = createClient(url, publishableKey, noSession)
+      const anon = await c.auth.signInAnonymously()
+      if (anon.error) console.log(`# ${name} er e-postbruker: ${anonSkipReason(anon.error)}`)
+      else { id = anon.data.user.id; userIds.push(id) }
+    }
+    if (!id) {
+      const email = `sub-deltaker-${randomUUID().slice(0, 8)}-${run}@example.com`
+      ;({ client: c, id } = await createEmailUser(admin, { url, publishableKey, email, onCreated: (uid) => userIds.push(uid) }))
+    }
+    const joined = await joinLive(c, { slug: trip.slug, name, code, userId: id })
     assert.equal(joined.ok, true, joined.message)
-    return { c, id: session.data.user.id }
-  }
-
-  const needParticipants = (t) => {
-    if (!A.p1) { t.skip(anonymousOff); return true }
-    return false
+    return { c, id }
   }
 
   /** Laster opp et bilde slik appen gjør (`uploadPhoto` i api.js). Gir `{ path, error }`. */
@@ -126,8 +123,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     B.org = await organizer('b')
     Object.assign(A, await publishedTrip(A.org.c))
     Object.assign(B, await publishedTrip(B.org.c))
-    A.p1 = await participant(A.trip, A.code, 'Deltaker 1')
-    if (!A.p1) return
+    A.p1 = await participant(A.trip, A.code, 'Deltaker 1', { tryAnonymous: true })
     A.p2 = await participant(A.trip, A.code, 'Deltaker 2')
     A.p3 = await participant(A.trip, A.code, 'Deltaker 3')
     B.q = await participant(B.trip, B.code, 'Utenfor')
@@ -160,8 +156,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
 
   // Sperren er en følge av innsettingsregelen fra 5.3 (202611260001), som slår opp posten: deltakeren får ikke lese poster
   // før destinasjonen vises. Appen holder Rebus lukket til da, så forventningen stemmer med det brukeren ser.
-  test('før destinasjonen vises, ser deltakeren ingen poster og kan ikke sende inn', async (t) => {
-    if (needParticipants(t)) return
+  test('før destinasjonen vises, ser deltakeren ingen poster og kan ikke sende inn', async () => {
     const seen = await A.p1.c.from('checkpoints').select('id').eq('trip_id', A.trip.id)
     assert.ifError(seen.error)
     assert.equal(seen.data.length, 0, 'postene skal være skjult (de kan røpe byen)')
@@ -171,8 +166,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.ok(res.error, 'innsendingen skal avvises så lenge posten er skjult')
   })
 
-  test('når arrangøren viser destinasjonen, ser deltakeren postene', async (t) => {
-    if (needParticipants(t)) return
+  test('når arrangøren viser destinasjonen, ser deltakeren postene', async () => {
     const shown = await A.org.c.from('trips').update({ destination_revealed: true }).eq('id', A.trip.id).select('id')
     assert.ifError(shown.error)
     assert.equal(shown.data.length, 1)
@@ -181,16 +175,14 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.equal(seen.data.length, A.checkpoints.length)
   })
 
-  test('lagringen: egen mappe går, andres mappe, en annen tur og feil filtype avvises', async (t) => {
-    if (needParticipants(t)) return
+  test('lagringen: egen mappe går, andres mappe, en annen tur og feil filtype avvises', async () => {
     assert.ifError((await upload(A.p1.c, A.trip.id, A.p1.id)).error)
     assert.ok((await upload(A.p1.c, A.trip.id, A.p2.id)).error, 'mappen til en annen deltaker')
     assert.ok((await upload(B.q.c, A.trip.id, B.q.id)).error, 'en som ikke er med på turen')
     assert.ok((await upload(A.p1.c, A.trip.id, A.p1.id, 'text/plain')).error, 'tekstfil')
   })
 
-  test('en deltaker sender inn for eget lag, med bilde og notat', async (t) => {
-    if (needParticipants(t)) return
+  test('en deltaker sender inn for eget lag, med bilde og notat', async () => {
     const file = await upload(A.p1.c, A.trip.id, A.p1.id)
     assert.ifError(file.error)
     const res = await insertSubmission(A.p1.c, { ...entry(A.p1, A.team1.id, A.c1.id), storage_path: file.path })
@@ -199,8 +191,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     A.first = res.data
   })
 
-  test('innsendinger som bryter reglene, avvises', async (t) => {
-    if (needParticipants(t)) return
+  test('innsendinger som bryter reglene, avvises', async () => {
     const file = await upload(A.p1.c, A.trip.id, A.p1.id)
     assert.ifError(file.error)
     const base = { ...entry(A.p1, A.team1.id, A.c2.id), storage_path: file.path }
@@ -217,8 +208,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.ok(twice.error, 'laget har alt en ventende innsending på posten')
   })
 
-  test('bildet kan åpnes av turens deltakere, ikke av andre', async (t) => {
-    if (needParticipants(t)) return
+  test('bildet kan åpnes av turens deltakere, ikke av andre', async () => {
     const own = await A.p2.c.storage.from(BUCKET).createSignedUrl(A.first.storage_path, 60)
     assert.ifError(own.error)
     const response = await fetch(own.data.signedUrl)
@@ -227,8 +217,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.ok(other.error || !other.data?.signedUrl, 'en på en annen tur skal ikke få lenke')
   })
 
-  test('en annen tur ser ingen innsendinger, bilder eller poeng fra tur A', async (t) => {
-    if (needParticipants(t)) return
+  test('en annen tur ser ingen innsendinger, bilder eller poeng fra tur A', async () => {
     for (const table of ['submissions', 'photos', 'team_scores', 'trip_members', 'checkpoints']) {
       const res = await B.q.c.from(table).select('trip_id').eq('trip_id', A.trip.id)
       assert.ifError(res.error)
@@ -239,8 +228,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.equal(org.data.length, 0, 'arrangøren av tur B')
   })
 
-  test('bare arrangøren avgjør, og bare status og begrunnelse kan endres', async (t) => {
-    if (needParticipants(t)) return
+  test('bare arrangøren avgjør, og bare status og begrunnelse kan endres', async () => {
     const self = await A.p1.c.from('submissions').update(buildReviewUpdate('approved')).eq('id', A.first.id).select('id')
     assert.ok(self.error || self.data.length === 0, 'deltakeren kan ikke godkjenne')
     const note = await A.org.c.from('submissions').update({ note: 'Endret av arrangøren' }).eq('id', A.first.id).select('id')
@@ -249,8 +237,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.ok(team.error, 'arrangøren kan ikke flytte innsendingen til et annet lag')
   })
 
-  test('avvisning med begrunnelse kan ikke skrives om, og laget kan sende på nytt', async (t) => {
-    if (needParticipants(t)) return
+  test('avvisning med begrunnelse kan ikke skrives om, og laget kan sende på nytt', async () => {
     const rejected = await A.org.c.from('submissions').update(buildReviewUpdate('rejected', 'Bildet er uskarpt')).eq('id', A.first.id).select('status,rejection_reason').single()
     assert.ifError(rejected.error)
     assert.deepEqual(rejected.data, { status: 'rejected', rejection_reason: 'Bildet er uskarpt' })
@@ -264,7 +251,6 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
   })
 
   test(`godkjenning når deltakeren i sanntid innen ${REALTIME_LIMIT_MS / 1000} s, og poengene stemmer med appen`, async (t) => {
-    if (needParticipants(t)) return
     const channel = A.p2.c.channel(`sub-${run}`)
     const event = listen(channel, { event: 'UPDATE', table: 'submissions', filter: `trip_id=eq.${A.trip.id}` }, (payload) => payload.new?.id === A.retry.id && payload.new?.status === 'approved')
     await ready(channel)
@@ -285,8 +271,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.deepEqual(expected.get(A.team2.id), { points: 0, completed: 0 })
   })
 
-  test('en post med innsendinger kan ikke slettes, men deaktiveres; poengene blir stående', async (t) => {
-    if (needParticipants(t)) return
+  test('en post med innsendinger kan ikke slettes, men deaktiveres; poengene blir stående', async () => {
     const del = await A.org.c.from('checkpoints').delete().eq('id', A.c1.id).select('id')
     assert.ok(del.error || del.data.length === 0, 'posten skal ikke kunne slettes')
     const off = await A.org.c.from('checkpoints').update({ status: 'deactivated' }).eq('id', A.c1.id).select('status').single()
@@ -295,8 +280,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.deepEqual((await scoresFor(A.p1.c, A.trip.id)).get(A.team1.id), { points: A.c1.points, completed: 1 })
   })
 
-  test('en deaktivert post tar ikke imot innsendinger, og tar imot igjen når den aktiveres', async (t) => {
-    if (needParticipants(t)) return
+  test('en deaktivert post tar ikke imot innsendinger, og tar imot igjen når den aktiveres', async () => {
     const off = await A.org.c.from('checkpoints').update({ status: 'deactivated' }).eq('id', A.c2.id).select('id')
     assert.ifError(off.error)
     const file = await upload(A.p2.c, A.trip.id, A.p2.id)
@@ -308,8 +292,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.ifError((await insertSubmission(A.p2.c, row)).error)
   })
 
-  test('bare arrangøren flytter deltakere, og innsendingene blir hos laget som sendte dem', async (t) => {
-    if (needParticipants(t)) return
+  test('bare arrangøren flytter deltakere, og innsendingene blir hos laget som sendte dem', async () => {
     const self = await A.p3.c.from('trip_members').update({ team_id: A.team2.id }).eq('trip_id', A.trip.id).eq('user_id', A.p3.id).select('id')
     assert.ok(self.error || self.data.length === 0, 'deltakeren kan ikke bytte lag selv')
     await moveTo(A.p3, A.team2)
@@ -319,8 +302,7 @@ describe('innsendinger, poeng og bilder i live', { skip }, () => {
     assert.deepEqual((await scoresFor(A.p3.c, A.trip.id)).get(A.team1.id), { points: A.c1.points, completed: 1 })
   })
 
-  test('galleriet: egne bilder, sletting av egne, og arrangøren kan slette alle', async (t) => {
-    if (needParticipants(t)) return
+  test('galleriet: egne bilder, sletting av egne, og arrangøren kan slette alle', async () => {
     const add = async (who) => {
       const file = await upload(who.c, A.trip.id, who.id)
       assert.ifError(file.error)

@@ -20,6 +20,7 @@ import { publishTripWith } from '../../src/lib/liveApi.js'
 import { shiftDate } from '../../src/lib/core.js'
 import { osloDate } from '../../src/lib/mediaRetention.js'
 import { seedDraft } from '../../src/data/demo.js'
+import { createEmailUser, signInEmail } from './emailUser.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -60,7 +61,6 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Purge-${randomUUID()}`
 const userIds = []
 const tripIds = []
 const uploaded = []
@@ -83,9 +83,7 @@ describe('purge-media sletter bilder 30 dager etter turen', { skip }, () => {
 
   /** Publisert tur som sluttet `daysAgo` dager før i dag (Oslo), med et galleribilde og en godkjent innsending med bilde. */
   async function tripEndedDaysAgo(daysAgo) {
-    const c = createClient(url, publishableKey, noSession)
-    const signIn = await c.auth.signInWithPassword({ email: org.email, password })
-    if (signIn.error) throw signIn.error
+    const c = await signInEmail(admin, { url, publishableKey, email: org.email })
     const rows = draftRows(freshIds(buildMockDraft(request, seedDraft)), request, { tripId: randomUUID(), random: Math.random })
     tripIds.push(rows.trip.id)
     assert.deepEqual(await saveDraftRows(c, rows), { ok: true })
@@ -121,10 +119,8 @@ describe('purge-media sletter bilder 30 dager etter turen', { skip }, () => {
   before(async () => {
     admin = createClient(url, secretKey, noSession)
     const email = `purge-${run}@example.com`
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error) throw error
-    userIds.push(data.user.id)
-    org = { id: data.user.id, email }
+    const created = await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })
+    org = { id: created.id, email }
     Object.assign(old, await tripEndedDaysAgo(40))
     Object.assign(recent, await tripEndedDaysAgo(1))
   })

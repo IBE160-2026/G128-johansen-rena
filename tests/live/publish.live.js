@@ -1,5 +1,5 @@
 // Live-integrasjonstest for publisering (Story 2.7 live). Kjøres med `npm run test:live` mot tripbuilder-ai etter at
-// migrasjonen 202612020001_story_2_7_publish.sql er kjørt. Lager to arrangører med admin-API-et og en anonym deltaker,
+// migrasjonen 202612020001_story_2_7_publish.sql er kjørt. Lager to arrangører og en deltaker som e-postbrukere (emailUser.js),
 // lagrer utkast for arrangør A, publiserer med publish_trip og sletter alt etterpå.
 // Bruker de samme funksjonene som appen (liveApi.js) med testklientene.
 //
@@ -14,7 +14,7 @@ import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { loadShareWith, publishTripWith } from '../../src/lib/liveApi.js'
 import { seedDraft } from '../../src/data/demo.js'
-import { anonSkipReason } from './anonSkip.js'
+import { createEmailUser } from './emailUser.js'
 
 for (const file of ['.env.local', '.env']) {
   if (existsSync(file)) process.loadEnvFile(file)
@@ -29,14 +29,11 @@ if (skip) console.log(`# ${skip}`)
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
 const run = randomUUID().slice(0, 8)
-const password = `Pub-${randomUUID()}`
 const userIds = []
 const tripIds = []
 const CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/
 
 const request = { destination: 'Budapest', start_date: '2027-08-01', end_date: '2027-08-02', participant_count: 8, team_count: 2, post_count: 3, description: 'To dager i Budapest med rebus, middag og felles program for hele gjengen.' }
-
-const client = () => createClient(url, publishableKey, noSession)
 
 const freshIds = (draft) => {
   const withId = (x) => ({ ...x, id: randomUUID() })
@@ -48,13 +45,7 @@ describe('publisering i live', { skip }, () => {
 
   async function signIn(label) {
     const email = `pub-${label}-${run}@example.com`
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error) throw error
-    userIds.push(data.user.id)
-    const c = client()
-    const res = await c.auth.signInWithPassword({ email, password })
-    if (res.error) throw res.error
-    return c
+    return (await createEmailUser(admin, { url, publishableKey, email, onCreated: (id) => userIds.push(id) })).client
   }
 
   async function saveTrip(c) {
@@ -155,24 +146,22 @@ describe('publisering i live', { skip }, () => {
     assert.equal(res.data?.length, 1)
   })
 
-  test('en ny bruker blir med med riktig kode, ikke med feil kode', async (t) => {
-    const anon = client()
-    const signIn = await anon.auth.signInAnonymously()
-    if (signIn.error) { t.skip(anonSkipReason(signIn.error)); return }
-    userIds.push(signIn.data.user.id)
+  // Deltakeren er en e-postbruker, ikke anonym: med CAPTCHA på kan testen ikke logge inn anonymt, og join_trip krever bare en innlogget bruker
+  test('en ny bruker blir med med riktig kode, ikke med feil kode', async () => {
+    const { client: participant, id: participantId } = await createEmailUser(admin, { url, publishableKey, email: `pub-deltaker-${run}@example.com`, onCreated: (id) => userIds.push(id) })
     const wrong = code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA'
-    const bad = await anon.rpc('join_trip', { p_slug: trip.slug, p_code: wrong, p_name: 'Deltaker' })
+    const bad = await participant.rpc('join_trip', { p_slug: trip.slug, p_code: wrong, p_name: 'Deltaker' })
     assert.ok(bad.error, 'feil kode skal avvises')
-    const none = await admin.from('trip_members').select('id').eq('trip_id', trip.id).eq('user_id', signIn.data.user.id)
+    const none = await admin.from('trip_members').select('id').eq('trip_id', trip.id).eq('user_id', participantId)
     assert.ifError(none.error)
     assert.equal(none.data.length, 0)
-    const joined = await anon.rpc('join_trip', { p_slug: trip.slug, p_code: code, p_name: 'Deltaker' })
+    const joined = await participant.rpc('join_trip', { p_slug: trip.slug, p_code: code, p_name: 'Deltaker' })
     assert.ifError(joined.error)
     assert.equal(joined.data, trip.id)
-    const member = await admin.from('trip_members').select('role,display_name').eq('trip_id', trip.id).eq('user_id', signIn.data.user.id).single()
+    const member = await admin.from('trip_members').select('role,display_name').eq('trip_id', trip.id).eq('user_id', participantId).single()
     assert.ifError(member.error)
     assert.deepEqual(member.data, { role: 'participant', display_name: 'Deltaker' })
-    const share = await anon.rpc('get_join_code', { p_trip: trip.id })
+    const share = await participant.rpc('get_join_code', { p_trip: trip.id })
     assert.ok(share.error, 'en deltaker får ikke koden')
   })
 })

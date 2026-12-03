@@ -9,10 +9,11 @@ import { saveDraftRows } from './draftSave.js'
 
 /**
  * Sender en magisk lenke (Story 2.1). Lager aldri nye brukere: bare inviterte arrangører får lenke (Story 7.4).
- * `redirectTo` er adressen lenken sender brukeren tilbake til.
+ * `redirectTo` er adressen lenken sender brukeren tilbake til. `captchaToken` (Turnstile) sendes med når det finnes.
  */
-export async function sendMagicLinkWith(client, email, redirectTo) {
-  const { error } = await client.auth.signInWithOtp({ email: String(email).trim(), options: { shouldCreateUser: false, emailRedirectTo: redirectTo } })
+export async function sendMagicLinkWith(client, email, redirectTo, captchaToken = null) {
+  const options = { shouldCreateUser: false, emailRedirectTo: redirectTo, ...(captchaToken ? { captchaToken } : {}) }
+  const { error } = await client.auth.signInWithOtp({ email: String(email).trim(), options })
   if (error) throw error
 }
 

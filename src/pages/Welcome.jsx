@@ -6,6 +6,9 @@ import { normalizeJoinCode } from '../lib/joinTrip.js'
 import { authErrorMessage } from '../lib/auth.js'
 import { CONSENT_LABEL, CONSENT_TEXT } from '../lib/mediaRetention.js'
 import DemoBanner from '../components/DemoBanner.jsx'
+import Turnstile from '../components/Turnstile.jsx'
+import useCaptcha from '../hooks/useCaptcha.js'
+import { captchaNeeded } from '../lib/turnstile.js'
 
 /** Samtykket til bilder (beslutning 7, 2026-12-03): må hakes av før man blir med, og lagres ikke. */
 function Consent({ checked, onChange }) {
@@ -18,7 +21,7 @@ function Consent({ checked, onChange }) {
 }
 
 export default function Welcome() {
-  const { data, demoMode, demoLogin, join, organizerEmail, error, setError, notMember } = useTrip()
+  const { data, demoMode, demoLogin, join, organizerEmail, error, setError, notMember, userId } = useTrip()
   const [mode, setMode] = useState('participant')
   const [name, setName] = useState('')
   const [params] = useSearchParams()
@@ -28,17 +31,25 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
   const [consent, setConsent] = useState(false)
+  const captcha = useCaptcha()
+  const needsToken = captchaNeeded({ mode, userId })
+  const captchaBlocked = needsToken && captcha.blocked
   const trip = data?.trip
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (captchaBlocked) return
     setBusy(true)
     setError('')
+    const token = needsToken ? captcha.token : null
     try {
-      if (mode === 'organizer') { await organizerEmail(email); setSent(true) }
-      else await join(name, code)
+      if (mode === 'organizer') { await organizerEmail(email, token); setSent(true) }
+      else await join(name, code, token)
     } catch (err) { setError(mode === 'organizer' ? authErrorMessage(err) : err.message) }
-    finally { setBusy(false) }
+    finally {
+      if (token) captcha.reset() // et token kan bare brukes én gang
+      setBusy(false)
+    }
   }
 
   return (
@@ -70,7 +81,9 @@ export default function Welcome() {
               {sent ? <div className="notice">Vi har sendt deg en innloggingslenke. Sjekk e-posten din.</div> : (
                 <form onSubmit={handleSubmit} className="form-stack">
                   {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/><Consent checked={consent} onChange={setConsent}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
-                  <button className="button primary full" disabled={busy || (mode === 'participant' && !consent)}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>
+                  {needsToken && <Turnstile {...captcha.widget}/>}
+                  {needsToken && captcha.loadError && <p className="field-error" role="alert">{captcha.loadError}</p>}
+                  <button className="button primary full" disabled={busy || captchaBlocked || (mode === 'participant' && !consent)}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>
                 </form>
               )}
             </>

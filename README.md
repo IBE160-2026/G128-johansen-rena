@@ -78,7 +78,7 @@ Deltakeren åpner lenken `/t/<slug>?kode=…`, skriver navnet sitt og trykker «
 1. **Migrasjoner:** `202612030003_story_3_1_lagplassering.sql` endrer `join_trip`, så en ny deltaker havner på laget med færrest medlemmer (likt antall: `team-1` først). En som alt er med, beholder rolle og lag. `202612030002_sanntid.sql` legger tabellene appen lytter på inn i publikasjonen `supabase_realtime`. Uten den kommer ingen endringer i sanntid. Begge skal leses av et menneske før `npx supabase db push`.
 2. **Supabase:** Anonym innlogging må være slått på (Authentication → Sign In / Providers).
 3. **Før Supabase:** `npm install --no-save @electric-sql/pglite` og `node scripts/test-migrasjoner.mjs` kjører alle migrasjonene på en tom Postgres i minnet og prøver lagplasseringen og publikasjonen. Supabase-delene er stubber, så dette erstatter ikke live-testen.
-4. **Live-test:** `npm run test:live` kjører også `tests/live/join.live.js`: tre anonyme deltakere blir med med små bokstaver i koden og fordeles på lagene, en som blir med på nytt beholder laget, deltakeren får endret beskjed og lagflytting innen 5 sekunder (SM-5), og en som er tatt ut av turen får ingen hendelser.
+4. **Live-test:** `npm run test:live` kjører også `tests/live/join.live.js`: tre deltakere blir med (e-postbrukere fra admin-API-et, så testen virker med CAPTCHA på, se under) med små bokstaver i koden og fordeles på lagene, en som blir med på nytt beholder laget, deltakeren får endret beskjed og lagflytting innen 5 sekunder (SM-5), og en som er tatt ut av turen får ingen hendelser.
 5. **Innsendinger og bilder:** `tests/live/submissions.live.js` prøver tilgangsreglene med to turer: innsending for eget lag (og seks varianter som skal avvises), lagring av bilder og hvem som kan åpne dem, at bare arrangøren avgjør og bare status og begrunnelse kan endres, at en avgjort innsending ikke kan skrives om, at godkjenningen når deltakeren innen 5 sekunder, at `team_scores` gir samme poeng som appen, deaktiverte poster, lagflytting og sletting i galleriet. Det samme scenarioet, uten lagrings-API-et og sanntid, kjøres lokalt av `scripts/test-migrasjoner.mjs`.
 
 En deltaker kan ikke sende inn før arrangøren har trykket «Vis destinasjon», fordi postene er skjult til da. Appen holder Rebus lukket til samme tidspunkt.
@@ -121,7 +121,7 @@ Bilder av deltakere er personopplysninger (PRD §8 punkt 6). Gruppen har beslutt
 
 ## Live-oppsett og deploy (Story 7.4)
 
-Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgjøres bare av `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/supabase.js`). Det finnes ingen `VITE_APP_MODE`. Stegene gjøres for hånd av et gruppemedlem, i denne rekkefølgen. Vercel-adressen deles ikke utenfor gruppen før CAPTCHA er på anonym innlogging (egen story).
+Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgjøres bare av `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/supabase.js`). Det finnes ingen `VITE_APP_MODE`. Stegene gjøres for hånd av et gruppemedlem, i denne rekkefølgen. Vercel-adressen deles ikke utenfor gruppen før CAPTCHA er på anonym innlogging (se «CAPTCHA (Turnstile) på innlogging i live»).
 
 **Supabase** (prosjektet `tripbuilder-ai`):
 
@@ -146,6 +146,33 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 3. Første innlogging: en invitert arrangør åpner lenken i invitasjonseposten, havner på Vercel-adressen og er logget inn.
 4. På Vercel-adressen: en invitert arrangør logger inn og kommer tilbake til adressen, en ikke-invitert adresse får invitasjonsmeldingen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
 5. Flyten fra Story 7.1 (testprotokollen i [SENSOR.md](SENSOR.md)) gjøres for hånd på to mobiler.
+
+## CAPTCHA (Turnstile) på innlogging i live
+
+Anonym innlogging er åpen for alle som har den publiserte nøkkelen, og et skript kan lage mange brukere. Derfor krever Supabase et Cloudflare Turnstile-token ved anonym innlogging og ved bestilling av innloggingslenke. Appen viser Turnstile i live-skjemaene (deltaker og arrangør på `/t/<slug>`, og `/logg-inn`) og sender `captchaToken` med i `signInAnonymously` og `signInWithOtp`. Knappen er deaktivert til Turnstile er løst, og widgeten nullstilles etter hvert kall, fordi et token bare kan brukes én gang. En deltaker som alt har en økt, trenger ikke token. Demo-modus viser aldri Turnstile.
+
+- `VITE_TURNSTILE_SITE_KEY` er site key, og den er offentlig. Uten den vises ingen widget, og kallene går uten token, så lokal live-utvikling mot et prosjekt uten CAPTCHA virker som før.
+- Den hemmelige Turnstile-nøkkelen settes **bare** i Supabase-dashbordet, aldri i repoet, Vercel eller `dist/`.
+- Skriptet lastes fra `challenges.cloudflare.com` når skjemaet vises (`src/lib/turnstile.js`, `src/components/Turnstile.jsx`). Lastes det ikke, står knappen deaktivert med meldingen «Fikk ikke lastet robotsjekken. Sjekk nettet og last siden på nytt.». Avviser Supabase tokenet (`captcha_failed`), vises «Bekreft at du ikke er en robot, og prøv igjen.».
+
+**Oppsett** (gjøres for hånd av Stian, i denne rekkefølgen):
+
+1. **Kjør `updateUser`-testen først**, mens CAPTCHA er av: `node --test tests/live/anonEmail.live.js`. Den trenger anonym innlogging og hoppes over når CAPTCHA er på. Resultatet står under.
+2. **Cloudflare:** Logg inn på dash.cloudflare.com → Turnstile → «Add widget». Navn `tripbuilder-ai`, vertsnavn: Vercel-adressen (`<prosjekt>.vercel.app`) og `localhost`. Modus «Managed» (usynlig for de fleste, viser en avkrysning bare ved mistanke). Noter site key og secret key.
+3. **Supabase** (`tripbuilder-ai`): Authentication → Attack Protection → «Enable Captcha protection», velg «Turnstile by Cloudflare» og lim inn **secret key**. Lagre.
+4. **Vercel:** Settings → Environment Variables → `VITE_TURNSTILE_SITE_KEY` = site key, **bare for Production** (som de to `VITE_SUPABASE_`-variablene). Deploy `main` på nytt, siden variabelen bakes inn ved bygging.
+5. **Lokalt (valgfritt):** Kjører du appen lokalt mot `tripbuilder-ai` med CAPTCHA på, legger du den ekte site key i `VITE_TURNSTILE_SITE_KEY` i `.env` (`localhost` er alt tillatt i steg 2). Uten den avviser Supabase innloggingen. Cloudflares testnøkler gir bare narre-tokener, og dem avviser den ekte secret key i Supabase. De virker bare mot et prosjekt som har den tilhørende test-secret-en.
+
+**Live-testene med CAPTCHA på:** Alle testbrukere (arrangører og deltakere) lages med `admin.createUser` og logges inn med `admin.generateLink({ type: 'magiclink' })` + `verifyOtp` (`tests/live/emailUser.js`). Det krever ikke CAPTCHA, og `join_trip` krever bare en innlogget bruker. Testene som må være anonyme (en anonym bruker kan ikke lage tur eller kalle `generate-trip`, og `updateUser`-testen), og testen av ukjent e-post (`signInWithOtp` uten token), hoppes over med en grunn som nevner CAPTCHA. Kjør `npm run test:live` både før og etter at CAPTCHA slås på.
+
+**Sjekk etter oppsett:**
+
+1. Et skript som kaller `signInAnonymously()` uten token, avvises av Supabase (`captcha_failed`).
+2. På Vercel-adressen fra mobil: en deltaker blir med etter at Turnstile er løst, og en invitert arrangør får lenke.
+
+**Resultat av `updateUser`-testen** (anonym bruker kaller `updateUser({ email })`, risiko fra Story 7.4):
+
+> **Uavklart** (kjørt 3. desember 2026 mot `tripbuilder-ai`, CAPTCHA av). Supabase avviste `updateUser({ email })` med `email_address_invalid`. Brukeren var fortsatt anonym, og `claim_ai_generation` ga ingen KI-plass. Men en vanlig e-postbruker får samme avvisning når den nye adressen er på `example.com`, så avvisningen kommer trolig av adressen og ikke av at brukeren er anonym. Testen kan derfor ikke si om hullet finnes. Det avgjøres bare med en ekte e-postadresse: logg inn som deltaker i et privat vindu, kall `updateUser({ email })` fra konsollen med en adresse du eier, åpne lenken og se om `generate-trip` godtar brukeren. Med CAPTCHA på kan ingen lage anonyme brukere uten å løse Turnstile, så risikoen blir mindre, men den er ikke borte.
 
 ## Utsatt arbeid og avgrensninger
 

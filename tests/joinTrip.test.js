@@ -65,3 +65,42 @@ test('feil ved anonym innlogging og nettfeil gir norsk tekst, aldri databasens e
   assert.equal((await joinLive(offline, { slug: 's', name: 'Nora', code: 'K7M2QX' })).message, JOIN_TEXTS.NETWORK)
   assert.equal(joinErrorText({ message: 'permission denied for table trip_members' }), JOIN_TEXTS.FAILED)
 })
+
+/** Fakeklient som husker argumentet til signInAnonymously. */
+function recordingClient(signIn = { data: { user: { id: 'anon-1' } }, error: null }) {
+  const calls = { signIn: [], rpc: [] }
+  return {
+    calls,
+    auth: { signInAnonymously: async (...args) => { calls.signIn.push(args); return signIn } },
+    rpc: async (name, args) => { calls.rpc.push({ name, args }); return { data: 'trip-1', error: null } },
+  }
+}
+
+test('med Turnstile-token sendes det med den anonyme innloggingen (CAPTCHA)', async () => {
+  const client = recordingClient()
+  const result = await joinLive(client, { slug: 'budapest', name: 'Nora', code: 'K7M2QX', captchaToken: 'tok-1' })
+  assert.deepEqual(result, { ok: true, userId: 'anon-1' })
+  assert.deepEqual(client.calls.signIn, [[{ options: { captchaToken: 'tok-1' } }]])
+  assert.equal(client.calls.rpc.length, 1)
+})
+
+test('uten token går innloggingen uten argument, som før (ingen site key)', async () => {
+  const client = recordingClient()
+  await joinLive(client, { slug: 'budapest', name: 'Nora', code: 'K7M2QX' })
+  assert.deepEqual(client.calls.signIn, [[undefined]])
+})
+
+test('med økt fra før trengs ingen innlogging og ikke noe token (CAPTCHA)', async () => {
+  const client = recordingClient()
+  const result = await joinLive(client, { slug: 'budapest', name: 'Nora', code: 'K7M2QX', userId: 'user-9', captchaToken: null })
+  assert.deepEqual(result, { ok: true, userId: 'user-9' })
+  assert.equal(client.calls.signIn.length, 0)
+})
+
+test('captcha_failed fra Supabase gir norsk melding og ingen join_trip (CAPTCHA)', async () => {
+  const client = recordingClient({ data: { user: null }, error: { status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed (no captcha response)' } })
+  const result = await joinLive(client, { slug: 'budapest', name: 'Nora', code: 'K7M2QX', captchaToken: 'brukt' })
+  assert.deepEqual(result, { ok: false, message: 'Bekreft at du ikke er en robot, og prøv igjen.' })
+  assert.equal(client.calls.rpc.length, 0)
+  assert.equal(joinErrorText({ message: 'captcha verification process failed' }), JOIN_TEXTS.CAPTCHA)
+})
