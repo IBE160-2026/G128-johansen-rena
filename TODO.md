@@ -57,7 +57,7 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 - [x] Spesifikasjonen for 4.1 står som `done`, med en merknad om at review ikke er dokumentert
 - [x] README har en seksjon om utsatt arbeid og avgrensninger, som viser til deferred-work.md
 - [x] Statustekstene i `Team.jsx` og kartkortene har nå én kilde (`SUBMISSION_STATUS`)
-- [ ] Dele opp de lange linjene i `Admin.jsx`
+- [x] Dele opp de lange linjene i `Admin.jsx` (gjort: delt i fanekomponenter under `src/components/admin/`)
 - [x] [epics.md](planning-artifacts/epics.md) for 4.1 og 5.1 og fremdriften i [gjennomføringsplanen](planning-artifacts/gjennomforingsplan.md) er oppdatert
 
 ### 5. Beslutninger gruppen må ta

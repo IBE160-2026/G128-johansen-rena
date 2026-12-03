@@ -137,4 +137,4 @@
 - [x] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — `opprydding` er ikke pushet eller merget (opprydding fra TODO og Story 7.2: Lighthouse-måling og tilgjengelighetsrettinger) (løst 2026-12-03)
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — Story 7.2 gjenstår: skjermleser og bare tastatur, mikroteksten mot Voice and Tone, måling på ekte telefon og publisert adresse
 - [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — postmarkørene på kartet ligger delvis oppå hverandre (Lighthouse gir Kart 0,96)
-- [ ] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — dele opp de lange linjene i Admin.jsx (ikke gjort; krever egen, forsiktig branch)
+- [x] 2026-12-03 [opprydding-og-story-7-2](951-2026-12-03-09-52-31-opprydding-og-story-7-2.md) — dele opp de lange linjene i Admin.jsx (ikke gjort; krever egen, forsiktig branch) (løst 2026-12-03, [admin-oppdeling](950-2026-12-03-10-03-00-admin-oppdeling.md))
