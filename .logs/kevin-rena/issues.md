@@ -175,4 +175,4 @@
 - [x] 2026-12-03 [fase-a](929-2026-12-03-21-00-45-fase-a.md) — Vercel kjører i demomodus: Stian må legge inn VITE_SUPABASE_URL og VITE_SUPABASE_PUBLISHABLE_KEY for Production og bygge på nytt, og så må live, robotsjekken og innloggingen prøves på adressen (løst 2026-12-03, Stian la inn variablene, [vercel-live](926-2026-12-03-21-30-30-vercel-live.md))
 - [ ] 2026-12-03 [fase-a](929-2026-12-03-21-00-45-fase-a.md) — kommentere ut GENERATE_TRIP_MOCK=1 i .env, ellers kaller test:live Claude og koster penger
 - [ ] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — egen SMTP i Supabase før testen med personer og eksamen (den innebygde e-posten har en lav grense per time)
-- [ ] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — fjerne hemmelige Supabase-nøkler fra miljøvariablene i Vercel (beholde bare VITE_-variablene)
+- [x] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — fjerne hemmelige Supabase-nøkler fra miljøvariablene i Vercel (beholde bare VITE_-variablene) (løst 2026-12-03, Stian slettet dem, PR #74)
