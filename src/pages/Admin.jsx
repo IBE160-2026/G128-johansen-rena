@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReviewQueue from '../components/ReviewQueue.jsx'
+import Dialog from '../components/Dialog.jsx'
 import OverviewTab from '../components/admin/OverviewTab.jsx'
 import ProgramTab from '../components/admin/ProgramTab.jsx'
 import CheckpointsTab from '../components/admin/CheckpointsTab.jsx'
@@ -71,11 +72,9 @@ export default function Admin() {
       </div>
       <ReviewQueue pending={pending} checkpoints={data.checkpoints} teams={data.teams} review={review} onError={setError} onFocus={setFocusedSubmission} />
     </section>
-    {focusedSubmission?.url && <div className="modal-backdrop" onClick={() => setFocusedSubmission(null)}>
-      <div className="photo-modal" role="dialog" aria-modal="true" aria-label="Bildebevis i stort format" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" aria-label="Lukk bilde" onClick={() => setFocusedSubmission(null)}>×</button>
-        <img src={focusedSubmission.url} alt="Innsendt bildebevis fra laget" />
-      </div>
-    </div>}
+    {focusedSubmission?.url && <Dialog className="photo-modal" aria-label="Bildebevis i stort format" onClose={() => setFocusedSubmission(null)}>
+      <button className="modal-close" aria-label="Lukk bilde" onClick={() => setFocusedSubmission(null)}>×</button>
+      <img src={focusedSubmission.url} alt="Innsendt bildebevis fra laget" />
+    </Dialog>}
   </div>
 }

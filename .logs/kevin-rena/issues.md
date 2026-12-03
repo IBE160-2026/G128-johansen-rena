@@ -142,3 +142,4 @@
 - [ ] 2026-12-03 [story-3-1-bli-med](949-2026-12-03-10-30-00-story-3-1-bli-med.md) — «Turen er ikke åpnet ennå.» vises ikke (join_trip skiller ikke upublisert fra feil kode)
 - [ ] 2026-12-03 [story-3-1-bli-med](949-2026-12-03-10-30-00-story-3-1-bli-med.md) — join_trip plasserer ikke på laget med færrest medlemmer; avklar med Stian
 - [ ] 2026-12-03 [kart-markorer](948-2026-12-03-11-00-00-kart-markorer.md) — markører skjøvet opptil ca. 24 px fra sann posisjon; ikke sett på ekte telefon
+- [ ] 2026-12-03 [tastatur-og-microcopy](947-2026-12-03-11-45-00-tastatur-og-microcopy.md) — skjermleser (VoiceOver) ikke prøvd; mikroteksten ikke lest manuelt mot tonen
