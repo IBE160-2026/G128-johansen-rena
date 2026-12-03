@@ -28,7 +28,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] Slå på anonym innlogging i Supabase
 - [ ] Kjøre `npx supabase db push` (tar med de tre migrasjonene over) **før** funksjonen legges ut
 - [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
-- [ ] Kjøre `npm run test:live`, som nå også prøver grensen, å bli med med lagplassering og sanntid innen 5 sekunder (`join.live.js`)
+- [ ] Kjøre `npm run test:live`, som nå også prøver grensen, å bli med med lagplassering og sanntid innen 5 sekunder (`join.live.js`), og innsendinger, godkjenning, poeng og bilder (`submissions.live.js`)
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
 - [ ] Bestemme om 2.1 og 2.4 skal settes til `done`
 
@@ -48,7 +48,8 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] Prøve publisering, delingssiden og å bli med for hånd i live (privat vindu)
 - [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk (`src/lib/joinTrip.js`, 8 tester med fakeklient). Står som `review` til den er prøvd mot Supabase
 - [x] Oppsettet av sanntid ligger i en migrasjon (`202612030002_sanntid.sql`), og en ny deltaker plasseres på laget med færrest (`202612030003`)
-- [ ] Prøve sanntid, innsendinger, poeng og bilder mot Supabase (live-testene fra retrospektivene for Epic 4 og 5). Innsendinger og bilder har ingen live-test ennå
+- [x] Live-test for innsendinger, godkjenning, poeng, lag og bilder er skrevet (`tests/live/submissions.live.js`), og samme scenario består lokalt (`scripts/test-migrasjoner.mjs`)
+- [ ] Kjøre live-testene for sanntid, innsendinger, poeng og bilder mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
 - [ ] Story 7.4: live-oppsett og deploy
 
 ### 4. Kvalitet og opprydding
