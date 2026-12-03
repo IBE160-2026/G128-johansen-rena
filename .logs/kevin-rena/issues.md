@@ -167,3 +167,7 @@
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — sperren for samtykket i live-skjemaet har ingen automatisk test (bør inn i testprotokollen for live)
 - [ ] 2026-12-03 [sql-sletting-av-tur](934-2026-12-03-19-04-00-sql-sletting-av-tur.md) — SQL-en for å slette en publisert tur er bare prøvd i PGlite, ikke kjørt mot Supabase
 - [ ] 2026-12-03 [ki-forsok-og-tekstgrenser](933-2026-12-03-19-33-16-ki-forsok-og-tekstgrenser.md) — Stian: legge ut generate-trip på nytt, og sjekke én «generate-trip forsøk»-linje i loggen (mock og ekte)
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — Story 7.4: selve utleggingen på Vercel (import, variabler, Site URL og redirect, invitasjoner, sjekklista på to mobiler) gjenstår. Oppskriften er levert
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — prøve om en anonym deltaker kan bli arrangør med updateUser({ email }) (retro Epic 2, funn 2)
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — heve grensen for anonyme innlogginger per time i Supabase før eksamen (retro Epic 3, funn 4)
+- [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — tiltaket fra Epic 1 om blåtur-malen kan settes til done (malen og spinen er på plass), men det venter på gruppens bekreftelse
