@@ -5,7 +5,7 @@ import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
-import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
+import { generateLiveWith, loadDraftTripWith, sendMagicLinkWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -26,10 +26,12 @@ function unwrap({ data, error }) {
 // Kolonnene i trips som authenticated kan lese (kolonnevis grant). destination hentes via get_trip_destination.
 const TRIP_COLUMNS = 'id,slug,name,description,start_date,end_date,announcement,destination_revealed,created_at,status,area,theme'
 
-/** Sender en magisk lenke til arrangøren (Story 2.1). `redirectTo` er adressen lenken sender brukeren tilbake til. */
+/**
+ * Sender en magisk lenke til arrangøren (Story 2.1). `redirectTo` er adressen lenken sender brukeren tilbake til.
+ * Bare inviterte arrangører (brukere som finnes i Supabase) får lenke. Appen lager ingen nye brukere (Story 7.4).
+ */
 export async function sendMagicLink(email, redirectTo) {
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: redirectTo } })
-  if (error) throw error
+  return sendMagicLinkWith(supabase, email, redirectTo)
 }
 
 /** Gjeldende økt, eller null. */

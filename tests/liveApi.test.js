@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from '../src/lib/liveApi.js'
+import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
 import { draftErrors } from '../src/lib/draftEdit.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
 import { seedDraft } from '../src/data/demo.js'
@@ -295,4 +295,20 @@ test('loadShareWith: feil fra databasen gir LOAD_FAILED', async (t) => {
   assert.deepEqual(await loadShareWith(shareClient({ fail: { trips: { message: 'nett' } } }), 'tur-abc'), failed)
   assert.deepEqual(await loadShareWith(shareClient({}, async () => { throw new TypeError('Failed to fetch') }), 'tur-abc'), failed)
   assert.deepEqual(await loadShareWith(shareClient({}, async () => ({ data: null, error: { message: 'annet' } })), 'tur-abc'), failed)
+})
+
+test('sendMagicLinkWith lager ingen nye brukere og sender tilbake til riktig adresse (Story 7.4)', async () => {
+  const calls = []
+  const client = { auth: { signInWithOtp: async (args) => { calls.push(args); return { error: null } } } }
+  await sendMagicLinkWith(client, '  kari@eksempel.no ', 'https://tur.vercel.app/mine-turer')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].email, 'kari@eksempel.no')
+  assert.equal(calls[0].options.shouldCreateUser, false)
+  assert.equal(calls[0].options.emailRedirectTo, 'https://tur.vercel.app/mine-turer')
+})
+
+test('sendMagicLinkWith kaster feilen fra Supabase', async () => {
+  const error = { code: 'otp_disabled', message: 'Signups not allowed for otp' }
+  const client = { auth: { signInWithOtp: async () => ({ error }) } }
+  await assert.rejects(sendMagicLinkWith(client, 'ukjent@eksempel.no', 'https://tur.vercel.app/mine-turer'), (err) => err === error)
 })
