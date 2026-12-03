@@ -70,9 +70,9 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 ### 6. Før levering
 
 - [ ] Story 7.1: ende-til-ende-test av kjerneflyten (testprotokollen og nettlesertestene er grunnlaget)
-- [x] Story 7.2, ytelse og automatiske tilgjengelighetskontroller: målt 3. desember, LCP 1,7 s og tilgjengelighet 1,0 på alle sider unntatt Kart ([resultat](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md))
+- [x] Story 7.2, ytelse og automatiske tilgjengelighetskontroller: målt 3. desember, LCP 1,7 s og tilgjengelighet 1,0 på alle sider (Kart rettet etterpå) ([resultat](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md))
 - [ ] Story 7.2, resten: prøve med skjermleser og bare tastatur, kontrollere mikroteksten mot «Voice and Tone», og måle på en ekte telefon og publisert adresse
-- [ ] Postmarkørene som ligger oppå hverandre på kartet (Lighthouse: Kart 0,96)
+- [x] Postmarkørene som lå oppå hverandre på kartet er skjøvet fra hverandre (`markerSpread.js`). Lighthouse Kart: tilgjengelighet 1,0 (var 0,96)
 - [ ] Story 7.3: måle de resterende suksesskriteriene (SM-7 er målt) og ferdigstille README. Noen krever ekte KI og felttest med GPS
 - [ ] Retrospektiv for resterende epics
 - [ ] Oppdatere SENSOR.md med endelig status og testtall, og kjøre alt fra en ren klon

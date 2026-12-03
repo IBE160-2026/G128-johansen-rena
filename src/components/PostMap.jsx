@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import L from 'leaflet'
 import { Circle, CircleMarker, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import ChangedChip from './ChangedChip.jsx'
+import { spreadPoints } from '../lib/markerSpread.js'
 import { LOCKED_HINT, checkpointBounds, checkpointStatus, hasCoordinates, visibleCheckpoints } from '../lib/core.js'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -42,6 +43,45 @@ function markerIcon(number, status, selected) {
   })
 }
 
+const MARKER_SIZE = 48
+
+/** Markørene tegnes der de ligger, men skyves fra hverandre når de ville lagt trykkflatene oppå hverandre. Posisjonen regnes om ved hver zoom. */
+function useSpreadPositions(posts) {
+  const map = useMap()
+  const [, setZoom] = useState(map.getZoom())
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const points = posts.map((post) => { const p = map.latLngToContainerPoint([post.latitude, post.longitude]); return { id: post.id, x: p.x, y: p.y } })
+  const spread = spreadPoints(points, MARKER_SIZE)
+  return new Map(spread.map((p) => { const ll = map.containerPointToLatLng([p.x, p.y]); return [p.id, [ll.lat, ll.lng]] }))
+}
+
+/** Markørene for postene. Egen komponent fordi plasseringen leses fra kartet. */
+function PostMarkers({ posts, numberOf, submissions, teamId, position, selectedId, onSelect }) {
+  const placed = useSpreadPositions(posts)
+  return posts.map((post) => {
+    const st = checkpointStatus(post, submissions, teamId, position)
+    const number = numberOf(post)
+    const name = `Post ${number}: ${post.title}, ${st.label.toLowerCase()}${st.chip ? ', deaktivert' : ''}`
+    return (
+      <Marker
+        key={post.id}
+        position={placed.get(post.id)}
+        icon={markerIcon(number, st, post.id === selectedId)}
+        title={name}
+        keyboard
+        eventHandlers={{
+          add: (e) => e.target.getElement()?.setAttribute('aria-label', name), // divIcon har ingen alt-tekst
+          click: () => onSelect(post.id),
+          keydown: (e) => { // tastatur: Enter og mellomrom velger posten
+            const key = e.originalEvent?.key
+            if (key === 'Enter' || key === ' ') { e.originalEvent.preventDefault(); onSelect(post.id) }
+          },
+        }}
+      />
+    )
+  })
+}
+
 /** Kart over postene med nummererte markører (låst eller åpen), og et postkort nederst for valgt post. */
 export default function PostMap({ checkpoints, submissions, teamId, position, positionStatus, selectedId, onSelect, onSolve, onMapClick, isChanged }) {
   const allPosts = useMemo(() => visibleCheckpoints(checkpoints), [checkpoints])
@@ -67,28 +107,7 @@ export default function PostMap({ checkpoints, submissions, teamId, position, po
           {Number.isFinite(position.accuracy) && position.accuracy > 0 && <Circle center={[position.lat, position.lng]} radius={position.accuracy} pathOptions={{ color: '#2563eb', weight: 1, fillOpacity: 0.08 }} interactive={false} />}
           <CircleMarker center={[position.lat, position.lng]} radius={7} pathOptions={{ color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }} interactive={false} />
         </>}
-        {posts.map((post) => {
-          const st = checkpointStatus(post, submissions, teamId, position)
-          const number = numberOf(post)
-          const name = `Post ${number}: ${post.title}, ${st.label.toLowerCase()}${st.chip ? ', deaktivert' : ''}`
-          return (
-            <Marker
-              key={post.id}
-              position={[post.latitude, post.longitude]}
-              icon={markerIcon(number, st, post.id === selectedId)}
-              title={name}
-              keyboard
-              eventHandlers={{
-                add: (e) => e.target.getElement()?.setAttribute('aria-label', name), // divIcon har ingen alt-tekst
-                click: () => onSelect(post.id),
-                keydown: (e) => { // tastatur: Enter og mellomrom velger posten
-                  const key = e.originalEvent?.key
-                  if (key === 'Enter' || key === ' ') { e.originalEvent.preventDefault(); onSelect(post.id) }
-                },
-              }}
-            />
-          )
-        })}
+        <PostMarkers posts={posts} numberOf={numberOf} submissions={submissions} teamId={teamId} position={position} selectedId={selectedId} onSelect={onSelect} />
       </MapContainer>
       {selected && (
         <aside className="post-card" aria-live="polite" aria-label={`Post ${numberOf(selected)}: ${selected.title}`}>
