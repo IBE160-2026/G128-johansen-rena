@@ -171,3 +171,4 @@
 - [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — prøve om en anonym deltaker kan bli arrangør med updateUser({ email }) (retro Epic 2, funn 2)
 - [ ] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — heve grensen for anonyme innlogginger per time i Supabase før eksamen (retro Epic 3, funn 4)
 - [x] 2026-12-03 [rydding-og-retro-epic-2-3](931-2026-12-03-19-45-49-rydding-og-retro-epic-2-3.md) — tiltaket fra Epic 1 om blåtur-malen kan settes til done (malen og spinen er på plass), men det venter på gruppens bekreftelse (løst 2026-12-03: satt til done etter Kevins bekreftelse)
+- [ ] 2026-12-03 [plan-videre](930-2026-12-03-20-02-46-plan-videre.md) — sette en frist for levering, så planen i TODO.md kan få datoer
