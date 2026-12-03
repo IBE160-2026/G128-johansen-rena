@@ -30,6 +30,7 @@
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — redigering fra to enheter samtidig (AD-16, Realtime) er utsatt; siste lagring vinner
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — nettlesertestene dekker ikke live-modus (hvit side på Ny tur i live ble ikke fanget)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — manuell live-sjekk: publiser en tur, åpne delingssiden, bli med med koden i et privat vindu
-- [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — Story 3.1: turkoden skiller store og små bokstaver i `join_trip`
+- [x] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — Story 3.1: turkoden skiller store og små bokstaver i `join_trip` (løst 2026-12-03, PR #41 gjør koden om til store bokstaver)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — gammel redigeringsfane kan lagre etter publisering (utsatt i deferred-work.md)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — live-sidene (Publiser, delingsside) har ingen komponenttester
+- [ ] 2026-12-03 [pull-main-3-12](995-2026-12-03-17-32-44-pull-main-3-12.md) — les og kjør migrasjonene 202612030001–0003, slå på anonym innlogging, deploy generate-trip og kjør test:live (se docs/til-stian-2026-12-03.md)
