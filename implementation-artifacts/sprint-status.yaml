@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-03-2026 18:45
+last_updated: 12-03-2026 18:52
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -90,7 +90,7 @@ development_status:
   7-1-kjerneflyten-testes-ende-til-ende: backlog
   7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: in-progress
   7-3-readme-og-måling-av-suksesskriterier: in-progress
-  7-4-live-oppsett-og-deploy: backlog
+  7-4-live-oppsett-og-deploy: review
   epic-7-retrospective: optional
 
 # Readiness-funn fra sprint planning (CONCERNS), ikke fra en retrospektiv

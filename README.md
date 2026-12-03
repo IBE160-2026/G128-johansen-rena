@@ -43,7 +43,7 @@ Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av t
 
 **Rekkefølge ved utlegging:** Kjør `npx supabase db push` **før** funksjonen legges ut. Uten migrasjonen kan funksjonen ikke sjekke grensen, og da lager den ingen utkast.
 
-En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>';`. Grensen gjelder per konto. Så lenge alle kan registrere seg med e-post, kan en ny adresse gi 10 nye utkast. Før en offentlig lansering bør registreringen begrenses, og det bør settes en kostnadsgrense hos Anthropic.
+En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>';`. Grensen gjelder per konto. Fra Story 7.4 kan bare inviterte arrangører logge inn, så en ny adresse gir ikke lenger 10 nye utkast (se Live-oppsett og deploy). Det gjelder bare så lenge registrering er slått av (Supabase-steg 5). Må registrering slås på igjen (reserveløsningen i steg 6), kan en ny adresse igjen gi 10 nye utkast. Før en ekte nøkkel legges inn, bør det settes en kostnadsgrense hos Anthropic.
 
 **Se også:** Publisering i live (Story 2.7) og å bli med (Story 3.1) under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
@@ -114,6 +114,34 @@ Bilder av deltakere er personopplysninger (PRD §8 punkt 6). Gruppen har beslutt
 4. **Live-test:** Sett samme nøkkel som `PURGE_MEDIA_TOKEN=` i `.env` og kjør `npm run test:live`. `tests/live/purge.live.js` lager en tur som sluttet for 40 dager siden og en som sluttet i går, begge med bilde og innsending, og sjekker at feil nøkkel gir 401, at første kall sletter filene og radene på den gamle turen (innsendingen står med status), at den nye turen er urørt, og at andre kall ikke endrer testens filer og rader. Den hoppes over uten nøkkelen eller når funksjonen ikke er lagt ut. NB: Funksjonen rydder alle utløpte turer i prosjektet, ikke bare testens.
 
 **Avgrensning:** Turer, medlemmer og innsendingsrader slettes aldri. Bilder på utkast (som ikke er publisert) slettes ikke. Et bilde som er hentet ned før slettingen, kan ikke kalles tilbake, og en signert URL som allerede er delt, virker til den utløper.
+
+## Live-oppsett og deploy (Story 7.4)
+
+Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgjøres bare av `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/supabase.js`). Det finnes ingen `VITE_APP_MODE`. Stegene gjøres for hånd av et gruppemedlem, i denne rekkefølgen. Vercel-adressen deles ikke utenfor gruppen før CAPTCHA er på anonym innlogging (egen story).
+
+**Supabase** (prosjektet `tripbuilder-ai`):
+
+1. **Migrasjoner:** `npx supabase link --project-ref <ref>` og `npx supabase db push`, som under Story 2.1 steg 3. Migrasjonene lager også den private bucketen `trip-media`.
+2. **Funksjonen:** `npm run sync:edge` og `npx supabase functions deploy generate-trip`, som under Story 2.4 steg 2. Kjør `db push` først.
+3. **Secrets:** Inntil betaling og kostnadsgrense er avklart, kjører funksjonen med mock: `npx supabase secrets set GENERATE_TRIP_MOCK=1`. Når det er avklart, setter du kostnadsgrensen hos Anthropic, så `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>` og `npx supabase secrets unset GENERATE_TRIP_MOCK` (Story 2.4 steg 3–4). Nøkkelen settes aldri i Vercel.
+4. **Site URL og redirect-URL:** Under Authentication → URL Configuration settes Site URL til Vercel-adressen (`https://<prosjekt>.vercel.app`), og `https://<prosjekt>.vercel.app/**` legges til under Redirect URLs ved siden av `http://localhost:5173/**` (Story 2.1 steg 2). Uten dette sender lenken i e-posten til feil adresse.
+5. **Registrering av:** Under Authentication → Sign In / Providers slås «Allow new users to sign up» av. Appen lager heller ingen nye brukere ved innlogging (`shouldCreateUser: false`), så en ukjent adresse får meldingen «Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.».
+6. **Anonym innlogging på:** «Allow anonymous sign-ins» skal fortsatt være på, fordi deltakerne blir med anonymt med turkode. Sjekk etter deploy at en deltaker fortsatt kan bli med (se under). Stopper registrering av også anonym innlogging, slås registrering på igjen. `shouldCreateUser: false` beholdes, og hullet noteres i `implementation-artifacts/deferred-work.md` til CAPTCHA er på.
+7. **Inviter arrangører:** Authentication → Users → «Invite user» med e-postadressen. Bare de som er invitert, kan logge inn som arrangør.
+
+**Vercel** (prosjektet eies av Stians konto):
+
+1. **Import:** «Add New → Project» og velg repoet. Vercel leser `vercel.json`: bygget er `npm run build && npm run check:dist`, utdata er `dist`, og alle adresser går til `index.html`.
+2. **Miljøvariabler:** Legg inn `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` **bare for Production**. Preview-bygg (fra PR-er) får ingen nøkler og kjører i demo-modus, så en PR aldri skriver til den ekte databasen. `SUPABASE_SECRET_KEY` og `ANTHROPIC_API_KEY` legges aldri i Vercel.
+3. **Deploy:** Deploy `main`. Noter adressen og gjør steg 4 under Supabase hvis den ikke var kjent.
+
+**Sjekk:**
+
+1. `npm run build && npm run check:dist` lokalt. `check:dist` (`scripts/check-dist.mjs`) feiler med fil og treff hvis `dist/` inneholder en hel `sb_secret_`-nøkkel, en Anthropic-nøkkel (`sk-ant-…`), en JWT med rollen `service_role`, teksten `service_role`, `SUPABASE_SECRET_KEY` eller `ANTHROPIC_API_KEY`, og da stopper Vercel-deployen.
+2. `npm run test:live` mot `tripbuilder-ai`. Resultatet og koblingen til tilgangskravene står i [docs/maalinger/tilgangstest-live-2026-12-03.md](docs/maalinger/tilgangstest-live-2026-12-03.md).
+3. Første innlogging: en invitert arrangør åpner lenken i invitasjonseposten, havner på Vercel-adressen og er logget inn.
+4. På Vercel-adressen: en invitert arrangør logger inn og kommer tilbake til adressen, en ikke-invitert adresse får invitasjonsmeldingen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
+5. Flyten fra Story 7.1 (testprotokollen i [SENSOR.md](SENSOR.md)) gjøres for hånd på to mobiler.
 
 ## Utsatt arbeid og avgrensninger
 

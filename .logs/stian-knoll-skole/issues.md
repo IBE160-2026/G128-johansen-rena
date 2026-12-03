@@ -38,3 +38,9 @@
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar hvem som betaler for Claude-nøkkelen, og kostnadsgrensen
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar antall dager før bilder slettes
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar om UX og arkitektur er godkjent av begge, og hvem som eier Vercel-kontoen
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — Vercel-import med de to `VITE_`-variablene bare for Production (Stian, README)
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — etter deploy: Site URL og redirect-URL i Supabase, inviter arrangører, Sjekk-lista på to mobiler
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — CAPTCHA på anonym innlogging (egen story) før adressen deles utenfor gruppen
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — prøv om en anonym bruker kan bli arrangør med `updateUser({ email })` (utsatt i deferred-work.md)
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — hev grensen på 30 anonyme innlogginger i timen per IP før eksamen (Authentication → Rate Limits)
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — sanntidstesten «innen 5 s» har feilet sporadisk to ganger

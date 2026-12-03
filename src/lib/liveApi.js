@@ -7,6 +7,15 @@ import { saveDraftRows } from './draftSave.js'
  * klienter. Bare api.js bruker dem og vet om appen er i demo eller live (AD-4).
  */
 
+/**
+ * Sender en magisk lenke (Story 2.1). Lager aldri nye brukere: bare inviterte arrangører får lenke (Story 7.4).
+ * `redirectTo` er adressen lenken sender brukeren tilbake til.
+ */
+export async function sendMagicLinkWith(client, email, redirectTo) {
+  const { error } = await client.auth.signInWithOtp({ email: String(email).trim(), options: { shouldCreateUser: false, emailRedirectTo: redirectTo } })
+  if (error) throw error
+}
+
 const abortError = () => new DOMException('Genereringen ble avbrutt.', 'AbortError')
 const CONTENT_STEP_MS = 1500
 
