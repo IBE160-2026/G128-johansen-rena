@@ -8,15 +8,15 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [ ] UX og arkitektur gjennomgått og godkjent av begge (bekreft, og noter beslutningen)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
 - [ ] Epic 2: alt er bygget. 2.1 (innlogging) og 2.4 (KI-utkast) står som `review`, og det ekte KI-kallet er ikke prøvd
-- [ ] Epic 3: 3.1 (bli med med turkode og plassering på lag) er bygget og testet med fakeklient og lokal Postgres, men ikke prøvd mot Supabase
+- [ ] Epic 3: 3.1 (bli med med turkode og plassering på lag) er bygget og består live-testen mot Supabase, men er ikke prøvd for hånd. Står som `review`
 - [x] Epic 4: lag, ledertavle og bilder (godkjent for demo, med åpne punkter)
 - [x] Epic 5: endringer underveis (godkjent for demo, med åpne punkter)
 - [ ] Epic 6: nye KI-forslag
 - [ ] Epic 7: verifisering og levering
 - [x] Sensorstøtte og nettlesertester
-- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode virker. Å bli med (3.1) og sanntid har migrasjoner, men er ikke kjørt i Supabase. Innsendinger og bilder er ikke prøvd live
+- [ ] Live-modus: innlogging, KI-utkast, redigering av utkast og publisering med turkode er prøvd for hånd. Å bli med, sanntid, innsendinger, poeng og bilder består live-testene (51 av 51, 3. desember), men er ikke prøvd for hånd
 
-**24 av 34 stories er `done`, og 2 står som `review`.** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
+**24 av 34 stories er `done`, og 3 står som `review` (2.1, 2.4 og 3.1).** For Epic 1–5 betyr `done` testet i demomodus. Live-delene er testet av Stian mot Supabase-prosjektet `tripbuilder-ai`.
 
 ## Neste steg
 
@@ -24,13 +24,13 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 
 - [x] Migrasjonene `202611290001`–`003` er lest (bekreftet 30. november)
 - [x] Migrasjonene for publisering (`202612020001` og `002`) er lest av Stian og gjennomgått av meg
-- [ ] Lese migrasjonene `202612030001_ai_generation_limit.sql` (grensen på 10 utkast), `202612030002_sanntid.sql` og `202612030003_story_3_1_lagplassering.sql`. Kjør gjerne `node scripts/test-migrasjoner.mjs` først (se README)
-- [ ] Slå på anonym innlogging i Supabase
-- [ ] Kjøre `npx supabase db push` (tar med de tre migrasjonene over) **før** funksjonen legges ut
-- [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
-- [ ] Kjøre `npm run test:live`, som nå også prøver grensen, å bli med med lagplassering og sanntid innen 5 sekunder (`join.live.js`), og innsendinger, godkjenning, poeng og bilder (`submissions.live.js`)
+- [x] Migrasjonene `202612030001`–`003` (grensen, sanntid og lagplassering) er lest av Stian og kjørt med `db push` (3. desember)
+- [x] Anonym innlogging er slått på i Supabase
+- [x] KI-funksjonen er lagt ut på nytt etter migrasjonene
+- [x] `npm run test:live`: 51 av 51, også `join.live.js` og `submissions.live.js` ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51)). Første kjøring ga 50 av 51 (sanntid innen 5 s rett etter migrasjonen)
+- [ ] Prøve deltakerflyten for hånd i live: publisere, bli med i et privat vindu, sjekke lag og at en ny beskjed fra Admin kommer uten ny lasting
 - [ ] Prøve en utløpt eller brukt innloggingslenke for hånd
-- [ ] Bestemme om 2.1 og 2.4 skal settes til `done`
+- [ ] Bestemme om 2.1, 2.4 og 3.1 skal settes til `done` (arbeidsmøtet)
 
 ### 2. Før en ekte Claude-nøkkel
 
@@ -49,7 +49,7 @@ Oppdatert 3. desember 2026. Detaljert status står i [sprint-status](implementat
 - [x] Story 3.1: koden skrives om til store bokstaver og feil vises på norsk (`src/lib/joinTrip.js`, 8 tester med fakeklient). Står som `review` til den er prøvd mot Supabase
 - [x] Oppsettet av sanntid ligger i en migrasjon (`202612030002_sanntid.sql`), og en ny deltaker plasseres på laget med færrest (`202612030003`)
 - [x] Live-test for innsendinger, godkjenning, poeng, lag og bilder er skrevet (`tests/live/submissions.live.js`), og samme scenario består lokalt (`scripts/test-migrasjoner.mjs`)
-- [ ] Kjøre live-testene for sanntid, innsendinger, poeng og bilder mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
+- [x] Live-testene for sanntid, innsendinger, poeng og bilder er kjørt mot Supabase (tiltakene fra retrospektivene for Epic 4 og 5)
 - [ ] Story 7.4: live-oppsett og deploy
 
 ### 4. Kvalitet og opprydding

@@ -10,7 +10,7 @@ Måling for Story 7.3 av suksesskriteriene i [PRD §7](../../planning-artifacts/
 | SM-2 | 100 % av viste utkast validerer, og ≥ 80 % lykkes etter nytt forsøk med ekte KI | Mock: 1 323 av 1 323. Ekte KI er ikke målt | Delvis målt |
 | SM-3 | 100 % av postene i testdata ligger innenfor turens område | Prøveturen 6 av 6, mock-utkast 41 av 41 | Oppfylt for testdataene |
 | SM-4 | 100 % av de deterministiske testene, og > 80 % i felttest med GPS | 37 av 37 enhetstester og 192 av 192 posisjoner. Felttest er ikke gjort | Delvis målt |
-| SM-5 | Ledertavlen oppdateres innen 5 s etter godkjenning | Demo: 10 ms (median) etter at godkjenningen er lagret. Live er ikke målt | Oppfylt i demo, se tolkning |
+| SM-5 | Ledertavlen oppdateres innen 5 s etter godkjenning | Demo: 10 ms (median) etter at godkjenningen er lagret. Live: live-testen for innen 5 s besto 3. desember, men tiden er ikke målt med flere kjøringer | Oppfylt i demo, bestått i live-testen, se tolkning |
 | SM-6 | > 60 % av KI-postene beholdes uten redigering | Ikke målt, krever ekte KI | Ikke målt |
 | SM-7 | LCP på I dag under 3 s | 1 683 ms (median av 3), [egen måling](ytelse-og-tilgjengelighet-2026-12-03.md) | Oppfylt |
 | SM-8 | Kjerneflyten kjører i demo uten eksterne kontoer | Uten `.env`, 0 konsollfeil, ingen kall til andre tjenester enn skrifter | Oppfylt |
@@ -65,7 +65,7 @@ Tallene har en usikkerhet på omtrent 10 ms.
 
 **Tolkning:** Beslutningen sendes først etter angrefristen på 5 s (EXPERIENCE.md, Godkjenningskort), og «Angre» i den tiden gjør at ingenting skjer. Regner vi godkjenningen fra når den er lagret, er kravet oppfylt med god margin. Regner vi fra trykket, tar det 5,0 s, akkurat over kravet, og det følger av angrefristen og ikke av synkroniseringen. Gruppen bør bestemme hvilken tolkning som gjelder.
 
-**Ikke målt:** Live med Supabase Realtime. `tests/live/submissions.live.js` måler det (krav 5 s fra lagret godkjenning), men er ikke kjørt.
+**Live:** `tests/live/submissions.live.js` (godkjenning innen 5 s fra lagret godkjenning) og `tests/live/join.live.js` (endret beskjed innen 5 s) besto mot Supabase 3. desember, 51 av 51 ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51)). Den første kjøringen, rett etter migrasjonen for sanntid, ga én feil: en endring kom ikke fram innen 5 s. Testen besto alene tre ganger (under 1 s) og i en ny full kjøring. Live-testen sjekker bare grensen og gir ikke en median som i demo.
 
 ## SM-8: demo uten eksterne kontoer
 
@@ -80,5 +80,5 @@ Protokollene ligger i [felttest-gps.md](../testprotokoller/felttest-gps.md) (SM-
 - SM-1 med 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9).
 - SM-2 og SM-6 med ekte KI på de samme turene.
 - SM-4 felttest med GPS, etter deploy.
-- SM-5 i live (kjøre `npm run test:live`).
+- SM-5 i live: grensen på 5 s er bestått i live-testen. En måling med flere kjøringer, som i demo, er ikke gjort.
 - Bestemme tolkningen av SM-5.

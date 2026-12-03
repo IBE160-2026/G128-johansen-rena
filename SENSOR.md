@@ -8,7 +8,7 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 
 - Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
 - **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Kode for å kalle en ekte språkmodell finnes for live-modus, men **det ekte kallet er aldri prøvd**, siden gruppen ikke har noen API-nøkkel ennå.
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock), redigering av utkastet og publisering med turkode. Deltakerne kan ikke bli med via en egen flyt ennå. Se del 4.
+- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock), redigering av utkastet, publisering med turkode og å bli med med turkode. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt, men flyten for deltakerne er ikke prøvd for hånd i live. Se del 4.
 - I demomodus lagres alt du gjør, bare i nettleseren din.
 
 ## 1. Start appen
@@ -69,7 +69,7 @@ npm run build       # produksjonsbygg
 npm run test:e2e    # nettlesertester i headless Chrome
 ```
 
-Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge [pull request 37](https://github.com/IBE160-2026/G128-johansen-rena/pull/37) besto 32 av 32 live-tester 2. desember. Det er før grensen på 10 utkast kom til. Migrasjonen for grensen og den nye live-testen av den er ikke kjørt mot gruppens Supabase-prosjekt (status 3. desember).
+Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge [pull request 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51) besto 51 av 51 live-tester 3. desember, etter at migrasjonene for grensen på 10 utkast, sanntid og lagplassering var kjørt. Den første kjøringen ga 50 av 51: en endring kom ikke fram i sanntid innen 5 s rett etter migrasjonen. Testen besto alene tre ganger (under 1 s) og i en ny full kjøring. Årsaken er trolig at sanntid ikke hadde fått med seg migrasjonen ennå, men det er ikke bevist.
 
 `npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er utviklet og kjørt på macOS. Ifølge Stian besto de også hos ham, men operativsystemet er ikke notert, og Linux og Windows er ikke prøvd. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
@@ -91,14 +91,14 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Spesifikasjonen er `done`, men sprint-status står på `review` |
 | Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Spesifikasjonen er `done`, men sprint-status står på `review` |
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
-| Grense på 10 KI-utkast per bruker (live) | Laget og testet i en lokal testdatabase. Ikke kjørt i Supabase ennå |
+| Grense på 10 KI-utkast per bruker (live) | Laget, kjørt i Supabase og testet med live-testene 3. desember |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
-| Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient og på en lokal Postgres (`scripts/test-migrasjoner.mjs`), ikke mot Supabase |
+| Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient, på en lokal Postgres (`scripts/test-migrasjoner.mjs`) og med live-testen `join.live.js` mot Supabase 3. desember. Ikke prøvd for hånd i live. Sprint-status står på `review` |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider (Kart etter retting). Bare tastatur og mikroteksten er testet automatisk. Ikke prøvd med skjermleser. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
 | Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
-«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Å bli med, sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Migrasjonene for sanntid og lagplassering (`202612030002` og `202612030003`) er ikke kjørt i Supabase. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
+«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. 3. desember kjørte Stian migrasjonene for grensen, sanntid og lagplassering (`202612030001`–`003`) og slo på anonym innlogging, og alle 51 live-tester besto. De prøver å bli med, lagplassering, sanntid, innsendinger, godkjenning, poeng og bilder mot databasen. Publisering, delingssiden og å bli med er ikke prøvd for hånd i nettleseren i live ennå. De fire live-delene (2.1, 2.4, 2.5 og 2.7 i live) har egne spesifikasjoner med reviewlogg: [2.1](implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md), [2.4](implementation-artifacts/spec-2-4-utkast-genereres-med-claude-i-edge-function.md), [2.5](implementation-artifacts/spec-2-5-live-redigering-av-utkast.md) og [2.7](implementation-artifacts/spec-2-7-live-publisering.md). Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
 Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.yaml).
 
@@ -109,7 +109,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Publiserte demoturer kan ikke slettes.
 - I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Gruppen har ingen API-nøkkel ennå, så ingen kostnadsgrense hos leverandøren er satt opp.
 - I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren.
-- Å bli med (Story 3.1) er ikke prøvd mot Supabase, og sanntid i live virker først når migrasjonen `202612030002_sanntid.sql` er kjørt.
+- Å bli med (Story 3.1) og sanntid er testet automatisk mot Supabase, men ikke prøvd for hånd i live. Slettinger (en programpost eller et bilde) kommer ikke fram i sanntid, se README.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.
@@ -140,7 +140,7 @@ Utviklingen følger BMAD-metoden, med Claude Code til implementering.
 | Regler for KI-agentene | [AGENTS.md](AGENTS.md) og [CLAUDE.md](CLAUDE.md) |
 | Pull requester | [Lukkede pull requester på GitHub](https://github.com/IBE160-2026/G128-johansen-rena/pulls?q=is%3Apr+is%3Aclosed) |
 
-Slik styres en story: Spesifikasjonen skrives og godkjennes av et gruppemedlem før koden lages. Etterpå går KI-reviewere gjennom endringen, og funnene vurderes og føres i spesifikasjonens reviewlogg. Ikke alt har fulgt dette: Story 4.1 har ingen dokumentert review, og noen senere feilrettinger er laget uten. Sikkerhetsendringer i databasen skal leses av et annet gruppemedlem før de kjøres (AGENTS.md). Migrasjonene fra 29. november er lest av Kevin, og de fra 2. desember av Stian og gjennomgått med KI-støtte av Kevin. Migrasjonen for grensen (3. desember) er ikke bekreftet lest av et annet menneske ennå. Gjennomgangene av Stians pull requester ligger i sesjonslogger i [.logs/kevin-rena/](.logs/kevin-rena/).
+Slik styres en story: Spesifikasjonen skrives og godkjennes av et gruppemedlem før koden lages. Etterpå går KI-reviewere gjennom endringen, og funnene vurderes og føres i spesifikasjonens reviewlogg. Ikke alt har fulgt dette: Story 4.1 har ingen dokumentert review, og noen senere feilrettinger er laget uten. Sikkerhetsendringer i databasen skal leses av et annet gruppemedlem før de kjøres (AGENTS.md). Migrasjonene fra 29. november er lest av Kevin, og de fra 2. desember av Stian og gjennomgått med KI-støtte av Kevin. De tre migrasjonene fra 3. desember (grensen, sanntid og lagplassering) er skrevet av Kevin med KI-støtte og lest av Stian før de ble kjørt. Gjennomgangene av Stians pull requester ligger i sesjonslogger i [.logs/kevin-rena/](.logs/kevin-rena/).
 
 **Et eksempel du kan følge fra krav til kode** er at poengene skal oppdateres hos deltakerne innen fem sekunder:
 
@@ -150,7 +150,7 @@ Slik styres en story: Spesifikasjonen skrives og godkjennes av et gruppemedlem f
 4. Testene: [tests/signal.test.js](tests/signal.test.js) og [e2e/endringer.e2e.js](e2e/endringer.e2e.js).
 5. Feil funnet etterpå: Verken review eller retrospektivet oppdaget først at en fane kunne skrive eldre data over nyere. Nettlesertestene avdekket det. Senere viste en gjennomkjøring av testprotokollen at signalet også kunne komme før de nye dataene var synlige. Den første feilen ble rettet i [pull request 30](https://github.com/IBE160-2026/G128-johansen-rena/pull/30), og begge er dokumentert (funn 4-J og 4-K) i [retrospektivet](implementation-artifacts/epic-4-retro-2026-11-26.md).
 
-Fem sekunder er ikke målt i live-modus.
+I live-modus sjekker `tests/live/join.live.js` og `tests/live/submissions.live.js` at en endring og en godkjenning når deltakeren innen 5 sekunder. Begge besto mot Supabase 3. desember. Tiden er ikke målt med flere kjøringer slik som i demo.
 
 ### Funksjonalitet og omfang
 

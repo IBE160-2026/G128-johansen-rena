@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 11-29-2026 19:18
+last_updated: 12-03-2026 18:30
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -128,7 +128,7 @@ action_items:
       migrasjon, 4.3 og 4.4 mot Supabase), og avgjør personvern for bilder og testoppsett
       til eksamen (funn 4-C, 4-D, 4-F)."
     owner: "Kevin og Stian"
-    status: open
+    status: in-progress
     ref: "implementation-artifacts/epic-4-retro-2026-11-26.md"
   - id: "epic-4-retro-item-7-legg-nettlesertestene-inn-i-repoet-som-g"
     epic: 4
@@ -142,25 +142,25 @@ action_items:
     action: "Samle statustekstene så Team.jsx bruker samme regel som checkpointStatus
       (funn 4-G)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-4-retro-2026-11-26.md"
   - id: "epic-5-retro-item-9-live-test-av-epic-5-kjør-de-to-migrasjon"
     epic: 5
     action: "Live-test av Epic 5: kjør de to migrasjonene og prøv databasekravene
       i 5.1, 5.3 og 5.4 med egne arrangør- og deltakerbrukere (funn 5-C, 5-D)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-5-retro-2026-11-26.md"
   - id: "epic-5-retro-item-10-del-opp-de-lange-linjene-i-admin-jsx-ute"
     epic: 5
     action: "Del opp de lange linjene i Admin.jsx uten å endre oppførsel (funn 5-E)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-5-retro-2026-11-26.md"
   - id: "epic-5-retro-item-11-oppdater-epics-md-så-story-4-1-og-5-1-be"
     epic: 5
     action: "Oppdater epics.md så Story 4.1 og 5.1 beskriver Admin slik det ble bygget
       (funn 5-F)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-5-retro-2026-11-26.md"
