@@ -57,7 +57,7 @@ export function LiveDel() {
   }
   const { trip, code } = result.data
   return <ShareView name={trip.name} slug={trip.slug} code={code}
-    note="Destinasjonen er hemmelig for deltakerne til du trykker «Vis destinasjon» i Admin." />
+    note="Destinasjonen og rebusen er skjult for deltakerne til du trykker «Vis destinasjon» i Admin." />
 }
 
 function ShareMessage({ title, text }) {

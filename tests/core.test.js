@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText } from '../src/lib/core.js'
+import { currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText, destinationTexts } from '../src/lib/core.js'
 
 test('viser første dag før avreise og siste dag etter hjemkomst', () => {
   assert.equal(currentTripDay('2026-04-24', '2026-04-27', new Date('2026-04-20T12:00:00Z')), '2026-04-24')
@@ -41,4 +41,15 @@ test('countText velger entall bare for 1', () => {
   assert.equal(countText(1, 'bilde', 'bilder'), '1 bilde')
   assert.equal(countText(0, 'bilde', 'bilder'), '0 bilder')
   assert.equal(countText(2, 'godkjent', 'godkjente'), '2 godkjente')
+})
+
+test('destinationTexts sier at rebusen åpner når destinasjonen vises, og at knappen er en handling', () => {
+  const hidden = destinationTexts(false)
+  assert.equal(hidden.button, 'Vis destinasjon')
+  assert.match(hidden.description, /Rebusen åpner når du viser destinasjonen/)
+  assert.match(hidden.description, /kan ikke sende inn før det/)
+  const shown = destinationTexts(true)
+  assert.equal(shown.button, 'Skjul igjen')
+  assert.match(shown.description, /rebusen er åpen/)
+  assert.match(shown.description, /stenges rebusen/)
 })
