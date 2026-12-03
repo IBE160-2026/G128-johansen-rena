@@ -133,3 +133,4 @@
 - [x] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — `grense-per-bruker` er ikke pushet eller merget (inneholder grensen på 10 utkast, flyttet migrasjon og oppdaterte dokumenter) (løst 2026-12-03)
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — Stian må kjøre `npx supabase db push` og så legge ut generate-trip på nytt, i den rekkefølgen
 - [ ] 2026-12-03 [grensen-etter-pr-37](953-2026-12-03-09-10-11-grensen-etter-pr-37.md) — publisering, delingssiden og å bli med er ikke prøvd for hånd i live
+- [ ] 2026-12-03 [sensor-status-3-12](952-2026-12-03-09-16-57-sensor-status-3-12.md) — SENSOR.md sier at grensen ikke er kjørt i Supabase, og må oppdateres når Stian har lagt den ut og kjørt live-testene
