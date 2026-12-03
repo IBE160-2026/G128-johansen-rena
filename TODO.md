@@ -7,7 +7,7 @@ Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](imp
 - [x] Planlegging: brief, PRD, UX, arkitektur, epics og stories, QA av planene og sprint planning
 - [x] UX og arkitekturen er gjennomgått og godkjent av begge (3. desember)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
-- [x] Epic 2: arrangørflyten. Det ekte KI-kallet er ikke prøvd ([retrospektiv](implementation-artifacts/epic-2-retro-2026-12-03.md))
+- [x] Epic 2: arrangørflyten. Det ekte KI-kallet er prøvd 3. desember, se fase C ([retrospektiv](implementation-artifacts/epic-2-retro-2026-12-03.md))
 - [x] Epic 3: geolåst rebus og poeng. Felttesten med GPS og prøving for hånd i live gjenstår ([retrospektiv](implementation-artifacts/epic-3-retro-2026-12-03.md))
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
@@ -15,7 +15,7 @@ Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](imp
 - [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 
-**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (52 bestått og 4 hoppet over med CAPTCHA på, hos Stian). Appen er lagt ut på Vercel, men kjører der i **demomodus**, fordi produksjonsbygget mangler `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (Stian, logg 990). Live er derfor ikke prøvd på Vercel, og heller ikke CAPTCHA i live.
+**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (52 bestått og 4 hoppet over med CAPTCHA på, hos Stian). Appen kjører i **live-modus** på Vercel fra bygget kl. 21:07 3. desember (Stian, logg 990). Robotsjekken virker på Vercel-adressen. Innlogging fra mobil og hele flyten på telefon er ikke prøvd ennå (fase B).
 
 ## Plan videre
 
@@ -23,8 +23,8 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
-| A | Supabase er ferdig. Vercel mangler Supabase-variablene | Stian | 1 t | Ingenting |
-| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A (variablene i Vercel) |
+| A | Nesten ferdig. Gjenstår: egen SMTP i Supabase og én innlogging på Vercel | Stian | 1 t | Ingenting |
+| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | A (SMTP, så innloggingslenkene ikke stopper) |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Nøkkelen er på plass. Testen med personer trenger live på Vercel (A) eller PC-en |
 | D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
@@ -39,8 +39,11 @@ Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-0
 - [x] `generate-trip` er lagt ut på nytt (Stian, versjon 8, identisk med `main`), og loggen har en «generate-trip forsøk»-linje med `"mock":true` (Kevin)
 - [x] Daglig Cron for `purge-media` kl. 03:00 UTC (Stian). Kjørt én gang for hånd av Kevin: svarte `ok: true` med riktig nøkkel fra Vault
 - [x] Appen er lagt ut på Vercel, og CAPTCHA (Turnstile) er bygget og slått på i Supabase (PR 65 og 66)
-- [ ] Stian: legge inn `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` i Vercel for Production, og bygge på nytt. Til det er gjort, kjører Vercel-adressen i demomodus (logg 990)
-- [ ] Sjekke på Vercel-adressen at appen er i live-modus (ingen DEMOMODUS-banner), at robotsjekken vises, og at en invitert arrangør kan logge inn
+- [x] `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` er lagt inn i Vercel for Production (Stian, 3. desember). Supabase-integrasjonen hadde bare lagt inn `SUPABASE_PUBLISHABLE_KEY` og `NEXT_PUBLIC_*`, som Vite ikke leser. Bygget fra kl. 21:07 har Supabase-URL, nøkkel og site key, og ingen hemmeligheter (logg 990)
+- [x] De hemmelige nøklene som Supabase-integrasjonen la inn i Vercel, er slettet (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*` og resten). Bare de tre `VITE_`-variablene er igjen (Stian, 3. desember)
+- [ ] Integrasjonen kunne ikke kobles fra, og kan legge nøklene inn igjen. Se over Environment Variables i Vercel av og til, og slett alt som ikke begynner med `VITE_`
+- [ ] Sjekke på Vercel-adressen at en invitert arrangør kan logge inn. Live-modus og robotsjekken er sjekket (3. desember). Stian fikk `over_email_send_rate_limit` etter noen få lenker, se SMTP under
+- [ ] Egen SMTP i Supabase (Authentication → SMTP Settings) før fase B. Den innebygde e-posttjenesten sender bare noen få e-poster i timen for hele prosjektet, og både innlogging fra telefoner og invitasjoner av testpersoner bruker den. Resend krever eget domene; uten domene går Gmail med app-passord eller Brevo med bekreftet avsender. Hev så grensen under Authentication → Rate Limits
 - [x] Site URL og redirect-URL peker på Vercel-adressen, og Kevin og Stian er arrangører. Testpersonene inviteres før fase C
 - [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
@@ -111,6 +114,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - Appen er lagt ut på Vercel, og CAPTCHA er slått på (Stian, PR 65 og 66)
 - Supabase-delen av fase A: `generate-trip` er lagt ut, den daglige slettingen er prøvd, URL-ene stemmer, arrangørene finnes og grensen for anonyme innlogginger er hevet
 - Claude-nøkkelen er satt i Supabase med 20 dollar i kreditt, og mock er slått av (Stian, PR 69)
+- Vercel kjører i live-modus, og de hemmelige nøklene er fjernet fra Vercel (Stian, PR 72 og denne)
 - Måling av suksesskriteriene i demo, ytelse og tilgjengelighet, tastatur og mikrotekst, protokollene for felttest og test med personer
 
 Eldre punkter står i git-historikken og i `.logs/`.
