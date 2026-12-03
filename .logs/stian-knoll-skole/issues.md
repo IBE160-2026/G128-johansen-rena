@@ -34,3 +34,7 @@
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — gammel redigeringsfane kan lagre etter publisering (utsatt i deferred-work.md)
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — live-sidene (Publiser, delingsside) har ingen komponenttester
 - [x] 2026-12-03 [pull-main-3-12](995-2026-12-03-17-32-44-pull-main-3-12.md) — les og kjør migrasjonene 202612030001–0003, slå på anonym innlogging, deploy generate-trip og kjør test:live (se docs/til-stian-2026-12-03.md) (løst 2026-12-03, live 51/51)
+- [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — Kevin må si ja til en minimal Epic 6 (bare Story 6.1)
+- [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar hvem som betaler for Claude-nøkkelen, og kostnadsgrensen
+- [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar antall dager før bilder slettes
+- [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar om UX og arkitektur er godkjent av begge, og hvem som eier Vercel-kontoen

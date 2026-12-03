@@ -135,5 +135,5 @@ Status 3. desember 2026. «I demo» betyr testet i demomodus uten database. Deta
 - [ ] Trinn B – Geolåst rebus og poeng: ferdig i demo. Å bli med med turkode (3.1) er bygget og består live-testen, men er ikke prøvd for hånd i live
 - [x] Trinn C – Sanntid, lag og bilder: ferdig i demo, og live-testene består mot Supabase (3. desember)
 - [x] Trinn D – Endringer underveis: ferdig i demo
-- [ ] Trinn E – Regenerering og KI-forslag: ikke startet
+- [ ] Trinn E – Regenerering og KI-forslag: ikke startet. Bare E.1 for én post (Story 6.1) bygges, etter deploy (besluttet 3. desember). E.2 for en dag og E.3 er utsatt arbeid
 - [ ] Fase 2 – Avslutning: nettlesertester, sensorstøtte og retrospektiv for Epic 4 og 5 er gjort. Suksesskriteriene er målt i demo. Målingene med personer, ekte KI og GPS, deploy og sluttkontroll gjenstår

@@ -176,3 +176,9 @@
 - source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
   summary: En gammel redigeringsfane (`/utkast/<slug>`) lagrer fortsatt endringer etter at turen er publisert i en annen fane.
   evidence: Review 2026-12-02 (Blind Hunter). `saveDraftChangesWith` filtrerer bare på id, og arrangøren har lov å endre en publisert tur (AD-13, Epic 5). Endringene går rett til deltakerne uten at fanen vet at turen er publisert. Henger sammen med AD-16 (Realtime), som er utsatt.
+- source_spec: `docs/arbeidsmote-2026-12-03.md`
+  summary: Story 6.2 (regenerere en dag eller en programpost) bygges ikke i V1.
+  evidence: Arbeidsmøtet 2026-12-03 (PRD §8 punkt 9) valgte en minimal Epic 6 med bare Story 6.1, bygget etter deploy og test på telefon. Tiden går til live-modus, deploy og målingene.
+- source_spec: `docs/arbeidsmote-2026-12-03.md`
+  summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
+  evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).

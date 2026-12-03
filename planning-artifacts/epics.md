@@ -506,7 +506,7 @@ slik at jeg slipper å lage konto (FR14).
 
 **Gitt** feil kode eller en tur som ikke er publisert
 **Når** jeg sender inn
-**Så** vises «Fant ikke turen. Sjekk koden og prøv igjen.» eller «Turen er ikke åpnet ennå.», og det jeg har skrevet, blir stående
+**Så** vises «Fant ikke turen. Sjekk koden og prøv igjen.» i begge tilfeller, så svaret ikke røper at turen finnes, og det jeg har skrevet, blir stående (endret i arbeidsmøtet 2026-12-03, PRD §8 punkt 13)
 
 **Gitt** to publiserte turer
 **Når** en deltaker på tur X leser data for tur Y med direkte API-kall

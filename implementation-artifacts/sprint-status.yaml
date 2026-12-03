@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-03-2026 18:30
+last_updated: 12-03-2026 18:45
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -46,18 +46,18 @@ development_status:
   1-6-deltakeren-ser-postene-på-kartet: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
-  2-1-arrangøren-logger-inn-med-magisk-lenke: review
+  epic-2: done
+  2-1-arrangøren-logger-inn-med-magisk-lenke: done
   2-2-arrangøren-beskriver-en-ny-tur: done
   2-3-utkast-genereres-med-mock-agenten: done
-  2-4-utkast-genereres-med-claude-i-edge-function: review
+  2-4-utkast-genereres-med-claude-i-edge-function: done
   2-5-arrangøren-redigerer-program-og-poster: done
   2-6-turen-får-tema: done
   2-7-arrangøren-publiserer-turen: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
-  3-1-deltakeren-blir-med-via-turkode: review
+  epic-3: done
+  3-1-deltakeren-blir-med-via-turkode: done
   3-2-poster-låses-opp-når-jeg-er-på-stedet: done
   3-3-posisjonssimulator-i-demo-modus: done
   3-4-deltakeren-sender-bilde-som-svar: done
@@ -79,6 +79,7 @@ development_status:
   5-4-deltakerne-ser-endringer-med-en-gang: done
   epic-5-retrospective: done
 
+  # Arbeidsmøtet 2026-12-03: bare 6.1 bygges, etter deploy og test på telefon. 6.2 og 6.3 er utsatt arbeid (deferred-work.md) og blir stående i backlog
   epic-6: backlog
   6-1-arrangøren-regenererer-én-post: backlog
   6-2-arrangøren-regenererer-en-dag-eller-en-programpost: backlog
@@ -104,17 +105,17 @@ action_items:
     action: "Fargetokens og temalister (Story 1.1 og 2.6) er antakelser i DESIGN.md.
       Gruppen skal vurdere fargene."
     owner: "Kevin og Stian"
-    status: open
+    status: done
   - epic: 4
     action: "Personvern for bilder (samtykke, lagringstid og sletting) må avklares
       før Story 4.4 (PRD §8.6)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
   - epic: 4
     action: "Testoppsett for sanntidsledertavle på eksamen må avgjøres før Story 4.3
       (PRD §8.4)."
     owner: "Kevin og Stian"
-    status: open
+    status: done
   - id: "epic-4-retro-item-5-rett-overskrivingen-i-demo-submit-skal-b"
     epic: 4
     action: "Rett overskrivingen i demo: submit skal bygge på de nyeste lagrede dataene
@@ -128,7 +129,7 @@ action_items:
       migrasjon, 4.3 og 4.4 mot Supabase), og avgjør personvern for bilder og testoppsett
       til eksamen (funn 4-C, 4-D, 4-F)."
     owner: "Kevin og Stian"
-    status: in-progress
+    status: done
     ref: "implementation-artifacts/epic-4-retro-2026-11-26.md"
   - id: "epic-4-retro-item-7-legg-nettlesertestene-inn-i-repoet-som-g"
     epic: 4

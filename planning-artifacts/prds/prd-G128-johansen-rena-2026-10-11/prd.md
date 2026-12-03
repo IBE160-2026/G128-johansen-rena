@@ -335,10 +335,23 @@ Agentflyten skal kunne kjøres med mock- eller stub-data når eksterne API-er ik
 
 7. *Juks med posisjon:* Gruppen aksepterer at posisjonen bare sjekkes i nettleseren. Arrangørens godkjenning er kontrollen (2026-10-28).
 
+**Besluttet i arbeidsmøtet (2026-12-03),** etter [agendaen](../../../docs/arbeidsmote-2026-12-03.md):
+
+4. *Sanntid på eksamen:* To faner i demo er den sikre veien. Er deploy klar, vises det også på to telefoner i live.
+6. *Personvern for bilder:* Deltakeren ser en samtykketekst når hen blir med, og bildene slettes automatisk 30 dager etter turen. Bildefunksjonen ble bygget før dette var avklart (Epic 4), og samtykke og sletting må bygges før ekte bilder lastes opp i live.
+8. *Eksamensdemo:* Appen vises live på telefoner for kjerneflyten, med demo som reserve. Deploy til Vercel (Story 7.4) og test på telefoner er derfor påkrevd. Stian eier Vercel-kontoen.
+9. *Epic 6:* Bare en minimal versjon bygges: Story 6.1 (nytt KI-forslag for én post i Utkast), etter deploy og test på telefon. Story 6.2 og 6.3 er utsatt arbeid.
+10. *Ekte KI:* Gruppen bruker én Claude-nøkkel med lav kostnadsgrense hos Anthropic, bare til måling (SM-2 og SM-6) og eksamen. Gruppen skaffer og betaler nøkkelen selv.
+11. *Registrering:* Bare inviterte arrangører kan registrere seg, og anonym innlogging får CAPTCHA før appen får en offentlig adresse.
+12. *Destinasjonen i live:* Den er skjult til arrangøren viser den, og ingen kan sende inn før det. Admin skal si tydelig at rebusen åpner når destinasjonen vises. I demo vises den med en gang.
+13. *Feil turkode:* Feil kode og en tur som ikke er publisert gir samme melding, så svaret ikke røper at turen finnes. Kriteriet i Story 3.1 er endret tilsvarende.
+14. *SM-5:* De 5 sekundene regnes fra godkjenningen er lagret, ikke fra trykket. Angrefristen på 5 s i godkjenningskortet er et bevisst valg i UX.
+15. *Sletting av publiserte turer:* Appen har ingen slik funksjon. En administrator sletter med dokumentert SQL.
+16. *Farger og temaer:* DESIGN.md er godkjent som den er.
+
 **Fortsatt åpent:**
 
-4. Hva er forventet testoppsett for sanntidsledertavle i eksamen, og hvilke mock-verdier er akseptable? *Utsatt. Avgjøres før sanntidstrinnet (trinn C).*
-6. *Personvern for bilder:* Bilder av deltakere er personopplysninger. Samtykke, lagringstid og sletting må avklares før bildefunksjonen (Epic 4) bygges.
+- Om UX og arkitektur er godkjent av begge
 
 ## 9. Assumsjonsindeks
 
