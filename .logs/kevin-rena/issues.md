@@ -157,7 +157,7 @@
 - [ ] 2026-12-03 [sanntid-live-maaling](938-2026-12-03-18-18-26-sanntid-live-maaling.md) — at turen hentes på nytt etter et brudd i sanntid, er ikke prøvd i nettleseren i live-modus
 - [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bygge samtykketekst når man blir med og automatisk sletting av bilder 30 dager etter turen før ekte bilder lastes opp i live (løst 2026-12-03, bygget i demo og live, [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md))
 - [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Admin skal si tydelig at rebusen åpner når destinasjonen vises (løst 2026-12-03, [admin-destinasjon-tekst](936-2026-12-03-18-30-28-admin-destinasjon-tekst.md))
-- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — dokumentere SQL for å slette en publisert tur
+- [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — dokumentere SQL for å slette en publisert tur (løst 2026-12-03, [sql-sletting-av-tur](934-2026-12-03-19-04-00-sql-sletting-av-tur.md))
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bare inviterte arrangører (slå av åpen registrering) og CAPTCHA på anonym innlogging før offentlig adresse
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Story 6.1 (nytt KI-forslag for én post i Utkast) etter deploy og test på telefon
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — ikke avklart: om UX og arkitektur er godkjent av begge (30 dager for bilder, nøkkelen ordner gruppen selv, og Stian eier Vercel, avklart samme dag)
@@ -165,3 +165,4 @@
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — purge-media er aldri kjørt: `SUPABASE_SERVICE_ROLE_KEY` i funksjonsmiljøet og Cron-SQL-en med pg_net og Vault er ikke prøvd
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — samtykketeksten sier at man kan slette egne bilder «under Bilder», men bildebevis på innsendinger kan ikke slettes av deltakeren. Vurder ordlyden
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — sperren for samtykket i live-skjemaet har ingen automatisk test (bør inn i testprotokollen for live)
+- [ ] 2026-12-03 [sql-sletting-av-tur](934-2026-12-03-19-04-00-sql-sletting-av-tur.md) — SQL-en for å slette en publisert tur er bare prøvd i PGlite, ikke kjørt mot Supabase
