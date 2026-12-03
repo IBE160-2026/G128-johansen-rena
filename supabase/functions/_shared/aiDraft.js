@@ -9,7 +9,7 @@ import { THEME_ACCENTS, THEME_ICONS, MAX_POINTS, MAX_TEAMS, validateTrip, valida
 /** Feilkoder som `callModel` kan kaste videre med `aiError(code)`. Andre feil blir AI_FAILED. */
 export const AI_ERROR_CODES = ['AI_REFUSED', 'AI_FAILED', 'AI_NOT_CONFIGURED']
 
-/** Så mange utkast kan hver bruker be om foreløpig (live). Samme tall som i migrasjonen 202611300001. */
+/** Så mange utkast kan hver bruker be om foreløpig (live). Samme tall som i migrasjonen 202612030001. */
 export const MAX_AI_DRAFTS_PER_USER = 10
 
 /**

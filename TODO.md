@@ -23,7 +23,7 @@ Oppdatert 30. november 2026. Detaljert status står i [sprint-status](implementa
 ### 1. Må gjøres nå
 
 - [x] Migrasjonene `202611290001`–`003` er lest (bekreftet 30. november)
-- [ ] Lese migrasjonen `202611300001_ai_generation_limit.sql` (grensen på 10 utkast)
+- [ ] Lese migrasjonen `202612030001_ai_generation_limit.sql` (grensen på 10 utkast)
 - [ ] Kjøre migrasjonen med `npx supabase db push` **før** funksjonen legges ut
 - [ ] Legge ut KI-funksjonen på nytt, så lengdegrensen og grensen på 10 utkast gjelder i Supabase: `npm run sync:edge` og `npx supabase functions deploy generate-trip`
 - [ ] Kjøre `npm run test:live`, som nå også prøver grensen

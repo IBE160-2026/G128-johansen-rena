@@ -1,4 +1,4 @@
--- Grense for KI-utkast (30.11): hver bruker kan be om høyst 10 utkast foreløpig, siden hvert kall til Claude koster
+-- Grense for KI-utkast (3.12): hver bruker kan be om høyst 10 utkast foreløpig, siden hvert kall til Claude koster
 -- penger og alle med e-post kan registrere seg. Edge Function generate-trip tar en plass før den kaller KI-en.
 -- Tallet må være likt MAX_AI_DRAFTS_PER_USER i src/lib/aiDraft.js (testes i tests/aiDraft.test.js).
 --

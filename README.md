@@ -39,7 +39,7 @@ I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonne
 
 Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av teksten slik den sendes. Etter en endring i reglene må funksjonen legges ut på nytt (steg 2) før den gjelder i Supabase.
 
-**Grense per bruker:** Hver bruker kan be om høyst 10 utkast, foreløpig totalt og uten nullstilling. Funksjonen tar en plass rett før den kaller KI-en (`claim_ai_generation`, migrasjon `202611300001_ai_generation_limit.sql`). Alle forespørsler som når KI-en, teller, også de som mislykkes etterpå og dem med mock. Ugyldige skjemaer, manglende oppsett og ny lagring av et utkast som alt er laget, teller ikke. Å slette et utkast gir ikke plassen tilbake.
+**Grense per bruker:** Hver bruker kan be om høyst 10 utkast, foreløpig totalt og uten nullstilling. Funksjonen tar en plass rett før den kaller KI-en (`claim_ai_generation`, migrasjon `202612030001_ai_generation_limit.sql`). Alle forespørsler som når KI-en, teller, også de som mislykkes etterpå og dem med mock. Ugyldige skjemaer, manglende oppsett og ny lagring av et utkast som alt er laget, teller ikke. Å slette et utkast gir ikke plassen tilbake.
 
 **Rekkefølge ved utlegging:** Kjør `npx supabase db push` **før** funksjonen legges ut. Uten migrasjonen kan funksjonen ikke sjekke grensen, og da lager den ingen utkast.
 

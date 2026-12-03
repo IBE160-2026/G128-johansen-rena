@@ -205,7 +205,7 @@ test('claimGeneration: bare et tydelig ja gir lov til å kalle KI-en', async () 
 })
 
 test('grensen i migrasjonen er den samme som i appen, og teksten sier ikke «prøv igjen»', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/202611300001_ai_generation_limit.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../supabase/migrations/202612030001_ai_generation_limit.sql', import.meta.url), 'utf8')
   assert.equal(Number(/v_max constant integer := (\d+);/.exec(sql)?.[1]), MAX_AI_DRAFTS_PER_USER)
   assert.equal(MAX_AI_DRAFTS_PER_USER, 10)
   assert.match(generateFailureText('LIMIT_REACHED'), /10 utkast/)

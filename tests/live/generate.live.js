@@ -78,7 +78,7 @@ describe('generate-trip og lagring av utkast', { skip }, () => {
     }
   })
 
-  // Migrasjon 202611300001. Egen bruker, så de andre testene ikke bruker av grensen.
+  // Migrasjon 202612030001. Egen bruker, så de andre testene ikke bruker av grensen.
   test('grensen for utkast: 10 plasser, så nei', async () => {
     const email = `grense-${run}@example.com`
     const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
