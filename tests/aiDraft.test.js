@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { TRIP_DRAFT_SCHEMA, aiError, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse, claimGeneration, MAX_AI_DRAFTS_PER_USER } from '../src/lib/aiDraft.js'
+import { TRIP_DRAFT_SCHEMA, aiError, attemptLogEntry, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse, claimGeneration, MAX_AI_DRAFTS_PER_USER } from '../src/lib/aiDraft.js'
 import { canRetryGenerate, generateFailureText } from '../src/lib/generate.js'
 import { readFileSync } from 'node:fs'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
@@ -75,12 +75,67 @@ test('ugyldig JSON og avkuttet svar (null) teller som feilet validering og gir n
 
 test('avslag gir AI_REFUSED uten nytt forsøk, og andre feil gir egne koder', async () => {
   const refused = fakeModel(aiError('AI_REFUSED'), claudeAnswer())
-  assert.deepEqual(await generateWithRetry(req(), refused.call, uuid), { ok: false, error: { code: 'AI_REFUSED' } })
+  assert.deepEqual(await generateWithRetry(req(), refused.call, uuid), { ok: false, error: { code: 'AI_REFUSED' }, attempts: 1 })
   assert.equal(refused.prompts.length, 1)
   const notConfigured = fakeModel(aiError('AI_NOT_CONFIGURED'))
-  assert.deepEqual(await generateWithRetry(req(), notConfigured.call, uuid), { ok: false, error: { code: 'AI_NOT_CONFIGURED' } })
+  assert.deepEqual(await generateWithRetry(req(), notConfigured.call, uuid), { ok: false, error: { code: 'AI_NOT_CONFIGURED' }, attempts: 1 })
   const unknown = fakeModel(new Error('nettverk'))
-  assert.deepEqual(await generateWithRetry(req(), unknown.call, uuid), { ok: false, error: { code: 'AI_FAILED' } })
+  assert.deepEqual(await generateWithRetry(req(), unknown.call, uuid), { ok: false, error: { code: 'AI_FAILED' }, attempts: 1 })
+})
+
+test('attempts: 1 ved godkjent første forsøk, 2 ved godkjent andre forsøk eller to avvisninger', async () => {
+  assert.equal((await generateWithRetry(req(), fakeModel(claudeAnswer()).call, uuid)).attempts, 1)
+  const second = await generateWithRetry(req(), fakeModel(null, claudeAnswer()).call, uuid)
+  assert.equal(second.ok, true)
+  assert.equal(second.attempts, 2)
+  const failed = await generateWithRetry(req(), fakeModel(null, null).call, uuid)
+  assert.equal(failed.error.code, 'VALIDATION_FAILED')
+  assert.equal(failed.attempts, 2)
+  assert.equal((await generateWithRetry(req({ destination: '' }), fakeModel().call, uuid)).attempts, 0)
+})
+
+test('KI-feil i andre forsøk gir feilkoden og attempts: 2', async () => {
+  const result = await generateWithRetry(req(), fakeModel(null, aiError('AI_REFUSED')).call, uuid)
+  assert.deepEqual(result, { ok: false, error: { code: 'AI_REFUSED' }, attempts: 2 })
+})
+
+test('for lang tekst avvises og gir nytt forsøk med feilen i prompten', async () => {
+  const long = claudeAnswer()
+  long.trip.description = 'x'.repeat(501)
+  long.teams[0].name = 'L'.repeat(81)
+  const model = fakeModel(long, claudeAnswer())
+  const result = await generateWithRetry(req(), model.call, uuid)
+  assert.equal(result.ok, true)
+  assert.equal(result.attempts, 2)
+  assert.match(model.prompts[1].user, /trip\.description: Teksten kan ha maks 500 tegn, men har 501\./)
+  assert.match(model.prompts[1].user, /teams\[0\]\.name: Teksten kan ha maks 80 tegn/)
+})
+
+test('for lang tekst også etter nytt forsøk gir VALIDATION_FAILED, og teksten kuttes ikke', async () => {
+  const long = claudeAnswer()
+  long.checkpoints[1].description = 'x'.repeat(1001)
+  const result = await generateWithRetry(req(), fakeModel(long, long).call, uuid)
+  assert.equal(result.error.code, 'VALIDATION_FAILED')
+  assert.equal(result.attempts, 2)
+  assert.deepEqual(result.error.issues.map((issue) => issue.path), ['checkpoints[1].description'])
+})
+
+test('tekst på grensen i kodepunkter (500 emoji) godtas', async () => {
+  const edge = claudeAnswer()
+  edge.trip.description = '🏔'.repeat(500)
+  const result = await generateWithRetry(req(), fakeModel(edge).call, uuid)
+  assert.equal(result.ok, true)
+  assert.equal(result.attempts, 1)
+})
+
+test('prompten har tekstgrensene', () => {
+  const { system } = buildPrompt(req())
+  assert.match(system, /trip\.name 2–120/)
+  assert.match(system, /trip\.description maks 500/)
+  assert.match(system, /trip\.announcement maks 500/)
+  assert.match(system, /programpost title maks 120 og description maks 1000/)
+  assert.match(system, /post title maks 120 og description maks 1000/)
+  assert.match(system, /lagnavn maks 80/)
 })
 
 test('ugyldig forespørsel gir INVALID_REQUEST, og modellen kalles ikke', async () => {
@@ -162,7 +217,7 @@ test('readClaudeResponse: ellers JSON-teksten fra tekstblokkene, andre blokker h
 
 test('readClaudeResponse kobles til generateWithRetry: avslag gir AI_REFUSED, avkuttet gir nytt forsøk', async () => {
   const refused = await generateWithRetry(req(), async () => readClaudeResponse({ stop_reason: 'refusal', content: [] }), uuid)
-  assert.deepEqual(refused, { ok: false, error: { code: 'AI_REFUSED' } })
+  assert.deepEqual(refused, { ok: false, error: { code: 'AI_REFUSED' }, attempts: 1 })
   const answers = [{ stop_reason: 'max_tokens', content: [] }, { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(claudeAnswer()) }] }]
   let calls = 0
   const result = await generateWithRetry(req(), async () => readClaudeResponse(answers[calls++]), uuid)
@@ -210,4 +265,27 @@ test('grensen i migrasjonen er den samme som i appen, og teksten sier ikke «pr�
   assert.equal(MAX_AI_DRAFTS_PER_USER, 10)
   assert.match(generateFailureText('LIMIT_REACHED'), /10 utkast/)
   assert.equal(canRetryGenerate('LIMIT_REACHED'), false)
+})
+
+test('attemptLogEntry: utfall, forsøk og kode, uten tekst fra turen', async () => {
+  const ok = await generateWithRetry(req(), fakeModel(null, claudeAnswer()).call, uuid)
+  assert.deepEqual(attemptLogEntry(ok, false), { outcome: 'ok', attempts: 2, mock: false })
+  const failed = await generateWithRetry(req(), fakeModel(null, null).call, uuid)
+  assert.deepEqual(attemptLogEntry(failed, true), { outcome: 'validation_failed', attempts: 2, code: 'VALIDATION_FAILED', mock: true })
+  const refused = await generateWithRetry(req(), fakeModel(aiError('AI_REFUSED')).call, uuid)
+  assert.deepEqual(attemptLogEntry(refused, false), { outcome: 'ai_error', attempts: 1, code: 'AI_REFUSED', mock: false })
+  const line = JSON.stringify(attemptLogEntry(ok, false))
+  assert.ok(!line.includes(req().description) && !line.includes('draft'), 'ingen tekst fra turen')
+  assert.ok(!line.includes(ok.draft.trip.name), 'turnavnet er ikke i linjen')
+  for (const entry of [ok, failed, refused].map((r) => attemptLogEntry(r, false))) {
+    assert.ok(Object.keys(entry).every((key) => ['outcome', 'attempts', 'code', 'mock'].includes(key)), Object.keys(entry).join())
+  }
+})
+
+test('mock med destinasjon på 200 tegn gir et gyldig utkast etter ett forsøk', async () => {
+  const r = req({ destination: 'B'.repeat(MAX_DESTINATION) })
+  const result = await generateWithRetry(r, fakeModel(() => claudeAnswer(r)).call, uuid)
+  assert.equal(result.ok, true)
+  assert.equal(result.attempts, 1)
+  assert.ok([...result.draft.trip.name].length <= 120) // mocken bruker prøveturens destinasjon, ikke forespørselens
 })

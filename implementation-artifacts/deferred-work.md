@@ -206,3 +206,6 @@
 - source_spec: `implementation-artifacts/spec-captcha-turnstile.md`
   summary: `src/components/Turnstile.jsx` og `src/hooks/useCaptcha.js` (lastefeil, `reset()`, opprydding ved unmount) har ingen test.
   evidence: Repoet har ikke oppsett for å teste React-komponenter. Prøves for hånd: blokker `challenges.cloudflare.com` og se meldingen, og send to ganger for å se at widgeten nullstilles.
+- source_spec: `implementation-artifacts/spec-ki-forsokslogg-og-tekstgrenser.md`
+  summary: Koblingen av logglinjen for SM-2 i generate-trip/index.ts (at linjen skrives én gang per kall som når KI-en, og at flagget mock stemmer) har ingen automatisk test.
+  evidence: Review 2026-12-03 (Verification Gap). Repoet har ikke noe testoppsett for Deno, og live-testen ser ikke loggene. attemptLogEntry er enhetstestet. Sjekkes for hånd etter utlegging (TODO.md).

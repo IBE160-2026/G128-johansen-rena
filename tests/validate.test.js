@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateTrip, THEME_ACCENTS, THEME_ICONS } from '../src/lib/validate.js'
+import { validateTrip, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS, draftTextIssues } from '../src/lib/validate.js'
+import { TRIP_TEXT_LIMITS } from '../src/lib/draftEdit.js'
 import { distanceMeters } from '../src/lib/geo.js'
 
 function validDraft() {
@@ -259,4 +260,49 @@ test('validateTrip med forespørsel: periode, lag og poster må stemme', async (
   assert.equal(vt(d, { ...periode, post_count: d.checkpoints.length + 1 }).ok, false)
   assert.deepEqual(vt(d), { ok: true })
   assert.deepEqual(vt(d, 'ikke en forespørsel'), { ok: true }) // ugyldig forespørsel hoppes over
+})
+
+test('draftTextIssues: gyldig tur og tekster på grensen gir ingen feil', () => {
+  assert.deepEqual(draftTextIssues(validDraft()), [])
+  const draft = validDraft()
+  draft.trip.description = '🏔'.repeat(500) // 500 kodepunkter, 1000 UTF-16-enheter
+  draft.trip.announcement = 'a'.repeat(500)
+  draft.trip.name = 'n'.repeat(120)
+  draft.teams[0].name = 'l'.repeat(80)
+  draft.checkpoints[0].description = 'd'.repeat(1000)
+  assert.deepEqual(draftTextIssues(draft), [])
+})
+
+test('draftTextIssues: beskrivelse på 501 tegn avvises', () => {
+  const draft = validDraft()
+  draft.trip.description = 'x'.repeat(501)
+  assert.deepEqual(draftTextIssues(draft), [{ path: 'trip.description', message: 'Teksten kan ha maks 500 tegn, men har 501.' }])
+})
+
+test('draftTextIssues: databasens grenser for lagnavn, titler og beskrivelser', () => {
+  const draft = validDraft()
+  draft.teams[0].name = 'l'.repeat(81)
+  draft.checkpoints[0].title = 't'.repeat(121)
+  draft.checkpoints[0].description = 'd'.repeat(1001)
+  draft.program_items[1].description = 'p'.repeat(1001)
+  draft.trip.announcement = 'a'.repeat(501)
+  assert.deepEqual(draftTextIssues(draft).map((issue) => issue.path).sort(), [
+    'checkpoints[0].description', 'checkpoints[0].title', 'program_items[1].description', 'teams[0].name', 'trip.announcement',
+  ])
+})
+
+test('draftTextIssues: feil format og manglende felt overlates til validateTrip', () => {
+  assert.deepEqual(draftTextIssues(null), [])
+  assert.deepEqual(draftTextIssues({ trip: 'x', program_items: [null, 3], checkpoints: {}, teams: [{ name: 5 }] }), [])
+})
+
+test('validateTrip er uendret: for lang tekst stopper ikke validateTrip', () => {
+  const draft = validDraft()
+  draft.trip.description = 'x'.repeat(501)
+  assert.deepEqual(validateTrip(draft), { ok: true })
+})
+
+test('TRIP_TEXT_LIMITS i Utkast bygger på TEXT_LIMITS med samme verdier som før', () => {
+  assert.deepEqual(TRIP_TEXT_LIMITS, { name: 120, description: 500, announcement: 500 })
+  assert.deepEqual(TRIP_TEXT_LIMITS, TEXT_LIMITS.trip)
 })

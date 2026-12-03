@@ -73,6 +73,6 @@ Avklart etterpå (Kevin, 3. desember):
 - Bilder slettes 30 dager etter turen.
 - Gruppen skaffer og betaler Claude-nøkkelen selv.
 - Stian eier Vercel-kontoen.
+- UX og arkitekturen er godkjent av begge (Kevin, 3. desember, etter møtet).
 
-Ikke avklart ennå:
-- Om UX og arkitektur er godkjent av begge
+Alle punktene er avklart.
