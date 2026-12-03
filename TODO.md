@@ -72,7 +72,8 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 
 ### Fase D: Story 6.1 (Kevin, Stian leser spesifikasjonen)
 
-- [ ] Story 6.1 med `bmad-build`: nytt KI-forslag for én post i Utkast. Spesifikasjonen kan skrives og godkjennes før fase B er ferdig, men byggingen venter til appen er prøvd på telefon (beslutning i arbeidsmøtet)
+- [x] Spesifikasjonen for Story 6.1 er skrevet, gjennomgått av en reviewer (23 funn rettet) og godkjent av Kevin ([spec](implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md), `ready-for-dev`). Den har egen grense på 30 forslag per bruker, og migrasjonen må leses av Stian
+- [ ] Bygge Story 6.1 med `bmad-build` fra spesifikasjonen, etter at appen er prøvd på telefon (beslutning i arbeidsmøtet)
 - [ ] Prøve den med ekte KI (fase C)
 
 ### Fase E: avslutning og levering (begge)
