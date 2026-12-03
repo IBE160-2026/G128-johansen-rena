@@ -79,6 +79,18 @@ describe('utseende på mobil (390 px)', () => {
     }
   })
 
+  step('kartet: postmarkørene ligger ikke oppå hverandre', async () => {
+    await page.goto('/t/provetur/kart')
+    const gaps = await page.waitFor(() => {
+      const boxes = [...document.querySelectorAll('.post-marker')].map((m) => m.getBoundingClientRect())
+      if (boxes.length < 2) return false
+      const out = []
+      boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => out.push(Math.round(Math.hypot(a.x - b.x, a.y - b.y)))))
+      return out
+    }, [], { message: 'markørene på kartet' })
+    assert.ok(Math.min(...gaps) >= 47, `minste avstand mellom markørsentre er ${Math.min(...gaps)} px`)
+  })
+
   step('overskriftene hopper ikke over nivåer, og hver side har ett hovedområde', async () => {
     const check = () => page.run(() => {
       const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.getClientRects().length).map((h) => Number(h.tagName[1]))
