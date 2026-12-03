@@ -1,6 +1,6 @@
 # Til Stian, 3. desember (kveld)
 
-Fra Kevin. Takk for deploy og `purge-media`. Her er det som er merget i kveld, og det jeg trenger fra deg.
+Fra Kevin. Takk for oppskriften for deploy (Story 7.4) og for `purge-media`. Her er det som er merget i kveld, og det jeg trenger fra deg.
 
 ## Det du må gjøre
 
@@ -40,4 +40,4 @@ Fra Kevin. Takk for deploy og `purge-media`. Her er det som er merget i kveld, o
 
 ## Neste
 
-Når punkt 1–3 er gjort: test appen sammen på telefoner på Vercel-adressen (testprotokollen i SENSOR.md, VoiceOver og gjerne felttesten med GPS). Story 6.1 tar vi etter det.
+Når punkt 1–3 er gjort og appen er lagt ut på Vercel (de åpne punktene i loggen din for 7.4: import, variabler, Site URL og invitasjoner): test appen sammen på telefoner på Vercel-adressen (testprotokollen i SENSOR.md, VoiceOver og gjerne felttesten med GPS). Story 6.1 tar vi etter det.
