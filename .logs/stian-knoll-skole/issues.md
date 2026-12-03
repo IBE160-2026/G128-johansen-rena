@@ -41,7 +41,11 @@
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — Vercel-import med de to `VITE_`-variablene bare for Production (Stian, README)
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — etter deploy: Site URL og redirect-URL i Supabase, inviter arrangører, Sjekk-lista på to mobiler
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — CAPTCHA på anonym innlogging (egen story) før adressen deles utenfor gruppen
-- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — prøv om en anonym bruker kan bli arrangør med `updateUser({ email })` (utsatt i deferred-work.md)
+- [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — prøv om en anonym bruker kan bli arrangør med `updateUser({ email })` (utsatt i deferred-work.md) (live-forsøket 2026-12-03 ga uavklart, se [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md))
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — hev grensen på 30 anonyme innlogginger i timen per IP før eksamen (Authentication → Rate Limits)
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — sanntidstesten «innen 5 s» har feilet sporadisk to ganger
 - [ ] 2026-12-03 [purge-media-live](992-2026-12-03-19-05-00-purge-media-live.md) — daglig kjøring av purge-media: Cron, Vault (`purge_media_token`) og `pg_net`, og Cron-jobben fra README
+- [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — slå på CAPTCHA: widget i Cloudflare, hemmelig nøkkel i Supabase, `VITE_TURNSTILE_SITE_KEY` i Vercel (Production) og ny deploy (Stian, README)
+- [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — kjør `npm run test:live` med CAPTCHA på (prøver også at `/verify` ikke krever CAPTCHA)
+- [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — `updateUser`-risikoen: prøv for hånd med en ekte e-postadresse
+- [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — ingen automatisk test av tokenveien skjema → Supabase og av Turnstile-komponenten; sjekk for hånd på Vercel fra mobil
