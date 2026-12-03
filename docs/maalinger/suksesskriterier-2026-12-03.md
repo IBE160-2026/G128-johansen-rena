@@ -75,6 +75,8 @@ Tallene har en usikkerhet på omtrent 10 ms.
 
 ## Det som gjenstår for Story 7.3
 
+Protokollene ligger i [felttest-gps.md](../testprotokoller/felttest-gps.md) (SM-4) og [testpersoner.md](../testprotokoller/testpersoner.md) (SM-1, NFR9, SM-2 og SM-6).
+
 - SM-1 med 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9).
 - SM-2 og SM-6 med ekte KI på de samme turene.
 - SM-4 felttest med GPS, etter deploy.

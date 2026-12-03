@@ -43,7 +43,8 @@ Hvis tiden strekker til:
 
 - **Testprotokollen i SENSOR.md** på PC og mobil (Story 7.1). Telefonen kan åpne appen fra PC-en med `npm run dev -- --host`.
 - **VoiceOver** på iPhone gjennom deltakerflyten (Story 7.2).
-- **Testpersoner:** Hvem kan lage en tur uten hjelp (NFR9)? Hvem lager de 2–3 turene til SM-1?
+- **Testpersoner:** Hvem kan lage en tur uten hjelp (NFR9)? Hvem lager de 2–3 turene til SM-1? Se [protokollen](testprotokoller/testpersoner.md).
+- **Felttest med GPS:** Når og hvor? Den krever live på en https-adresse. Se [protokollen](testprotokoller/felttest-gps.md).
 
 ## 4. Fordeling fram mot levering
 
