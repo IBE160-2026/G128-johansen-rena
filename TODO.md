@@ -100,7 +100,8 @@ Ikke avklart: om UX og arkitektur er godkjent av begge (se Status øverst).
 - [ ] Story 7.3, resten: SM-1 med 2–3 personer og én uten teknisk bakgrunn, SM-2 og SM-6 med ekte KI, felttest med GPS (SM-4) og ferdigstille README. SM-5 består live-testen (godkjenning etter 478 ms). Protokoller: [felttest med GPS](docs/testprotokoller/felttest-gps.md) og [test med personer](docs/testprotokoller/testpersoner.md)
 - [x] `generate-trip` logger om utkastet lyktes på første eller andre forsøk (PR #61). Må legges ut på nytt før SM-2 måles
 - [ ] Story 6.1, etter deploy og test på telefon
-- [ ] Retrospektiv for Epic 2, 3, 6 og 7
+- [x] Retrospektiv for Epic 2 og 3 ([Epic 2](implementation-artifacts/epic-2-retro-2026-12-03.md), [Epic 3](implementation-artifacts/epic-3-retro-2026-12-03.md)): begge accepted-with-open-items, med 10 tiltak i sprint-status
+- [ ] Retrospektiv for Epic 6 og 7
 - [ ] Oppdatere SENSOR.md med endelig status og testtall, og kjøre alt fra en ren klon
 
 ## Slik jobber vi med en story
