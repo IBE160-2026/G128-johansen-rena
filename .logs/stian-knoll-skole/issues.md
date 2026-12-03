@@ -54,3 +54,4 @@
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — prøv en stor bestilling med ekte KI (16 000 tokens og 60 s per kall kan være for lite)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — mål hva et utkast koster (tokenbruk i logglinjen eller Usage i Anthropic Console)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — slett Claude-nøkkelen eller la den utløpe etter eksamen
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — Vercel-bygget kjører i demo-modus: `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` mangler for Production. Legg dem inn og bygg på nytt; prøv så KI-utkast og CAPTCHA på Vercel
