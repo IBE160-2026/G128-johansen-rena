@@ -58,7 +58,7 @@ Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen ute
 
 ### Fase C: ekte KI og test med personer (begge)
 
-- [ ] Skaffe én Claude-nøkkel med lav kostnadsgrense (gruppen ordner det selv), og sette den som Supabase-secret. Fjern `GENERATE_TRIP_MOCK`
+- [x] Claude-nøkkelen er satt som Supabase-secret (3. desember): eget workspace hos Anthropic, 20 dollar i kreditt uten automatisk påfylling. `GENERATE_TRIP_MOCK` er fjernet, og `generate-trip` er lagt ut på nytt
 - [ ] Prøve det ekte kallet og en stor bestilling (lang tur, mange poster). 16 000 tokens og 60 s per kall kan være for lite
 - [ ] Sjekke én logglinje med `"mock":false`
 - [ ] Test med 2–3 personer etter [protokollen](docs/testprotokoller/testpersoner.md): SM-1, NFR9, SM-2 (fra loggen) og SM-6

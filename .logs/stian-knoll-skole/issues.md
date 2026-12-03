@@ -16,7 +16,7 @@
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — lag nytt Supabase-prosjekt og legg URL og publishable key i lokal `.env` (løst 2026-11-29)
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — installer Supabase CLI og kjør `supabase login` (løst 2026-11-29)
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.1 og 2.4 (Supabase-delene i Epic 2) (2.1 løst 2026-11-29; 2.4 står i nytt punkt)
-- [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — skaff Anthropic-nøkkel for å prøve det ekte Claude-kallet i 2.4
+- [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — skaff Anthropic-nøkkel for å prøve det ekte Claude-kallet i 2.4 (løst 2026-12-03, [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md))
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — test innloggingen med magisk lenke for hånd i nettleseren, også med en utløpt eller brukt lenke (løst 2026-11-29 for vanlig innlogging; utløpt lenke står i nytt punkt)
 - [x] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — bygg Story 2.4 (Claude i Edge Function, `program_items`, `checkpoints` og `teams`) (løst 2026-11-29, commit 27c52e0; det ekte Claude-kallet står i punktet om nøkkel)
 - [ ] 2026-11-29 [supabase-epic-2-oppstart](997-2026-11-29-18-10-51-supabase-epic-2-oppstart.md) — `service_role` får ikke rettigheter til tabeller fra senere migrasjoner; gjenta grant ved nye tabeller
@@ -35,7 +35,7 @@
 - [ ] 2026-12-02 [story-2-7-live-publisering](996-2026-12-02-18-37-35-story-2-7-live-publisering.md) — live-sidene (Publiser, delingsside) har ingen komponenttester
 - [x] 2026-12-03 [pull-main-3-12](995-2026-12-03-17-32-44-pull-main-3-12.md) — les og kjør migrasjonene 202612030001–0003, slå på anonym innlogging, deploy generate-trip og kjør test:live (se docs/til-stian-2026-12-03.md) (løst 2026-12-03, live 51/51)
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — Kevin må si ja til en minimal Epic 6 (bare Story 6.1)
-- [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar hvem som betaler for Claude-nøkkelen, og kostnadsgrensen
+- [x] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar hvem som betaler for Claude-nøkkelen, og kostnadsgrensen (løst 2026-12-03: gruppen betaler, 20 dollar forhåndskjøpt uten automatisk påfylling, [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md))
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar antall dager før bilder slettes
 - [ ] 2026-12-03 [beslutninger-3-12](994-2026-12-03-17-52-25-beslutninger-3-12.md) — avklar om UX og arkitektur er godkjent av begge, og hvem som eier Vercel-kontoen
 - [ ] 2026-12-03 [story-7-4-live-oppsett-og-deploy](993-2026-12-03-18-36-50-story-7-4-live-oppsett-og-deploy.md) — Vercel-import med de to `VITE_`-variablene bare for Production (Stian, README)
@@ -50,3 +50,7 @@
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — `updateUser`-risikoen: prøv for hånd med en ekte e-postadresse
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — ingen automatisk test av tokenveien skjema → Supabase og av Turnstile-komponenten; sjekk for hånd på Vercel fra mobil
 - [ ] 2026-12-03 [captcha-turnstile](991-2026-12-03-19-50-15-captcha-turnstile.md) — prøv fra mobil på Vercel-adressen med CAPTCHA på: arrangør får lenke, deltaker blir med
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — sjekk én logglinje `generate-trip forsøk` med `"mock":false` i Supabase
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — prøv en stor bestilling med ekte KI (16 000 tokens og 60 s per kall kan være for lite)
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — mål hva et utkast koster (tokenbruk i logglinjen eller Usage i Anthropic Console)
+- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — slett Claude-nøkkelen eller la den utløpe etter eksamen
