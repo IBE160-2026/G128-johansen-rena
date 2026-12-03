@@ -185,6 +185,18 @@ async function connect(target, session) {
     await sleep(50)
   }
 
+  const KEYS = { Tab: { code: 'Tab', vk: 9 }, Enter: { code: 'Enter', vk: 13, text: '\r' }, Escape: { code: 'Escape', vk: 27 }, ' ': { code: 'Space', vk: 32, text: ' ' } }
+
+  /** Trykker en tast slik tastaturet gjør det: Tab, Enter, Escape eller mellomrom. `shift` gir Shift+tast. */
+  page.press = async (key, { shift = false } = {}) => {
+    const spec = KEYS[key]
+    if (!spec) throw new Error(`Ukjent tast: ${key}`)
+    const base = { key, code: spec.code, windowsVirtualKeyCode: spec.vk, nativeVirtualKeyCode: spec.vk, modifiers: shift ? 8 : 0 }
+    await send('Input.dispatchKeyEvent', { ...base, type: spec.text ? 'keyDown' : 'rawKeyDown', ...(spec.text ? { text: spec.text } : {}) })
+    await send('Input.dispatchKeyEvent', { ...base, type: 'keyUp' })
+    await sleep(40)
+  }
+
   /** Fyller et felt slik React oppfatter det. */
   page.fill = async (selector, value) => {
     await page.waitFor((s) => document.querySelector(s), [selector], { message: `feltet ${selector}` })

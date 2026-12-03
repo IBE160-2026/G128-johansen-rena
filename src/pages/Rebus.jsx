@@ -8,6 +8,7 @@ import PostMap from '../components/PostMap.jsx'
 import usePosition from '../hooks/usePosition.js'
 import PositionSimulator from '../components/PositionSimulator.jsx'
 import { normalizePosition, resolvePosition, shouldTrackReal } from '../lib/geo.js'
+import Dialog from '../components/Dialog.jsx'
 
 export default function Rebus() {
   const { data, own, submit, setError, demoMode, changes } = useTrip()
@@ -94,9 +95,9 @@ export default function Rebus() {
       })}</div>
       {!shown.length && <div className="empty-state">Ingen poster lagt inn ennå.</div>}
     </section>
-    {selected && <div className="modal-backdrop" onClick={closeSubmission}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="task-title" onClick={(e) => e.stopPropagation()}><button className="modal-close" aria-label="Lukk" disabled={busy} onClick={closeSubmission}>×</button><span className="eyebrow">{selected.points} POENG</span><h2 id="task-title">{selected.title}</h2><p className="muted">{selected.description}</p>
+    {selected && <Dialog aria-labelledby="task-title" onClose={closeSubmission} canClose={!busy}><button className="modal-close" aria-label="Lukk" disabled={busy} onClick={closeSubmission}>×</button><span className="eyebrow">{selected.points} POENG</span><h2 id="task-title">{selected.title}</h2><p className="muted">{selected.description}</p>
       {sent ? <div className="form-stack"><div className="notice success" role="status">✓ {SENT_MESSAGE}</div><span className="status pending">⏳ Venter på godkjenning</span><button type="button" className="button primary full" onClick={closeSubmission}>Lukk</button></div> : <form onSubmit={send} className="form-stack"><p className="photo-instruction">Ta et bilde av at laget har fullført oppgaven, og skriv et kort notat. Arrangøren må godkjenne før laget får poeng.</p>{preview && <img className="submission-preview" src={preview} alt="Forhåndsvisning av bildebeviset"/>}<div className="photo-picker"><label className="button outline"><input type="file" accept="image/*" capture="environment" disabled={busy} onChange={(e) => { pickPhoto(e.target.files?.[0] ?? null); e.target.value = '' }}/>📷 Ta bilde</label><label className="button outline"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { pickPhoto(e.target.files?.[0] ?? null); e.target.value = '' }}/>▧ Velg bilde</label></div>{photo && <p className="photo-filename">✓ {photo.name}</p>}
         <label htmlFor="submission-note">Notat</label><textarea id="submission-note" rows={3} maxLength={NOTE_MAX} value={note} disabled={busy} placeholder="Hva gjorde dere?" aria-describedby="submission-note-hint" onChange={(e) => { setNote(e.target.value); setSubmissionError('') }}/><p id="submission-note-hint" className="micro">{note.trim() && validateNote(note) ? validateNote(note) : `${note.trim().length}/${NOTE_MAX} tegn`}</p>
-        {submissionError && <div className="notice danger" role="alert">{submissionError}</div>}<p className="micro">JPG, PNG eller WebP, maks 15 MB. Bildet komprimeres før det sendes.</p><button className="button primary full" disabled={!canSendSubmission({ photo, note, busy })}>{busy ? <><span className="btn-spinner" aria-hidden="true"/> Sender …</> : 'Send til godkjenning →'}</button></form>}</div></div>}
+        {submissionError && <div className="notice danger" role="alert">{submissionError}</div>}<p className="micro">JPG, PNG eller WebP, maks 15 MB. Bildet komprimeres før det sendes.</p><button className="button primary full" disabled={!canSendSubmission({ photo, note, busy })}>{busy ? <><span className="btn-spinner" aria-hidden="true"/> Sender …</> : 'Send til godkjenning →'}</button></form>}</Dialog>}
   </div>
 }

@@ -15,6 +15,8 @@ Du trenger Node 22 eller nyere og Google Chrome (eller Chromium). Finner testen 
 | `endringer.e2e.js` | Epic 4 og 5 med to faner, og at en treg innsending ikke overskriver andre endringer |
 | `publisering.e2e.js` | Story 2.7: utkast, publisering, deling, spilling og tilbakestilling |
 | `utseende.e2e.js` | Trykkflater på minst 48 px, ingen sidelengs rulling, tidslinjen og radene på ledertavlen |
+| `tastatur.e2e.js` | Bare tastatur: Tab når alt som kan trykkes og viser fokus, vinduer tar fokus, holder det inni og lukkes med Escape |
+| `tekst.e2e.js` | Mikrotekst: ingen tekniske ord eller engelsk, og ikke utropstegn på alt (Voice and Tone) |
 
 ## Slik virker de
 

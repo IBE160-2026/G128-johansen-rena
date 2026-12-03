@@ -160,7 +160,7 @@ Se del 3, [tests/](tests/), [e2e/](e2e/), reviewloggene i spesifikasjonene og re
 
 ### Design og brukeropplevelse
 
-[DESIGN.md og EXPERIENCE.md](planning-artifacts/ux-designs/) beskriver utseende, flyter og tilstander. [e2e/utseende.e2e.js](e2e/utseende.e2e.js) måler på 390 px at trykkflatene er minst 48 px, at sidene ikke kan rulles sidelengs, at overskriftene ikke hopper over nivåer og at hver side har ett hovedområde. Lighthouse-målinger av ytelse og tilgjengelighet 3. desember står i [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md). De automatiske kontrollene finner bare en del av feilene, og en gjennomgang med skjermleser og tastatur (resten av Story 7.2) er ikke gjort.
+[DESIGN.md og EXPERIENCE.md](planning-artifacts/ux-designs/) beskriver utseende, flyter og tilstander. [e2e/utseende.e2e.js](e2e/utseende.e2e.js) måler på 390 px at trykkflatene er minst 48 px, at sidene ikke kan rulles sidelengs, at overskriftene ikke hopper over nivåer og at hver side har ett hovedområde. Lighthouse-målinger av ytelse og tilgjengelighet 3. desember står i [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md). De automatiske kontrollene finner bare en del av feilene, og en gjennomgang med skjermleser (resten av Story 7.2) er ikke gjort. [e2e/tastatur.e2e.js](e2e/tastatur.e2e.js) prøver bare tastatur (Tab, fokusmarkering, vinduer og Escape), og [e2e/tekst.e2e.js](e2e/tekst.e2e.js) leter etter tekniske ord og for mange utropstegn i mikroteksten.
 
 ### Kodekvalitet og arkitektur
 
