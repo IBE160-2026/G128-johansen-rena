@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { TRIP_DRAFT_SCHEMA, aiError, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse } from '../src/lib/aiDraft.js'
+import { TRIP_DRAFT_SCHEMA, aiError, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse, claimGeneration, MAX_AI_DRAFTS_PER_USER } from '../src/lib/aiDraft.js'
+import { canRetryGenerate, generateFailureText } from '../src/lib/generate.js'
+import { readFileSync } from 'node:fs'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
 import { THEME_ACCENTS, THEME_ICONS, validateTrip, MAX_DESCRIPTION, MAX_DESTINATION, validateTripRequest } from '../src/lib/validate.js'
 import { seedDraft } from '../src/data/demo.js'
@@ -186,4 +188,26 @@ test('for lang destinasjon eller beskrivelse avvises før modellen kalles', asyn
   }
   assert.equal(validateTripRequest({ ...base, destination: 'B'.repeat(MAX_DESTINATION) }).ok, true)
   assert.equal(validateTripRequest({ ...base, description: 'x'.repeat(MAX_DESCRIPTION) }).ok, true)
+})
+
+test('claimGeneration: bare et tydelig ja gir lov til å kalle KI-en', async () => {
+  const client = (answer) => ({ rpc: async (name) => { assert.equal(name, 'claim_ai_generation'); if (answer instanceof Error) throw answer; return answer } })
+  assert.deepEqual(await claimGeneration(client({ data: true, error: null })), { ok: true })
+  for (const data of [false, null, undefined, 'true', 1]) {
+    assert.deepEqual(await claimGeneration(client({ data, error: null })), { ok: false, code: 'LIMIT_REACHED' }, String(data))
+  }
+  // kan ikke grensen sjekkes (for eksempel fordi migrasjonen mangler), kalles KI-en ikke
+  for (const failing of [client({ data: true, error: { message: 'function does not exist' } }), client(new Error('nett'))]) {
+    const result = await claimGeneration(failing)
+    assert.equal(result.ok, false)
+    assert.equal(result.code, 'AI_FAILED')
+  }
+})
+
+test('grensen i migrasjonen er den samme som i appen, og teksten sier ikke «prøv igjen»', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/202612030001_ai_generation_limit.sql', import.meta.url), 'utf8')
+  assert.equal(Number(/v_max constant integer := (\d+);/.exec(sql)?.[1]), MAX_AI_DRAFTS_PER_USER)
+  assert.equal(MAX_AI_DRAFTS_PER_USER, 10)
+  assert.match(generateFailureText('LIMIT_REACHED'), /10 utkast/)
+  assert.equal(canRetryGenerate('LIMIT_REACHED'), false)
 })

@@ -8,7 +8,7 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 
 - Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
 - **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Kode for å kalle en ekte språkmodell finnes for live-modus, men **det ekte kallet er aldri prøvd**, siden gruppen ikke har noen API-nøkkel ennå.
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock) og redigering av utkastet, men ikke publisering. Se del 4.
+- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock), redigering av utkastet og publisering med turkode. Deltakerne kan ikke bli med via en egen flyt ennå. Se del 4.
 - I demomodus lagres alt du gjør, bare i nettleseren din.
 
 ## 1. Start appen
@@ -67,11 +67,11 @@ npm run build       # produksjonsbygg
 npm run test:e2e    # nettlesertester i headless Chrome
 ```
 
-Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge sesjonsloggen og [pull request 35](https://github.com/IBE160-2026/G128-johansen-rena/pull/35) besto 22 av 22 live-tester 29. november.
+Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot Supabase. Den hoppes over uten gruppens nøkler, så du trenger den ikke. Ifølge [pull request 37](https://github.com/IBE160-2026/G128-johansen-rena/pull/37) besto 32 av 32 live-tester 2. desember. Det er før grensen på 10 utkast kom til.
 
 `npm run test:e2e` krever i tillegg Google Chrome eller Chromium. Finner testen ikke programmet, setter du `CHROME_PATH`. Nettlesertestene er bare kjørt på macOS. Les [e2e/README.md](e2e/README.md) for hva de dekker.
 
-30. november 2026 besto 896 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
+30. november 2026 besto 914 enhetstester og alle 42 stegene i nettlesertestene i en ny klon av repoet på en av gruppens maskiner, og bygget gikk gjennom. Nettlesertestene kan feile av og til uten at appen har en feil. Se «Kjente forbehold» i [e2e/README.md](e2e/README.md). Bygget varsler om én JavaScript-fil over 500 kB.
 
 **Automatiske kontroller av utkast fra KI.** `validateTrip` i [src/lib/validate.js](src/lib/validate.js) avviser blant annet utkast der påkrevde felt mangler, en post ligger utenfor turens område, en programpost ligger utenfor perioden, en dag mangler program, eller antall lag og poster ikke stemmer med bestillingen. Se [tests/validate.test.js](tests/validate.test.js) og [tests/mockAgent.test.js](tests/mockAgent.test.js). I live-modus kjører KI-funksjonen den samme kontrollen og ber om ett nytt forsøk med feilene hvis utkastet avvises. Se [aiDraft.js](src/lib/aiDraft.js), [funksjonen generate-trip](supabase/functions/generate-trip/index.ts) og [tests/aiDraft.test.js](tests/aiDraft.test.js). Kontrollene er hittil bare brukt på prøveturen, mock-KI-en og falske svar i testene, ikke på svar fra en ekte språkmodell.
 
@@ -89,11 +89,12 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus. Status `review` |
 | Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. Status `review` |
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
-| Publisering i live-modus og bli med med turkode og navn (Story 3.1) | Ikke ferdig |
+| Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
+| Bli med med turkode og navn (Story 3.1) | Ikke ferdig. Skjemaet fra malen finnes, men flyten er ikke gjennomgått, og koden må skrives med store bokstaver |
 | Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
 | Samlet sluttkontroll, måling av suksesskriterier og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 
-«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november at live-testene besto, og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
+«Ferdig i demo» betyr testet i nettleseren uten database. For live-delene oppgir pull requestene fra 29. november og 2. desember at live-testene besto (32 av 32 sist), og at innlogging, ny tur og redigering er prøvd for hånd i nettleseren. Publisering og delingssiden i live er ikke prøvd for hånd ennå. Sanntid, innsendinger, poeng og bilder i live-modus er ikke prøvd. Oppsettet står i [README](README.md) og [docs/app-oppsett.md](docs/app-oppsett.md).
 
 Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.yaml).
 
@@ -102,7 +103,7 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
-- I live-modus er det ingen grense for hvor mange utkast en innlogget bruker kan be om. Det må på plass før en ekte API-nøkkel tas i bruk.
+- I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Grensen er testet i en lokal testdatabase, ikke i gruppens Supabase-prosjekt ennå.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
 - Samtykke, lagringstid og sletting av bilder av deltakere er ikke avklart.

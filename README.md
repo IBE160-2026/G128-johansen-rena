@@ -33,11 +33,17 @@ I live-modus lager «Ny tur» på Mine turer et utkast med Claude (`claude-sonne
 
 1. **Migrasjon:** `npx supabase db push` (kjører `202611290003_story_2_4_draft_delete.sql`, som lar arrangøren slette sin egen tur mens den er et utkast).
 2. **Utlegging:** `npm run sync:edge` (kopierer de rene filene til `supabase/functions/_shared/`) og deretter `npx supabase functions deploy generate-trip`. `verify_jwt` er slått av i `supabase/config.toml`, fordi funksjonen sjekker innloggingen selv.
-3. **Nøkkel:** Ikke legg inn en ekte nøkkel før det finnes en grense for hvor mange utkast hver bruker kan be om. Deretter: `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>`. Nøkkelen settes bare som Supabase-secret, har aldri `VITE_`-prefiks og står aldri i repoet eller i `.env.example`. `grep -rI "ANTHROPIC" dist/` skal ikke gi treff.
+3. **Nøkkel:** Legg inn en ekte nøkkel først når grensen under er på plass i Supabase: `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>`. Nøkkelen settes bare som Supabase-secret, har aldri `VITE_`-prefiks og står aldri i repoet eller i `.env.example`. `grep -rI "ANTHROPIC" dist/` skal ikke gi treff.
 4. **Uten nøkkel:** `npx supabase secrets set GENERATE_TRIP_MOCK=1` får funksjonen til å bruke mock-agenten (prøveturen) i stedet for Claude, med samme validering og svarform. Klienten kan ikke slå dette på. Uten nøkkel og uten mock svarer funksjonen `AI_NOT_CONFIGURED`. Fjern det med `npx supabase secrets unset GENERATE_TRIP_MOCK`.
 5. **Live-test:** `npm run test:live` kjører også `tests/live/generate.live.js` (avviser kall uten innlogging og fra anonym bruker, lagrer et utkast og rydder opp etter en feilet innsetting). Sett `GENERATE_TRIP_MOCK=1` i `.env` lokalt når secret-en er satt, så kjøres også mock-genereringen.
 
 Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av teksten slik den sendes. Etter en endring i reglene må funksjonen legges ut på nytt (steg 2) før den gjelder i Supabase.
+
+**Grense per bruker:** Hver bruker kan be om høyst 10 utkast, foreløpig totalt og uten nullstilling. Funksjonen tar en plass rett før den kaller KI-en (`claim_ai_generation`, migrasjon `202612030001_ai_generation_limit.sql`). Alle forespørsler som når KI-en, teller, også de som mislykkes etterpå og dem med mock. Ugyldige skjemaer, manglende oppsett og ny lagring av et utkast som alt er laget, teller ikke. Å slette et utkast gir ikke plassen tilbake.
+
+**Rekkefølge ved utlegging:** Kjør `npx supabase db push` **før** funksjonen legges ut. Uten migrasjonen kan funksjonen ikke sjekke grensen, og da lager den ingen utkast.
+
+En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>';`. Grensen gjelder per konto. Så lenge alle kan registrere seg med e-post, kan en ny adresse gi 10 nye utkast. Før en offentlig lansering bør registreringen begrenses, og det bør settes en kostnadsgrense hos Anthropic.
 
 **Utsatt:** Å bli med med kode (Story 3.1). Publisering i live: se Story 2.7 under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
