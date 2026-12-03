@@ -123,7 +123,10 @@
 - [ ] 2026-11-30 [grense-10-utkast](956-2026-11-30-20-03-47-grense-10-utkast.md) — lese migrasjonen 202611300001, og kjøre `npx supabase db push` FØR generate-trip legges ut på nytt (ellers lager funksjonen ingen utkast)
 - [ ] 2026-11-30 [grense-10-utkast](956-2026-11-30-20-03-47-grense-10-utkast.md) — kjøre `npm run test:live` mot Supabase; den nye testen av grensen og endringen i generate-trip er ikke kjørt der
 - [ ] 2026-11-30 [grense-10-utkast](956-2026-11-30-20-03-47-grense-10-utkast.md) — grensen gjelder per konto, og registreringen er åpen; begrense registreringen og sette kostnadsgrense hos Anthropic før lansering
-- [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — PR #37 (live-publisering, Stian) venter: klientkoden (Utkast, Del, livePublish, autolagring) er ikke lest, og testene hans er ikke kjørt
+- [x] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — PR #37 (live-publisering, Stian) venter: klientkoden (Utkast, Del, livePublish, autolagring) er ikke lest, og testene hans er ikke kjørt (klientkoden lest 2026-12-03; testene hans er ikke kjørt)
 - [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — `grense-per-bruker` er ikke pushet og konflikterer med #37 i README.md; velg rekkefølge (anbefalt: #37 først)
 - [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — SENSOR.md, README og TODO.md sier at live-publisering og sletteregelen gjenstår; må oppdateres etter #37
 - [ ] 2026-12-03 [pull-pr-37](955-2026-12-03-09-03-57-pull-pr-37.md) — Supabase: kjør `db push` så migrasjonen 202612030001 (grensen) blir med etter Stians to fra 2. desember
+- [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: store og små bokstaver i `join_trip`; Story 3.1 bør skrive koden om til store bokstaver før den sendes
+- [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — PR #37: en publisert tur kan verken avpubliseres eller slettes av arrangøren (bevisst); avgjør om det trengs en administratorvei for sletting
+- [ ] 2026-12-03 [gjennomgang-pr-37](954-2026-12-03-09-05-06-gjennomgang-pr-37.md) — oppdatere SENSOR.md, README og TODO.md etter at #37 er merget, og merge grensen etter #37 (README-konflikt)
