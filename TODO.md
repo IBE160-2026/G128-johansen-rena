@@ -52,7 +52,7 @@ Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen ute
 - [ ] Story 7.1: følge testprotokollen i [SENSOR.md](SENSOR.md) i demo og i live, på PC og to mobiler
 - [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket og robotsjekken), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
 - [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
-- [ ] Gå gjennom skjermbildene som bare finnes i live, for hånd: Ny tur, Utkast, Publiser og Del (retrospektiv Epic 2, funn 1)
+- [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
 - [ ] Prøve en utløpt og en brukt innloggingslenke
 - [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
 - [ ] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md): fire steder, to telefoner og 24 forsøk. Avgjør om opplåsingen trenger en margin for GPS-feil
@@ -94,7 +94,7 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [ ] Avklare om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør, og stenge det hvis det går. Stians `tests/live/anonEmail.live.js` ga ikke svar, fordi Supabase avviser `example.com`. Må prøves for hånd med en ekte e-postadresse (README). Bør gjøres før adressen deles (retrospektiv Epic 2, funn 2)
 - [ ] Bruke `TEXT_LIMITS` i Admin-fanene, `draftRows.js` og `draftSync.js` i stedet for innskrevne tall (retrospektiv Epic 2, funn 3)
 - [ ] Avgjøre om halve utkast ved nettbrudd skal rettes med en RPC eller godtas (retrospektiv Epic 2, funn 6)
-- [ ] Legge sjekken for hånd av live-skjermbildene inn i testprotokollen i SENSOR.md (retrospektiv Epic 2, funn 1)
+- [x] Protokoll for live på telefoner er skrevet ([live-telefon.md](docs/testprotokoller/live-telefon.md)), og README punkt 5 under 7.4 lenker dit (retrospektiv Epic 2, funn 1)
 - [ ] Følge med på en blank side eller en fane som ikke svarer i nettlesertestene (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))
 
 ## Gjort 3. desember
