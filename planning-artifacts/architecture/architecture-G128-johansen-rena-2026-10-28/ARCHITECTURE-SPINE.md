@@ -7,7 +7,7 @@ paradigm: 'ren domenekjerne og én datagrense (api.js), bygget på blåtur-malen
 scope: 'TripBuilder AI V1 (Epic 1–7, trinn A–E i gjennomføringsplanen)'
 status: final
 created: '2026-10-28'
-updated: '2026-11-24'
+updated: '2026-12-02'
 revision: 'Revidert 2026-11-24 etter gruppebeslutning: blåtur-malen er grunnlaget (flyttet fra template_trip/ til repo-roten i Story 1.1). Beholder malens stakk (JavaScript, vanlig CSS, node:test), godtar RLS som skrivevern (AD-17 erstattet) og bygger én app for generator, arrangør og deltaker.'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18]
 sources:
@@ -141,7 +141,7 @@ Pilene viser hva som får lov å importere hva. Rene filer i `src/lib/` importer
 - **Binds:** FR-2, FR-3, FR-4, FR-17
 - **Prevents:** at deltakere eller andre arrangører endrer en tur, og at åpenbart ugyldige verdier havner i databasen.
 - **Rule:** Gruppen har besluttet å beholde malens modell: klienten skriver til turtabellene med supabase-js, og RLS bestemmer hvem som får det. Bare arrangøren av turen kan sette inn, endre og slette `program_items`, `checkpoints` og `teams`, og endre `trips`. Deltakere har bare lesetilgang, bortsett fra egne innsendinger (AD-7). `CHECK`-begrensninger i databasen (`radius_m > 0`, `points` mellom 0 og 500, gyldige statusverdier, gyldig datoperiode) er det harde vernet. `validateTrip()` kjøres i klienten før lagring, og `generate-trip` validerer før den returnerer et utkast. Edge Function `save-trip`, `apply_trip_change` og `trips.version` finnes ikke.
-- **Akseptert risiko:** Et direkte API-kall fra arrangøren selv kan lagre en tur som bryter reglene i `validateTrip()` men ikke `CHECK`-begrensningene, for eksempel en post utenfor området. Skaden rammer bare arrangørens egen tur, og ingen andre kan skrive til den. Publisering er en oppdatering av `trips.status` og valideres bare i klienten. To enheter som lagrer samtidig, overskriver hverandre (siste skriving vinner), og sanntidssignalet (AD-16) gjør at begge ser resultatet.
+- **Akseptert risiko:** Et direkte API-kall fra arrangøren selv kan lagre en tur som bryter reglene i `validateTrip()` men ikke `CHECK`-begrensningene, for eksempel en post utenfor området. Skaden rammer bare arrangørens egen tur, og ingen andre kan skrive til den. Publisering skjer med RPC-en `publish_trip` (Story 2.7 live, 2026-12-02), som lager turkoden og setter `trips.status`. En trigger avviser andre veier til `published` og at en publisert tur går tilbake til utkast. Innholdet valideres fortsatt bare i klienten. To enheter som lagrer samtidig, overskriver hverandre (siste skriving vinner), og sanntidssignalet (AD-16) gjør at begge ser resultatet.
 
 ## Consistency Conventions
 
@@ -232,7 +232,7 @@ erDiagram
   }
 ```
 
-Invitasjonskoden ligger som hash i `private.trip_access` (aldri i en lesbar tabell). `team_scores` er et nytt view (AD-5). Det finnes ingen `days`-tabell: en dag er alle `program_items` med samme `event_date` (AD-2). `TripDraft` er den nøstede formen av `trips`, `program_items`, `checkpoints` og `teams`.
+Invitasjonskoden ligger som hash i `private.trip_access` (aldri i en lesbar tabell). **Avvik besluttet 2026-12-02 (Stian, Story 2.7 live):** `private.trip_access.code` har også koden i klartekst, så delingssiden kan vise den igjen. Tabellen er fortsatt utilgjengelig for klienten, og bare turens arrangør får koden via RPC-en `get_join_code`. Koden lages i databasen av `publish_trip`. `team_scores` er et nytt view (AD-5). Det finnes ingen `days`-tabell: en dag er alle `program_items` med samme `event_date` (AD-2). `TripDraft` er den nøstede formen av `trips`, `program_items`, `checkpoints` og `teams`.
 
 ### System og drift
 
@@ -294,7 +294,7 @@ supabase/
 | --- | --- | --- |
 | FR-1, FR-2 Prompt og generering | `pages/Generator`, `api.generateTrip`, `functions/generate-trip` | AD-2, AD-3, AD-9 |
 | FR-3 Redigering og regenerering | `pages/Admin`, `functions/regenerate-part` | AD-2, AD-12 |
-| FR-4 Publisering | `api` (oppdaterer `trips.status`) | AD-2, AD-13, AD-17 |
+| FR-4 Publisering | `api` (RPC `publish_trip`, som setter `trips.status` og lager turkoden) | AD-2, AD-13, AD-17 |
 | FR-5, FR-6 Poster og opplåsing | `lib/geo.js`, posisjonskilde i klienten | AD-6 |
 | FR-7, FR-15 Innsending og godkjenning | `pages/Rebus`, `pages/Admin`, Storage `trip-media` | AD-7, AD-11 |
 | FR-8, FR-9, FR-10 Lag, poeng og ledertavle | `lib/scoring.js`, `team_scores`, Realtime | AD-5, AD-10 |
