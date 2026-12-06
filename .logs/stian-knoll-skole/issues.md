@@ -58,6 +58,6 @@
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — egen SMTP i Supabase (for eksempel Resend) før eksamen: innebygd e-post gir `over_email_send_rate_limit` etter noen få lenker i timen (løst 2026-12-03, Gmail med app-passord)
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — fjern hemmelige nøkler fra Vercel (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*`) lagt inn av Supabase-integrasjonen (løst 2026-12-03, bare de tre `VITE_`-variablene er igjen)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — Supabase-integrasjonen i Vercel kunne ikke kobles fra og kan legge hemmelige nøkler inn igjen; se over Environment Variables av og til
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)  (løst 2026-12-06, 60 i timen)
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP (løst 2026-12-06)
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil (løst av Kevin i PR #78)
