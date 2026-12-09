@@ -79,6 +79,8 @@
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: signerte bilde-URL-er varer en time, så sider som står åpne lenge kan vise ødelagte bilder
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — Story 6.1 (arrangøren regenererer en post) gjenstår (bygget 2026-12-09 på `story-6-1-regenerer-post`, utlegging står i eget punkt)
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — les migrasjonen `202612090002`, så `db push`, `sync:edge` og `functions deploy regenerate-part`, og så `npm run test:live`
-- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — `submissions.live.js` blir avbrutt i `before` (14 tester), også uten Story 6.1. Finn årsaken
+- [x] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — `submissions.live.js` blir avbrutt i `before` (14 tester), også uten Story 6.1. Finn årsaken (løst 2026-12-09: grensen for innlogginger, 14/14 alene)
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — se på forslaget i postkortet for hånd på 390 px og 1280 px, og prøv med ekte KI
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — AD-12 i spinen sier «validateTrip på hele turen», men kontrollen gjelder bare denne posten (Kevins beslutning). Vurder å oppdatere teksten
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — rekkefølge ved utlegging: migrasjon og `functions deploy regenerate-part` før frontend merges, ellers feiler «Nytt forslag» i live
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — utsatt: feilmeldingen i postkortet er utestet i nettleseren, og et forslag som lages, kan ikke avbrytes
