@@ -77,6 +77,48 @@ describe('endringer mellom to faner (Epic 4 og 5)', () => {
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   })
 
+  step('funn 6: Laget viser bildebeviset for eget lag, og det åpnes i stort format', async () => {
+    // en innsending fra et annet lag (skal ikke vises) og en uten bilde (slettet etter 30 dager)
+    // skrives fra arrangørfanen, så deltakerfanen får en storage-hendelse og henter turen på nytt
+    const extra = await o.run((other, mine, postId) => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      const base = { trip_id: data.trip.id, checkpoint_id: postId, status: 'pending', created_at: new Date().toISOString(), url: null, storage_path: null }
+      data.submissions.push({ ...base, id: 'funn6-annet-lag', team_id: other, note: 'Annet lags bevis' }, { ...base, id: 'funn6-uten-bilde', team_id: mine, note: 'Bevis uten bilde' })
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+      return ['funn6-annet-lag', 'funn6-uten-bilde']
+    }, newTeam.id, oldTeam.id, post.id)
+    await participantAt('/laget')
+    await p.waitFor(() => document.querySelector('.team-proof') && document.body.innerText.includes('Bevis uten bilde'), [], { message: 'bildebeviset under Laget' })
+    const db = await p.db()
+    const own = db.submissions.filter((s) => s.team_id === oldTeam.id)
+    const shown = await p.run(() => document.querySelectorAll('.submission-list .submission-item').length)
+    assert.equal(shown, own.length, 'bare eget lags innsendinger vises')
+    assert.ok(!(await p.run(() => document.body.innerText.includes('Annet lags bevis'))), 'et annet lags innsending vises ikke')
+    assert.equal(await p.run(() => document.querySelectorAll('.team-proof').length), 1, 'bare innsendingen med bilde har bildeknapp')
+    assert.ok(await p.run(() => document.body.innerText.includes('Bildebevis mangler eller er slettet etter 30 dager.')), 'teksten for manglende bilde')
+    const fits = () => p.run(() => [...document.querySelectorAll('.submission-item')].every((row) => {
+      const box = row.getBoundingClientRect()
+      return [...row.querySelectorAll('.team-proof, .status')].every((el) => el.getBoundingClientRect().right <= box.right + 0.5)
+    }))
+    for (const width of [390, 360, 320]) { // også smale telefoner (iPhone SE og mange Android-modeller)
+      await p.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
+      assert.ok((await p.layout()).overflow <= 0, `ingen sideveis rulling på ${width} px`)
+      assert.ok(await fits(), `bildeknappen og statusen holder seg inne i raden på ${width} px`)
+    }
+    await p.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    const label = await p.run(() => document.querySelector('.team-proof').getAttribute('aria-label'))
+    assert.equal(label, `Vis bildebeviset for ${post.title} i stort format`)
+    await p.tap('.team-proof')
+    await p.waitFor((title) => document.querySelector('.photo-modal img')?.alt === `Lagets innsendte bildebevis for ${title}`, [post.title], { message: 'bildet i stort format' })
+    await p.tap('.photo-modal .modal-close')
+    await p.waitFor(() => !document.querySelector('.photo-modal'), [], { message: 'at vinduet lukkes' })
+    await o.run((ids) => { // de neste stegene skal se turen som før
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      data.submissions = data.submissions.filter((s) => !ids.includes(s.id))
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+    }, extra)
+  })
+
   step('en fane oppdateres når lagringen endres, også uten signal', async () => {
     await participantAt('')
     await p.waitFor(() => document.querySelector('.page-heading'), [])

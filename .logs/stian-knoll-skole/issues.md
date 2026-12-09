@@ -70,8 +70,11 @@
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — les og kjør migrasjonen `202612090001_deltaker_dubletter.sql` (`db push`), legg ut appen rett etterpå og kjør `npm run test:live` (løst 2026-12-09: migrasjon og live-tester; utlegging av appen står som eget punkt)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — rydd de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: feltfeilen i Welcome og arrangørraden uten «Fjern» er ikke testet i nettleseren, og en fjernet deltaker med appen åpen får ingen egen beskjed
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 6 (bilder under Laget, bare eget lag) gjenstår, deretter Story 6.1
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 6 (bilder under Laget, bare eget lag) gjenstår, deretter Story 6.1 (funn 6 løst 2026-12-09, commit 280e59c)
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kodegjennomgang av funn 2 (legge til og fjerne i utkastet) er ikke kjørt (løst 2026-12-09)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv å legge til og fjerne poster og programposter i utkastet for hånd i live på iPhone
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kritisk: migrasjonen for dobbeltføringer er i produksjon, men appen er ikke lagt ut; push `oslo-funn` og lag PR til main
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kritisk: migrasjonen for dobbeltføringer er i produksjon, men appen er ikke lagt ut; push `oslo-funn` og lag PR til main (løst 2026-12-09, PR #81)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: gammel utkastfane kan sette inn eller slette poster i en publisert tur (krever migrasjon), og `readOnly` i utkastet er utestet
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv Laget med bildebevis for hånd på iPhone i live
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: signerte bilde-URL-er varer en time, så sider som står åpne lenge kan vise ødelagte bilder
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — Story 6.1 (arrangøren regenererer en post) gjenstår
