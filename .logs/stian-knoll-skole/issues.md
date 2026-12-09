@@ -77,4 +77,8 @@
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: gammel utkastfane kan sette inn eller slette poster i en publisert tur (krever migrasjon), og `readOnly` i utkastet er utestet
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv Laget med bildebevis for hånd på iPhone i live
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: signerte bilde-URL-er varer en time, så sider som står åpne lenge kan vise ødelagte bilder
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — Story 6.1 (arrangøren regenererer en post) gjenstår
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — Story 6.1 (arrangøren regenererer en post) gjenstår (bygget 2026-12-09 på `story-6-1-regenerer-post`, utlegging står i eget punkt)
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — les migrasjonen `202612090002`, så `db push`, `sync:edge` og `functions deploy regenerate-part`, og så `npm run test:live`
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — `submissions.live.js` blir avbrutt i `before` (14 tester), også uten Story 6.1. Finn årsaken
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — se på forslaget i postkortet for hånd på 390 px og 1280 px, og prøv med ekte KI
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — AD-12 i spinen sier «validateTrip på hele turen», men kontrollen gjelder bare denne posten (Kevins beslutning). Vurder å oppdatere teksten
