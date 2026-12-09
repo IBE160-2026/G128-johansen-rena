@@ -80,5 +80,6 @@ Protokollene ligger i [felttest-gps.md](../testprotokoller/felttest-gps.md) (SM-
 
 - SM-1 med 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9).
 - SM-2 og SM-6 med ekte KI på de samme turene.
-- SM-4 felttest med GPS, etter deploy.
+- SM-4 felttest med GPS, etter deploy. Den gjøres bare med iPhone, fordi gruppen ikke har en Android-telefon.
+- Chrome på Android prøves ikke på en fysisk telefon, av samme grunn. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
 - SM-5 i live: grensen på 5 s er bestått i live-testen. En måling med flere kjøringer, som i demo, er ikke gjort.

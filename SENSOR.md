@@ -7,8 +7,8 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 **Det viktigste å vite før du starter:**
 
 - Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
-- **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Kode for å kalle en ekte språkmodell finnes for live-modus, men **det ekte kallet er aldri prøvd**, siden gruppen ikke har noen API-nøkkel ennå.
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging, utkast fra KI-funksjonen (med mock), redigering av utkastet, publisering med turkode og å bli med med turkode. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt, men flyten for deltakerne er ikke prøvd for hånd i live. Se del 4.
+- **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. I live-modus lager Claude utkastet. Det ekte kallet ble prøvd 3. desember 2026 (Bergen, gyldig utkast på første forsøk).
+- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging for inviterte arrangører, utkast fra Claude, redigering av utkastet, publisering med turkode og å bli med med turkode. Appen er lagt ut på Vercel i live-modus, med robotsjekk (Cloudflare Turnstile) på innloggingen. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt, men flyten for deltakerne er ikke prøvd for hånd i live. Se del 4.
 - I demomodus lagres alt du gjør, bare i nettleseren din.
 
 ## 1. Start appen
@@ -87,10 +87,10 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Beskrive tur, utkast fra mock-KI, redigering, tema og publisering (Story 2.2, 2.3, 2.5–2.7) | Ferdig i demo |
 | Geolåste poster, simulator, bilde som svar, godkjenning og poeng (Story 3.2–3.6) | Ferdig i demo |
 | Lag, ledertavle, oppdatering mellom faner og bildegalleri (Epic 4) | Ferdig i demo |
-| Personvern for bilder: samtykke når man blir med, og sletting 30 dager etter turen (arbeidsmøtet 3. desember) | Ferdig i demo. Edge Function `purge-media` og live-testen `purge.live.js` er skrevet, men funksjonen er ikke lagt ut og den daglige kjøringen er ikke satt opp (README, «Personvern for bilder») |
+| Personvern for bilder: samtykke når man blir med, og sletting 30 dager etter turen (arbeidsmøtet 3. desember) | Ferdig i demo og live. I live sletter Edge Function `purge-media` bildene hver natt kl. 03:00 UTC (Cron i Supabase), og live-testen `purge.live.js` består (README, «Personvern for bilder») |
 | Endre, legge til og deaktivere under turen, med varsel til deltakerne (Epic 5) | Ferdig i demo |
 | Innlogging for arrangør med magisk lenke og tilgangsregler (Story 2.1) | Laget for live-modus og testet mot Supabase. `done` |
-| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Laget for live-modus og prøvd med mock. Det ekte kallet er ikke prøvd. `done` etter beslutning 3. desember, med det ekte kallet som åpent punkt |
+| Utkast fra språkmodell gjennom en Supabase-funksjon (Story 2.4) | Ferdig i live. Det ekte kallet til Claude er prøvd 3. desember, også med en stor bestilling (12 poster, klart etter 23 s). Hver konto kan lage høyst 10 utkast |
 | Redigering av utkast i databasen (Story 2.5, live) | Laget for live-modus |
 | Grense på 10 KI-utkast per bruker (live) | Laget, kjørt i Supabase og testet med live-testene 3. desember |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
@@ -108,12 +108,14 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
-- I live-modus kan hver konto be om høyst 10 utkast. Alle kan registrere seg med e-post, så grensen hindrer ikke noen i å lage flere kontoer. Gruppen har ingen API-nøkkel ennå, så ingen kostnadsgrense hos leverandøren er satt opp.
+- I live-modus kan hver konto be om høyst 10 utkast. Bare inviterte arrangører kan logge inn, fordi åpen registrering er slått av i Supabase, og innloggingen krever robotsjekk. Claude-nøkkelen ligger i et eget workspace hos Anthropic med 20 dollar forhåndsbetalt kreditt uten automatisk påfylling, så kostnaden kan ikke bli høyere enn det.
+- Det er ikke avklart om en anonym deltaker kan legge til en e-postadresse (`updateUser`) og dermed bli arrangør. Live-testen ga ikke svar, fordi Supabase avviser test-adresser på `example.com`. Det må prøves for hånd med en ekte adresse ([deferred-work.md](implementation-artifacts/deferred-work.md)).
 - I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren. En administrator sletter den med dokumentert SQL ([docs/slette-publisert-tur.md](docs/slette-publisert-tur.md)).
 - Å bli med (Story 3.1) og sanntid er testet automatisk mot Supabase, men ikke prøvd for hånd i live. Slettinger (en programpost eller et bilde) kommer ikke fram i sanntid, se README.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.
+- Gruppen har ikke tilgang til en Android-telefon. [EXPERIENCE.md](planning-artifacts/ux-designs/ux-G128-johansen-rena-2026-10-28/EXPERIENCE.md) sier at appen skal støtte siste versjon av Safari på iOS og Chrome på Android. Testene på telefon ([live på telefoner](docs/testprotokoller/live-telefon.md) og [felttest med GPS](docs/testprotokoller/felttest-gps.md)) gjøres derfor med iPhone (Safari) og PC (Chrome), og Chrome på Android er ikke prøvd på en fysisk telefon. Chrome på PC og Chrome på Android bruker samme nettlesermotor, så risikoen ligger mest i det som er særegent for en Android-telefon: tillatelse til posisjon og GPS-nøyaktighet, kamera og bildeopplasting, og robotsjekken.
 - På kartet kan noen av postene i prøveturen ligge delvis oppå hverandre.
-- Bildene slettes 30 dager etter turen. I demo skjer det når turen lastes. I live krever det at `purge-media` er lagt ut og kjøres daglig, og det er ikke gjort ennå. Samtykket lagres ikke.
+- Bildene slettes 30 dager etter turen. I demo skjer det når turen lastes, og i live gjør `purge-media` det hver natt. Samtykket lagres ikke.
 - Suksesskriteriene i PRD er målt så langt det går i demo ([oversikt](docs/maalinger/suksesskriterier-2026-12-03.md)): SM-3, SM-7 og SM-8 er oppfylt, og SM-5 er oppfylt i demo regnet fra lagret godkjenning. SM-1, SM-2 og SM-4 er delvis målt, og SM-6 er ikke målt. Det som mangler, krever ekte KI, testpersoner, felttest med GPS eller live-modus.
 - På kartet ligger to postmarkører delvis oppå hverandre, så Lighthouse gir Kart 0,96 for trykkflater.
 

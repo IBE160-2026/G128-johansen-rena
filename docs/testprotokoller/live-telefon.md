@@ -5,7 +5,7 @@ Protokoll for gruppen. Den prøver kjerneflyten i live-modus på Vercel-adressen
 ## Forutsetninger
 
 - Vercel-adressen kjører i **live-modus**. Det står ikke DEMOMODUS øverst. Bygget må ha `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` og `VITE_TURNSTILE_SITE_KEY` for Production.
-- **Telefon A** er arrangøren, en invitert konto. **Telefon B** er deltakeren, gjerne i et privat vindu. Bruk helst én iPhone og én Android.
+- **Telefon A** er arrangøren, en invitert konto. **Telefon B** er deltakeren, gjerne i et privat vindu. Bruk helst én iPhone og én Android. Gruppen har ingen Android-telefon: bruk iPhone som den ene og PC (Chrome, privat vindu) som den andre, og noter hvilke enheter som ble brukt. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
 - Claude-nøkkelen er satt, og mock er av. Ett utkast koster omtrent 0,05–0,35 dollar, og hver konto kan lage 10.
 - Del ikke adressen utenfor gruppen under testen.
 
