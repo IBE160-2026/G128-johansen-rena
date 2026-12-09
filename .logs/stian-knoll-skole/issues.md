@@ -73,5 +73,5 @@
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 6 (bilder under Laget, bare eget lag) gjenstår, deretter Story 6.1
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kodegjennomgang av funn 2 (legge til og fjerne i utkastet) er ikke kjørt (løst 2026-12-09)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv å legge til og fjerne poster og programposter i utkastet for hånd i live på iPhone
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kritisk: migrasjonen for dobbeltføringer er i produksjon, men appen er ikke lagt ut; push `oslo-funn` og lag PR til main
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kritisk: migrasjonen for dobbeltføringer er i produksjon, men appen er ikke lagt ut; push `oslo-funn` og lag PR til main (løst 2026-12-09, PR #81)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: gammel utkastfane kan sette inn eller slette poster i en publisert tur (krever migrasjon), og `readOnly` i utkastet er utestet
