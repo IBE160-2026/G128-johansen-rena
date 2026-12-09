@@ -62,7 +62,7 @@
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv kontovinduet, QR-lenken i Admin og bildebeviset for hånd på iPhone i live
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 2 (legge til og fjerne poster i utkastet) og funn 6 (bilder under Laget) gjenstår, deretter Story 6.1
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 2 (legge til og fjerne poster i utkastet) og funn 6 (bilder under Laget) gjenstår, deretter Story 6.1 (funn 2 bygget 2026-12-09; funn 6 og Story 6.1 står i nytt punkt)
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — bestem løsning for dobbeltføringer av deltakere som logger ut og blir med igjen (løst 2026-12-09, unike navn per tur og «Fjern» i Admin, `4460e68`)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — før Oslo-testen som fase B i TODO og målingsdokumentet (bare iPhone, protokollen delvis fulgt)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utlogging uten dekning sletter mellomlageret før den feiler (utsatt)
@@ -70,3 +70,6 @@
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — les og kjør migrasjonen `202612090001_deltaker_dubletter.sql` (`db push`), legg ut appen rett etterpå og kjør `npm run test:live`
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — rydd de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: feltfeilen i Welcome og arrangørraden uten «Fjern» er ikke testet i nettleseren, og en fjernet deltaker med appen åpen får ingen egen beskjed
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 6 (bilder under Laget, bare eget lag) gjenstår, deretter Story 6.1
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kodegjennomgang av funn 2 (legge til og fjerne i utkastet) er ikke kjørt
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv å legge til og fjerne poster og programposter i utkastet for hånd i live på iPhone
