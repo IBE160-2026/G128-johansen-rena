@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTrip } from '../context/TripContext.jsx'
 import { DEMO_ORGANIZER_ID, formatDate } from '../lib/core.js'
@@ -24,6 +24,9 @@ export default function Welcome() {
   const { data, demoMode, demoLogin, join, organizerEmail, error, setError, notMember, userId } = useTrip()
   const [mode, setMode] = useState('participant')
   const [name, setName] = useState('')
+  const [nameError, setNameError] = useState('') // feil som hører til navnefeltet (for eksempel et navn som er i bruk)
+  const nameRef = useRef(null)
+  useEffect(() => { if (nameError) nameRef.current?.focus() }, [nameError]) // etter visningen, så feilen leses opp med feltet
   const [params] = useSearchParams()
   const linkCode = normalizeJoinCode(params.get('kode')) // turkoden fra delingslenken (Story 2.7)
   const [code, setCode] = useState(linkCode)
@@ -41,11 +44,15 @@ export default function Welcome() {
     if (captchaBlocked) return
     setBusy(true)
     setError('')
+    setNameError('')
     const token = needsToken ? captcha.token : null
     try {
       if (mode === 'organizer') { await organizerEmail(email, token); setSent(true) }
       else await join(name, code, token)
-    } catch (err) { setError(mode === 'organizer' ? authErrorMessage(err) : err.message) }
+    } catch (err) {
+      if (mode === 'participant' && err.field === 'name') setNameError(err.message)
+      else setError(mode === 'organizer' ? authErrorMessage(err) : err.message)
+    }
     finally {
       if (token) captcha.reset() // et token kan bare brukes én gang
       setBusy(false)
@@ -63,7 +70,7 @@ export default function Welcome() {
           <h2>Din tur starter her.</h2>
           <p className="muted">Alt du trenger for turen, samlet på ett sted.</p>
           {error && <div className="notice danger" role="alert">{error}</div>}
-          {notMember && !error && <div className="notice" role="status">Du er ikke med på denne turen. Skriv inn navn og kode for å bli med.</div>}
+          {notMember && !error && !nameError && <div className="notice" role="status">Du er ikke med på denne turen. Skriv inn navn og kode for å bli med.</div>}
           {demoMode ? (
             <>
               {linkCode && <p className="link-code">Turkode fra lenken: <strong>{linkCode}</strong></p>}
@@ -77,10 +84,10 @@ export default function Welcome() {
             </>
           ) : (
             <>
-              <div className="segmented"><button className={mode === 'participant' ? 'chosen' : ''} onClick={() => setMode('participant')}>Deltaker</button><button className={mode === 'organizer' ? 'chosen' : ''} onClick={() => setMode('organizer')}>Arrangør</button></div>
+              <div className="segmented"><button className={mode === 'participant' ? 'chosen' : ''} onClick={() => setMode('participant')}>Deltaker</button><button className={mode === 'organizer' ? 'chosen' : ''} onClick={() => { setMode('organizer'); setNameError('') }}>Arrangør</button></div>
               {sent ? <div className="notice">Vi har sendt deg en innloggingslenke. Sjekk e-posten din.</div> : (
                 <form onSubmit={handleSubmit} className="form-stack">
-                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} required placeholder="Fornavn"/><label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/><Consent checked={consent} onChange={setConsent}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
+                  {mode === 'participant' ? <><label htmlFor="name">Ditt navn</label><input id="name" ref={nameRef} value={name} maxLength={50} onChange={(e) => { setName(e.target.value); setNameError('') }} required placeholder="Fornavn" aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? 'name-error' : undefined}/>{nameError && <p className="field-error" id="name-error" role="alert">{nameError}</p>}<label htmlFor="code">Invitasjonskode</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Kode fra arrangøren" autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={40}/><Consent checked={consent} onChange={setConsent}/></> : <><label htmlFor="email">E-postadresse</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="deg@eksempel.no"/></>}
                   {needsToken && <Turnstile {...captcha.widget}/>}
                   {needsToken && captcha.loadError && <p className="field-error" role="alert">{captcha.loadError}</p>}
                   <button className="button primary full" disabled={busy || captchaBlocked || (mode === 'participant' && !consent)}>{busy ? 'Et øyeblikk …' : mode === 'participant' ? 'Bli med på turen →' : 'Send innloggingslenke →'}</button>

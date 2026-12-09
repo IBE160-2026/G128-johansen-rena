@@ -11,11 +11,12 @@ Du trenger Node 22 eller nyere og Google Chrome (eller Chromium). Finner testen 
 
 | Fil | Hva den sjekker |
 |---|---|
-| `mobilflyt.e2e.js` | Flyten i definisjonen av ferdig: Hjem, program, rebus, innsending, godkjenning, avvisning, ledertavle og galleri |
+| `mobilflyt.e2e.js` | Flyten i definisjonen av ferdig: Hjem, program, rebus, innsending, bildebeviset i stort format, godkjenning, avvisning, ledertavle og galleri |
 | `endringer.e2e.js` | Epic 4 og 5 med to faner, og at en treg innsending ikke overskriver andre endringer |
-| `publisering.e2e.js` | Story 2.7: utkast, publisering, deling, spilling og tilbakestilling |
+| `utkast.e2e.js` | Funn 2 fra Oslo-testen: legge til og fjerne programposter og poster i utkastet, ny lasting, avbrutt bekreftelse, fokus og grensen på 100 poster |
+| `publisering.e2e.js` | Story 2.7: utkast, publisering, deling (også lenken fra Admin), spilling og tilbakestilling |
 | `utseende.e2e.js` | Trykkflater på minst 48 px, ingen sidelengs rulling, tidslinjen og radene på ledertavlen |
-| `tastatur.e2e.js` | Bare tastatur: Tab når alt som kan trykkes og viser fokus, vinduer tar fokus, holder det inni og lukkes med Escape |
+| `tastatur.e2e.js` | Bare tastatur: Tab når alt som kan trykkes og viser fokus, vinduer tar fokus, holder det inni og lukkes med Escape. Kontovinduet lukkes uten at deltakeren logges ut |
 | `tekst.e2e.js` | Mikrotekst: ingen tekniske ord eller engelsk, og ikke utropstegn på alt (Voice and Tone) |
 | `lokalnett.e2e.js` | Telefon over http på lokalnettet: uten `crypto.randomUUID` virker innsending, bilder og nye programposter likevel |
 

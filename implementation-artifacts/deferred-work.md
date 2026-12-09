@@ -209,3 +209,36 @@
 - source_spec: `implementation-artifacts/spec-ki-forsokslogg-og-tekstgrenser.md`
   summary: Koblingen av logglinjen for SM-2 i generate-trip/index.ts (at linjen skrives én gang per kall som når KI-en, og at flagget mock stemmer) har ingen automatisk test.
   evidence: Review 2026-12-03 (Verification Gap). Repoet har ikke noe testoppsett for Deno, og live-testen ser ikke loggene. attemptLogEntry er enhetstestet. Sjekkes for hånd etter utlegging (TODO.md).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Advarselen til en anonym deltaker i kontovinduet («Logg ut likevel») og feilen fra `signOut` i vinduet har ingen nettlesertest.
+  evidence: Nettlesertestene kjører bare i demo, der ingen er anonyme og `signOut` ikke feiler. Tekstene og `isAnonymousUser` er enhetstestet i `tests/account.test.js`. Sjekkes for hånd på iPhone i live (Verification i specen).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Logger en deltaker inn som arrangør i samme nettleser, byttes den anonyme økten ut uten advarsel.
+  evidence: Bevisst ikke bygget (Design Notes i specen). Står som kjent begrensning i README.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Funn 3 fra Oslo-testen, et tydeligere adminpanel (for eksempel vis og skjul rebus, destinasjon og deler av programmet), bygges ikke før levering.
+  evidence: Gruppen valgte 9. desember å bygge funn 1, 2, 4, 5, 6 og 7 først. Funn 3 er en større omlegging av Admin og ble ikke valgt.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Feiler utloggingen i live (for eksempel uten dekning), er mellomlageret for turen allerede slettet, så en ny lasting uten nett viser ingenting.
+  evidence: Fra før, ikke laget av denne endringen. `signOut()` i TripContext.jsx kaller `clearTripCache` før `supabase.auth.signOut()`. Specen sier at `signOut()` ikke skal endres. Kan rettes ved å slette mellomlageret først når utloggingen har lyktes.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: En anonym deltaker som logger ut, blir stående som medlem på laget, og Admin har ingen måte å fjerne en deltaker på, så dobbeltføringer (som de tre fra Oslo-testen) blir liggende.
+  evidence: Fra før. `trip_members`-raden slettes ikke ved utlogging, og `TeamsTab.jsx` kan bare flytte deltakere. De tre dobbeltføringene på «Rebus på Grünerløkka» kan ryddes med SQL ved behov (beslutningen om dokumentert SQL fra arbeidsmøtet 3. desember).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Delingssiden i live sier alltid at destinasjonen er skjult til «Vis destinasjon», også når den er vist, og har ingen lenke tilbake til Admin.
+  evidence: Fra før (samme side nås fra «Del» i Mine turer). Nå nås den også fra Admin midt i turen, så den utdaterte merknaden blir oftere sett. `loadShare` henter ikke `destination_revealed`.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: At feilen «Navnet er i bruk» havner ved navnefeltet i Welcome (felt, `aria-invalid`, fokus, og at den tømmes ved endring), har ingen automatisk test.
+  evidence: Skjemaet finnes bare i live, og nettlesertestene kjører bare i demo. `joinLive` er enhetstestet med `field: 'name'`. Sjekkes for hånd på telefon etter `db push`.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: At arrangørraden i Admin → Lag ikke har «Fjern», har ingen test i nettleseren.
+  evidence: I demo står arrangøren ikke i `members`, så raden vises bare i live. Både `removeMember` i teams.js og RLS (PGlite og live) stopper fjerning av arrangøren, så risikoen er en knapp som alltid feiler, ikke tap av data.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: En fjernet deltaker som fortsatt har appen åpen, får en generell eller teknisk feil hvis hen sender inn eller laster opp før neste lasting, og får ikke vite at arrangøren har fjernet hen.
+  evidence: Slettinger kommer ikke i sanntid. Specen godtar at ingenting skjer før neste fokus eller lasting. En egen melding («Du er fjernet fra turen») og en ny lasting ved RLS-feil krever ny feilhåndtering i innsending og opplasting.
+- source_spec: `implementation-artifacts/spec-oslo-funn-utkast-legg-til-fjern.md`
+  summary: En gammel utkastfane kan legge til eller fjerne poster og programposter i en tur som alt er publisert, og en fjernet post med innsendinger gir SAVE_FAILED om og om igjen.
+  evidence: RLS for insert og delete i `checkpoints` og `program_items` sjekker bare `is_organizer`, ikke `status = 'draft'`. Samme svakhet fantes for oppdateringer fra før (utsatt i Story 2.7). Funn 2 gjør den større. Krever en migrasjon (sjekk av status i RLS eller trigger), som specen holder utenfor.
+- source_spec: `implementation-artifacts/spec-oslo-funn-utkast-legg-til-fjern.md`
+  summary: At «Legg til» og «Fjern» er skjult når utkastet er skrivebeskyttet (publiserer, publisert eller borte), har ingen test.
+  evidence: `readOnly` settes bare i live, og nettlesertestene kjører bare i demo. Det samme gjelder alle andre felt i editoren. Tas når det finnes nettlesertester for live.

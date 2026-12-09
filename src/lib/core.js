@@ -63,6 +63,16 @@ export function findTripBySlug(trips, slug) {
 /** Demo-roller (Start-flaten i demo-modus). */
 export const DEMO_ORGANIZER_ID = 'demo-admin'
 
+/**
+ * Hvem som lastet opp et bilde (Galleriet). En opplaster som ikke er medlem, er demoarrangøren (som ikke står i members),
+ * eller en deltaker arrangøren har fjernet. Bildene blir liggende etter fjerningen.
+ */
+export function uploaderName(members, userId) {
+  const member = (members ?? []).find((m) => m?.user_id === userId)
+  if (member) return member.display_name
+  return userId === DEMO_ORGANIZER_ID ? 'Arrangør' : 'Tidligere deltaker'
+}
+
 /** Bruker-id for en demo-rolle: arrangøren er `demo-admin`, deltakeren er første medlem i turen. */
 export function demoUserForRole(role, members) {
   if (role === 'organizer') return DEMO_ORGANIZER_ID

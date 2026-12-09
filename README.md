@@ -55,9 +55,11 @@ En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai
 
 Endringer lagres uten lagre-knapp: etter en kort pause sendes bare radene som er endret (én `update` per rad med supabase-js, AD-17), og statusen viser «Lagrer …», «Lagret» eller en feil. Endringer databasen godtar, lagres selv om `validateTrip` har andre feil (for eksempel en post utenfor området), og feilene telles i «N ting må rettes før publisering». Verdier databasen eller appens tekstgrenser ville avvist (poeng utenfor 0–500, tom tittel eller beskrivelse på en post, radius under 1 eller ikke et helt tall, koordinater utenfor kartet, for lang tekst (beskrivelse og velkomstbeskjed har appens grense på 500 tegn) eller et lagnavn et annet lag har nøyaktig likt) vises med «Ikke lagret» ved feltet og sendes ikke før de er rettet. RLS sørger for at bare turens arrangør kan lese og skrive. Ingen ny migrasjon.
 
-`npm run test:live` kjører også `tests/live/draftEdit.live.js` (arrangøren henter og endrer sitt utkast, en annen arrangør får ingen rad og kan ikke endre, og en publisert tur hentes ikke som utkast).
+**Legge til og fjerne (funn 2 fra Oslo-testen):** I fanene Program og Poster kan arrangøren legge til en programpost eller post nederst i lista («Legg til programpost», «Legg til post») og fjerne en med «Fjern» (etter bekreftelse). Det virker i demo og live. En ny post får 10 poeng, radius 50 m, ingen stedskrav og plass i midten av turens område. En ny programpost får kl. 12:00 og første dato uten program. I live sorteres programmet etter dato og klokkeslett neste gang utkastet lastes, så en ny programpost står ikke nødvendigvis nederst etter ny lasting. Når en post fjernes, får de andre nye nummer 1..n. I live sendes en ny rad som insert (upsert på id, så «Prøv igjen» ikke gir feil) først når tittel og beskrivelse er fylt ut. Til da står den som «Ikke lagret», og Publiser er sperret. En fjernet rad sendes som delete, og en rad som fjernes før den er lagret, sendes aldri. Grensen er 100 poster og 100 programposter. Rekkefølgen kan ikke endres, og lag kan ikke legges til eller fjernes her. Ingen ny migrasjon (RLS ga allerede arrangøren insert og delete).
 
-**Utsatt:** Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Det legges ikke til eller slettes programposter, poster eller lag.
+`npm run test:live` kjører også `tests/live/draftEdit.live.js` (arrangøren henter og endrer sitt utkast, legger til og fjerner poster og programposter, en annen arrangør får ingen rad og kan ikke endre, sette inn eller slette, og en publisert tur hentes ikke som utkast).
+
+**Utsatt:** Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Lag legges ikke til eller slettes i utkastet, og poster kan ikke flyttes.
 
 ## Publisering i live-modus (Story 2.7)
 
@@ -87,12 +89,30 @@ Endringer som skjer før kanalen lytter, eller mens en telefon er uten nett, kom
 
 **Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
+## Utlogging for deltakere
+
+Avataren øverst til høyre og «Logg ut» i sidemenyen åpner et kontovindu, og utloggingen skjer først der. En anonym deltaker får vite at hen ikke kan komme tilbake som seg selv, og må trykke «Logg ut likevel» (funn 5 fra Oslo-testen 9. desember).
+
+**Kjent begrensning:** Logger en deltaker inn som arrangør i samme nettleser, byttes også den anonyme økten ut, og deltakeren kan ikke komme tilbake som seg selv. Kontovinduet advarer bare ved utlogging, ikke ved innlogging som arrangør.
+
+### Ingen dobbeltføringer: unike navn per tur og «Fjern» i Admin
+
+En deltaker som mistet innloggingen, ble en ny deltaker neste gang (Oslo-turen fikk tre «Kevin»). Nå avviser `join_trip` et navn som en annen deltaker på turen alt har, og arrangøren kan fjerne deltakere.
+
+1. **Migrasjon før utlegging:** `supabase/migrations/202612090001_deltaker_dubletter.sql` skal leses av et menneske og kjøres med `npx supabase db push` før koden legges ut. Uten den finnes verken navnesjekken eller sletteregelen, og «Fjern» i Admin feiler. Legg ut frontenden rett etter push: den gamle klienten kjenner ikke «Navnet er i bruk.» og viser i stedet «Noe gikk galt da du skulle bli med. Prøv igjen.».
+2. **Navnet:** Navn sammenlignes uavhengig av store og små bokstaver (også Æ, Ø og Å), uten blanke tegn i endene og med indre blanke tegn slått sammen til ett mellomrom (også tabulator og U+00A0). Usynlige tegn (for eksempel nullbredde mellomrom) fjernes, og bokstaver med full bredde regnes som vanlige bokstaver. Arrangørens navn teller ikke. Den som blir med på nytt med samme navn, godtas alltid, så dubletter fra før blir stående til arrangøren fjerner dem. Er navnet tatt, står det ved navnefeltet: «Det er allerede en deltaker som heter dette på turen. Er det deg, og har du byttet telefon eller logget ut? Be arrangøren fjerne den gamle, så kan du bli med med samme navn. …». En økt kobles aldri til en gammel deltaker på navn.
+3. **Fjern i Admin → Lag:** Hver rad viser når deltakeren ble med og hvor mange innsendinger hen har, for eksempel «ble med kl. 14.02 · 2 innsendinger» (demo har ikke tidspunktet). «Fjern» spør først. Laget beholder poeng og innsendinger, og bildene blir liggende med «Tidligere deltaker» i galleriet. Arrangørrader har ingen knapp, og RLS (`members_delete`) lar bare turens arrangør slette rader med `role = 'participant'`. Klienten kan nå bare endre `team_id` i `trip_members`. Den fjernede kan bli med igjen med turkoden og havner da på laget med færrest medlemmer.
+4. **Tester:** `scripts/test-migrasjoner.mjs` og `tests/live/members.live.js` (kjøres med `npm run test:live` etter `db push`) prøver navnesjekken, sletteregelen og at poeng, innsendinger og bilder står.
+
+**Kjent begrensning:** Fjerning vises ikke i sanntid (Supabase sender ikke slettinger på tabeller med RLS filtrert på tur). Den fjernede ser siden for å bli med ved neste fokus eller ny lasting, og de andre ser endringen ved neste endring eller lasting.
+
 ## Personvern for bilder (arbeidsmøtet 3. desember)
 
 Bilder av deltakere er personopplysninger (PRD §8 punkt 6). Gruppen har besluttet samtykketekst når man blir med, og at bildene slettes automatisk 30 dager etter turen.
 
 - **Samtykke:** Skjemaet der en deltaker blir med (demo: «Velg deltaker», live: navn og kode) viser teksten «Bilder du laster opp, kan ses av alle på turen. De slettes automatisk 30 dager etter turen, og du kan slette dine egne bilder når som helst under Bilder.» Knappen for å bli med er deaktivert til «Jeg har lest dette og samtykker» er krysset av. Samtykket lagres ikke. Arrangørens innlogging har ikke samtykket.
 - **Regelen:** Bildene slettes fra og med turens `end_date` + 30 dager, regnet i dato for Europe/Oslo. Både galleribilder (`photos`) og bildebevis på innsendinger (`submissions.storage_path`) slettes. Innsendingen beholdes med status, så poengene står (AD-5). Regelen og tekstene ligger i den rene modulen `src/lib/mediaRetention.js`, som demo, galleriet og Edge Function bruker. Galleriet viser datoen bildene slettes, og Admin viser «Bildebevis mangler eller er slettet etter 30 dager.» på en innsending uten bilde.
+- **Fjernede deltakere:** Bildene til en deltaker arrangøren har fjernet (Admin → Lag), blir liggende med «Tidligere deltaker» til de slettes automatisk 30 dager etter turen. Arrangøren kan slette dem før det i galleriet.
 - **Demo:** Bildene på en tur som er utløpt, fjernes når turen lastes (`loadDemo`). Prøveturen starter alltid i går, så der slettes aldri noe.
 - **Live:** Edge Function `supabase/functions/purge-media` (logikken ligger i den rene modulen `src/lib/purgeMedia.js`, testet med en falsk klient i `tests/purgeMedia.test.js`) finner publiserte turer med `end_date` til og med i dag − 30 dager, sletter filene i `trip-media` med Storage-API-et (`remove`, i bolker på 100) og fjerner deretter bilderadene og nullstiller `storage_path` på innsendingene. En rad endres bare når filen er slettet, så en ny kjøring tar det som feilet. Svaret er `{ ok: true, data: { trips, files_removed, photos_deleted, submissions_cleared, failed } }`. Funksjonen kan bare kalles med headeren `x-purge-token` lik secret-en `PURGE_MEDIA_TOKEN` (sammenlignet i konstant tid), ellers gir den 401. Den bruker service-rollen bare på serveren.
 

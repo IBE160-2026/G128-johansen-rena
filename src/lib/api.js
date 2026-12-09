@@ -5,7 +5,7 @@ import { generateDraft } from './generate.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
-import { generateLiveWith, loadDraftTripWith, sendMagicLinkWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
+import { generateLiveWith, loadDraftTripWith, sendMagicLinkWith, loadShareWith, publishTripWith, removeTripMemberWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -123,6 +123,11 @@ export async function changeRecord(table, id, patch) {
 
 export async function removeRecord(table, id) {
   return unwrap(await supabase.from(table).delete().eq('id', id))
+}
+
+/** Arrangøren fjerner en deltaker fra turen (live). Se `removeTripMemberWith` i liveApi.js. */
+export function removeTripMember(memberId) {
+  return removeTripMemberWith(supabase, memberId)
 }
 
 export { GENERATE_STEPS } from './generate.js'

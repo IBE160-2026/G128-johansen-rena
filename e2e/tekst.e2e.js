@@ -44,6 +44,11 @@ describe('mikrotekst (Voice and Tone)', () => {
     for (const [path, ready, name] of [['', '.page-content h1', 'hjem'], ['/program', '.timeline-item', 'program'], ['/kart', '.checkpoint-card', 'kart'], ['/ledertavle', '.leader-row', 'ledertavle'], ['/laget', '.team-banner', 'laget'], ['/bilder', '.upload-button', 'bilder']]) {
       await visit(`/t/provetur${path}`, ready, name)
     }
+    await page.tap('.avatar')
+    await page.waitFor(() => document.querySelector('[role=dialog]'), [], { message: 'kontovinduet' })
+    await scan('kontovinduet')
+    await page.press('Escape')
+    await page.waitFor(() => !document.querySelector('[role=dialog]'), [], { message: 'at kontovinduet lukkes' })
   })
 
   step('innsendingsvinduet og kvitteringen', async () => {
@@ -66,13 +71,29 @@ describe('mikrotekst (Voice and Tone)', () => {
   step('Ny tur, utkast og deling', async () => {
     await visit('/mine-turer', '.trip-list', 'mine-turer')
     await visit('/ny-tur', '.new-trip-form', 'ny-tur')
+    // Beskrivelsen peker på den faste teksten, og også på hintet når det vises. Alle id-ene må finnes.
+    const describedBy = () => page.run(() => {
+      const ids = (document.querySelector('#nytur-description').getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+      return { ids, missing: ids.filter((id) => !document.getElementById(id)) }
+    })
+    const plain = await describedBy()
+    assert.ok(plain.ids.includes('nytur-description-help'), `aria-describedby: ${plain.ids.join(' ')}`)
+    assert.deepEqual(plain.missing, [], 'aria-describedby peker på id-er som ikke finnes')
+    await page.fill('#nytur-description', 'For kort')
+    await page.tap('.new-trip-form button', 'Lag utkast')
+    await page.waitFor(() => document.querySelector('#nytur-description-hint'), [], { message: 'hintet om for kort beskrivelse' })
+    const withHint = await describedBy()
+    assert.ok(withHint.ids.includes('nytur-description-hint') && withHint.ids.includes('nytur-description-help'), `aria-describedby: ${withHint.ids.join(' ')}`)
+    assert.deepEqual(withHint.missing, [], 'aria-describedby peker på id-er som ikke finnes')
+    await page.fill('#nytur-description', '')
     await createDraft(page, { participants: 2, teams: 1, posts: 1 })
     for (const tab of ['Turen', 'Program', 'Poster', 'Lag', 'Poeng', 'Tema']) {
       await page.tap('[role=tab]', tab)
       await scan(`utkast-${tab}`)
     }
-    await publish(page)
+    const { slug } = await publish(page)
     await scan('del')
+    await visit(`/t/${slug}/admin`, '.admin-tabs', 'admin-publisert')
   })
 
   step('feiltilstanden i Ny tur', async () => {
