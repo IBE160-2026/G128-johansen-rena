@@ -14,6 +14,7 @@ import { acceptsSubmissions, demoOwn, demoUserForRole, findTripBySlug, roleHome,
 import { demoImageDataUrl } from '../lib/demoImage.js'
 import { joinLive } from '../lib/joinTrip.js'
 import { isChangesReady } from '../lib/liveChannel.js'
+import { isAnonymousUser } from '../lib/account.js'
 
 const Context = createContext(null)
 // Turdata ligger i localStorage (delt mellom faner), men rollen ligger per fane i sessionStorage.
@@ -188,6 +189,8 @@ export function TripProvider({ slug, children }) {
   const own = demoMode ? demoOwn(demoUserId, data?.members) : data?.own ?? null
 
   const userId = demoMode ? demoUserId : session?.user?.id
+  // En anonym deltaker i live kan ikke komme tilbake som seg selv etter utlogging (Shell advarer før utlogging)
+  const isAnonymous = isAnonymousUser({ demoMode, user: session?.user })
 
   // En rolle som ikke lenger passer til dataene (for eksempel etter ny seed) glemmes
   useEffect(() => {
@@ -402,7 +405,7 @@ export function TripProvider({ slug, children }) {
   }
 
   const value = {
-    demoMode, slug, path, notFound, notMember, offline, cachedAt, data, own, userId, isOrganizer, loading, error, setError, leaderboard, changes,
+    demoMode, slug, path, notFound, notMember, offline, cachedAt, data, own, userId, isAnonymous, isOrganizer, loading, error, setError, leaderboard, changes,
     moveMember, demoLogin, chooseRole, switchRole, signOut, join, organizerEmail, write, destroy, updateTrip, submit, review,
     addPhoto, deletePhoto, resetDemo, refreshScores,
   }

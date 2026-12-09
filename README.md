@@ -87,6 +87,12 @@ Endringer som skjer før kanalen lytter, eller mens en telefon er uten nett, kom
 
 **Kjent begrensning:** Supabase kan ikke filtrere slettinger på `trip_id` når tabellen har RLS, så en slettet programpost eller et slettet bilde vises hos de andre først ved neste endring eller ny lasting.
 
+## Utlogging for deltakere
+
+Avataren øverst til høyre og «Logg ut» i sidemenyen åpner et kontovindu, og utloggingen skjer først der. En anonym deltaker får vite at hen ikke kan komme tilbake som seg selv, og må trykke «Logg ut likevel» (funn 5 fra Oslo-testen 9. desember).
+
+**Kjent begrensning:** Logger en deltaker inn som arrangør i samme nettleser, byttes også den anonyme økten ut, og deltakeren kan ikke komme tilbake som seg selv. Kontovinduet advarer bare ved utlogging, ikke ved innlogging som arrangør.
+
 ## Personvern for bilder (arbeidsmøtet 3. desember)
 
 Bilder av deltakere er personopplysninger (PRD §8 punkt 6). Gruppen har besluttet samtykketekst når man blir med, og at bildene slettes automatisk 30 dager etter turen.

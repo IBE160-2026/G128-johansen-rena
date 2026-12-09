@@ -145,6 +145,8 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
 
   const postPanel = (
     <>
+      {/* Funn 1 fra Oslo-testen: KI-en kjenner ikke stedet godt nok, så plasseringene må sjekkes */}
+      {!readOnly && <p className="notice draft-note">Plasseringene er forslag og kan være unøyaktige. Sjekk hver post med «Vis på kartet», og trykk i kartet for å flytte den før du publiserer.</p>}
       <AreaFields area={trip.area} onProblem={setAreaPending} general={errors.general} onArea={(area) => update((d) => updateArea(d, area))} />
       <ul className="draft-list">
         {checkpoints.map((cp) => (

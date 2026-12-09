@@ -156,3 +156,9 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .retention-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
 /* Turnstile (CAPTCHA) i live-skjemaene: plass til widgeten så knappen ikke hopper. */
 .turnstile{min-height:65px;max-width:100%}
+/* Kontovinduet (funn 5 fra Oslo-testen): avataren og «Logg ut» åpner det, og utloggingen skjer først her */
+.account-warning{margin:14px 0 0}.account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.account-actions .button{flex:1 1 140px}
+/* Bildebeviset på en post åpnes i stort format (funn 7). Knappen rundt bildet har ingen egen knappestil. */
+.checkpoint-proof-button{display:block;width:100%;padding:0;margin:0 0 12px;border:0;border-radius:9px;background:none;color:inherit;cursor:zoom-in}.checkpoint-proof-button .checkpoint-proof{margin-bottom:0}
+/* Fast hjelpetekst under et felt (Ny tur, funn 1) og merknaden om plasseringene i utkastet */
+.field-help{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}.draft-note{margin:0}

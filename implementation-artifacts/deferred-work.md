@@ -209,3 +209,21 @@
 - source_spec: `implementation-artifacts/spec-ki-forsokslogg-og-tekstgrenser.md`
   summary: Koblingen av logglinjen for SM-2 i generate-trip/index.ts (at linjen skrives én gang per kall som når KI-en, og at flagget mock stemmer) har ingen automatisk test.
   evidence: Review 2026-12-03 (Verification Gap). Repoet har ikke noe testoppsett for Deno, og live-testen ser ikke loggene. attemptLogEntry er enhetstestet. Sjekkes for hånd etter utlegging (TODO.md).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Advarselen til en anonym deltaker i kontovinduet («Logg ut likevel») og feilen fra `signOut` i vinduet har ingen nettlesertest.
+  evidence: Nettlesertestene kjører bare i demo, der ingen er anonyme og `signOut` ikke feiler. Tekstene og `isAnonymousUser` er enhetstestet i `tests/account.test.js`. Sjekkes for hånd på iPhone i live (Verification i specen).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Logger en deltaker inn som arrangør i samme nettleser, byttes den anonyme økten ut uten advarsel.
+  evidence: Bevisst ikke bygget (Design Notes i specen). Står som kjent begrensning i README.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Funn 3 fra Oslo-testen, et tydeligere adminpanel (for eksempel vis og skjul rebus, destinasjon og deler av programmet), bygges ikke før levering.
+  evidence: Gruppen valgte 9. desember å bygge funn 1, 2, 4, 5, 6 og 7 først. Funn 3 er en større omlegging av Admin og ble ikke valgt.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Feiler utloggingen i live (for eksempel uten dekning), er mellomlageret for turen allerede slettet, så en ny lasting uten nett viser ingenting.
+  evidence: Fra før, ikke laget av denne endringen. `signOut()` i TripContext.jsx kaller `clearTripCache` før `supabase.auth.signOut()`. Specen sier at `signOut()` ikke skal endres. Kan rettes ved å slette mellomlageret først når utloggingen har lyktes.
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: En anonym deltaker som logger ut, blir stående som medlem på laget, og Admin har ingen måte å fjerne en deltaker på, så dobbeltføringer (som de tre fra Oslo-testen) blir liggende.
+  evidence: Fra før. `trip_members`-raden slettes ikke ved utlogging, og `TeamsTab.jsx` kan bare flytte deltakere. De tre dobbeltføringene på «Rebus på Grünerløkka» kan ryddes med SQL ved behov (beslutningen om dokumentert SQL fra arbeidsmøtet 3. desember).
+- source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
+  summary: Delingssiden i live sier alltid at destinasjonen er skjult til «Vis destinasjon», også når den er vist, og har ingen lenke tilbake til Admin.
+  evidence: Fra før (samme side nås fra «Del» i Mine turer). Nå nås den også fra Admin midt i turen, så den utdaterte merknaden blir oftere sett. `loadShare` henter ikke `destination_revealed`.

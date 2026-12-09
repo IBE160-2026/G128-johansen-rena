@@ -77,6 +77,19 @@ describe('mobilflyten i demo (390 px)', () => {
     await waitForPostCard(participant, first.title, 'Venter')
   })
 
+  step('bildebeviset på posten åpnes i stort format, og «×» og Escape lukker', async () => {
+    const open = async () => {
+      await participant.tap('.checkpoint-proof-button', '', { within: '.checkpoint-card', withinText: first.title })
+      await participant.waitFor(() => document.querySelector('.photo-modal img')?.naturalWidth > 0, [], { message: 'stort bildebevis' })
+    }
+    await open()
+    await participant.tap('.photo-modal button.modal-close')
+    await participant.waitFor(() => !document.querySelector('[role=dialog]'), [], { message: 'at «×» lukker bildet' })
+    await open()
+    await participant.press('Escape')
+    await participant.waitFor(() => !document.querySelector('[role=dialog]'), [], { message: 'at Escape lukker bildet' })
+  })
+
   step('arrangøren ser bildet i køen og godkjenner', async () => {
     organizer = await session.newPage()
     await session.enterAs(organizer, 'organizer')
