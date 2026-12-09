@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LocationPicker from './LocationPicker.jsx'
-import { addCheckpoint, addProgramItem, areaError, draftErrors, MAX_PROGRAM_ITEMS, removeElement, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
+import ChangedChip from './ChangedChip.jsx'
+import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, draftErrors, MAX_PROGRAM_ITEMS, POST_FIELDS, removeElement, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
+import { APPLY_TEXTS, instructionError, MAX_INSTRUCTION, MIN_INSTRUCTION, regenerateFailureText } from '../lib/aiRegenerate.js'
+import { regenerate } from '../lib/api.js'
+import { distanceMeters } from '../lib/geo.js'
 import { formatDate } from '../lib/core.js'
 import { MAX_POSTS, pointsFromInput, THEME_ACCENTS, THEME_ICONS } from '../lib/validate.js'
 import { ACCENT_COLORS, ICON_SYMBOLS, resolveTheme, themeVars } from '../lib/theme.js'
@@ -43,6 +47,54 @@ function NumField({ id, label, value, parse, onValue, errors, inputMode = 'decim
     <Field id={id} label={label} errors={errors}>
       {(aria) => <input {...aria} type="text" inputMode={inputMode} value={text} onChange={(e) => { setText(e.target.value); onValue(parse(e.target.value)) }} />}
     </Field>
+  )
+}
+
+const yesNo = (value) => (value === true ? 'Ja' : value === false ? 'Nei' : 'Ikke valgt')
+const shown = (value) => (value === undefined || value === null || value === '' || Number.isNaN(value) ? 'Mangler' : String(value))
+const coordText = (lat, lng) => (Number.isFinite(lat) && Number.isFinite(lng) ? `${lat}, ${lng}` : 'Mangler')
+/** Radene i forslaget: etikett, felt som avgjør «Endret», og verdien som tekst. */
+const SUGGESTION_ROWS = [
+  ['Tittel', ['title'], (p) => shown(p.title)],
+  ['Beskrivelse', ['description'], (p) => shown(p.description)],
+  ['Poeng', ['points'], (p) => shown(p.points)],
+  ['Radius (meter)', ['radius_m'], (p) => shown(p.radius_m)],
+  ['Krever at laget er på stedet', ['requires_location'], (p) => yesNo(p.requires_location)],
+  ['Plassering (bredde, lengde)', ['latitude', 'longitude'], (p) => coordText(p.latitude, p.longitude)],
+]
+
+/**
+ * Et KI-forslag til én post (Story 6.1), ved siden av posten fra 1024 px og under den på mobil. Endrede felt er merket
+ * «Endret» (sammenlignet med posten slik den var da forslaget ble bedt om), og flyttingen vises i meter. «Bruk» er
+ * deaktivert, med en forklaring, når forslaget ikke kan brukes (`applyPostSuggestion`).
+ */
+function PostSuggestion({ post, base, check, onUse, onKeep }) {
+  const moved = [base.latitude, base.longitude, post.latitude, post.longitude].every(Number.isFinite)
+    ? Math.round(distanceMeters(base.latitude, base.longitude, post.latitude, post.longitude)) : 0
+  const reasonId = `${base.id}-suggestion-reason`
+  return (
+    <section className="draft-suggestion" aria-labelledby={`${base.id}-suggestion-title`}>
+      <h3 className="h3" id={`${base.id}-suggestion-title`}>Forslag fra KI-en</h3>
+      <dl className="suggestion-fields">
+        {SUGGESTION_ROWS.map(([label, fields, value]) => (
+          <div key={label} className="suggestion-row">
+            <dt>{label}{fields.some((f) => !Object.is(post[f], base[f])) && <ChangedChip />}</dt>
+            <dd>{value(post)}</dd>
+          </div>
+        ))}
+      </dl>
+      {moved >= 1 && <p className="suggestion-moved">Flyttet {moved} m</p>}
+      {!check.ok && (
+        <div id={reasonId}>
+          <p className="field-error">{APPLY_TEXTS[check.code]}</p>
+          {check.code === 'INVALID' && check.issues?.length > 0 && <ul className="draft-leftover">{check.issues.map((issue, i) => <li key={i} className="field-error">{issue.message}</li>)}</ul>}
+        </div>
+      )}
+      <div className="draft-card-actions">
+        <button type="button" className="button gold small" disabled={!check.ok} aria-describedby={check.ok ? undefined : reasonId} onClick={onUse}>Bruk</button>
+        <button type="button" className="button outline small" onClick={onKeep}>Behold gammel</button>
+      </div>
+    </section>
   )
 }
 
@@ -89,6 +141,55 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
   const [focusId, setFocusId] = useState(null) // feltet som skal få fokus etter neste tegning
 
   const edit = (section, id, patch) => update((d) => updateElement(d, section, id, patch))
+
+  // KI-forslag per post (Story 6.1): instruksjonen og forslaget, slått opp på postens id. Ingenting lagres før «Bruk».
+  const [instructions, setInstructions] = useState({})
+  const [suggestions, setSuggestions] = useState({})
+  const requests = useRef(new Map()) // id → AbortController for forslaget som lages
+  const stopRequests = () => { for (const controller of requests.current.values()) controller.abort(); requests.current.clear() }
+  useEffect(() => stopRequests, [])
+  useEffect(() => { // et skrivebeskyttet utkast har ingen forslag
+    if (!readOnly) return
+    stopRequests()
+    setSuggestions({})
+  }, [readOnly])
+
+  /** Ber om et nytt forslag for posten. Én forespørsel om gangen per post. Kopien `base` avgjør om posten er endret imens. */
+  async function requestSuggestion(cp) {
+    const instruction = instructions[cp.id] ?? ''
+    if (readOnly || instructionError(instruction) || requests.current.has(cp.id)) return
+    const base = Object.fromEntries(['id', ...POST_FIELDS].map((field) => [field, cp[field]]))
+    const controller = new AbortController()
+    requests.current.set(cp.id, controller)
+    setSuggestions((all) => ({ ...all, [cp.id]: { state: 'loading' } }))
+    let result
+    try {
+      result = await regenerate({ kind: 'post', id: cp.id, instruction, draft, signal: controller.signal })
+    } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) return
+      console.warn('Forslaget feilet', error)
+      result = { ok: false, error: { code: 'AI_FAILED' } }
+    } finally {
+      if (requests.current.get(cp.id) === controller) requests.current.delete(cp.id)
+    }
+    if (controller.signal.aborted) return
+    setSuggestions((all) => ({ ...all, [cp.id]: result.ok ? { state: 'ready', post: result.post, base } : { state: 'error', message: regenerateFailureText(result.error?.code) } }))
+  }
+  function dropSuggestion(id) {
+    requests.current.get(id)?.abort()
+    requests.current.delete(id)
+    setSuggestions(({ [id]: _dropped, ...rest }) => rest)
+  }
+  /** «Bruk»: bare posten med samme id endres, og bare når forslaget fortsatt kan brukes (applyPostSuggestion). */
+  function applySuggestion(id, post, base) {
+    update((d) => applyPostSuggestion(d, id, post, base).draft)
+    dropSuggestion(id)
+    setFocusId(`${id}-instruction`)
+  }
+  function keepOld(id) {
+    dropSuggestion(id)
+    setFocusId(`${id}-instruction`)
+  }
 
   useEffect(() => {
     if (!focusId) return
@@ -192,36 +293,76 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
     </>
   )
 
+  /** Feltet for instruksjonen og «Nytt forslag» i postkortet (Story 6.1). */
+  const regenerateFields = (cp, suggestion) => {
+    const id = `${cp.id}-instruction`
+    const value = instructions[cp.id] ?? ''
+    const problem = instructionError(value)
+    const loading = suggestion?.state === 'loading'
+    return (
+      <div className="draft-regenerate">
+        <Field id={id} label="Be KI-en om et nytt forslag til posten" errors={problem && value.trim() ? [{ message: problem }] : []}>
+          {(aria) => <input {...aria} type="text" value={value} aria-describedby={[aria['aria-describedby'], `${id}-help`].filter(Boolean).join(' ')}
+            onChange={(e) => setInstructions((all) => ({ ...all, [cp.id]: e.target.value }))}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); requestSuggestion(cp) } }} />}
+        </Field>
+        <p className="field-help" id={`${id}-help`}>For eksempel «gjør posten vanskeligere» eller «flytt den nærmere elven». {MIN_INSTRUCTION} til {MAX_INSTRUCTION} tegn. Ingenting endres før du trykker «Bruk».</p>
+        <div className="draft-card-actions">
+          <button type="button" className="button outline small" disabled={Boolean(problem) || loading} onClick={() => requestSuggestion(cp)}>Nytt forslag</button>
+          <p className="field-help" role="status">{loading ? 'Lager et forslag …' : suggestion?.state === 'ready' ? 'Forslaget er klart.' : ''}</p>
+        </div>
+        {suggestion?.state === 'error' && <p className="field-error" role="alert">{suggestion.message}</p>}
+      </div>
+    )
+  }
+  const postIds = new Set(checkpoints.map((cp) => cp.id))
+  const orphans = Object.entries(suggestions).filter(([id, sg]) => sg.state === 'ready' && !postIds.has(id))
+
   const postPanel = (
     <>
       {/* Funn 1 fra Oslo-testen: KI-en kjenner ikke stedet godt nok, så plasseringene må sjekkes */}
       {!readOnly && <p className="notice draft-note">Plasseringene er forslag og kan være unøyaktige. Sjekk hver post med «Vis på kartet», og trykk i kartet for å flytte den før du publiserer.</p>}
       <AreaFields area={trip.area} onProblem={setAreaPending} general={errors.general} onArea={(area) => update((d) => updateArea(d, area))} />
+      {!readOnly && orphans.map(([id, suggestion]) => (
+        <div key={id} className="surface draft-orphan" role="status">
+          <p className="field-error">Forslaget til posten {named(suggestion.base.title)} kan ikke brukes. {APPLY_TEXTS.GONE}</p>
+          <button type="button" className="button outline small" onClick={() => dropSuggestion(id)}>Lukk</button>
+        </div>
+      ))}
       <ul className="draft-list">
-        {checkpoints.map((cp) => (
-          <li key={cp.id} className={`surface draft-card${selectedPost?.id === cp.id ? ' selected' : ''}`} onFocusCapture={() => setSelected(cp.id)}>
-            <h2 className="h3">{cp.position ? `${cp.position}. ` : ''}{cp.title || 'Post uten tittel'}</h2>
-            {text('checkpoints', cp, 'title', 'Tittel')}
-            {text('checkpoints', cp, 'description', 'Beskrivelse', { multiline: true })}
-            <div className="draft-fields">
-              {pointsField(cp)}
-              <NumField id={`${cp.id}-radius_m`} label="Radius (meter)" value={cp.radius_m} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { radius_m: v })} errors={errorsFor(cp.id, 'radius_m')} />
-            </div>
-            <label className="form-check">
-              <input type="checkbox" checked={cp.requires_location === true} onChange={(e) => edit('checkpoints', cp.id, { requires_location: e.target.checked })} />
-              Krever at laget er på stedet
-            </label>
-            <div className="draft-fields">
-              <NumField id={`${cp.id}-latitude`} label="Bredde" value={cp.latitude} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { latitude: v })} errors={errorsFor(cp.id, 'latitude', 'position')} />
-              <NumField id={`${cp.id}-longitude`} label="Lengde" value={cp.longitude} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { longitude: v })} errors={errorsFor(cp.id, 'longitude')} />
-            </div>
-            {leftover(cp.id, ['title', 'description', 'points', 'radius_m', 'latitude', 'longitude', 'position'])}
-            <div className="draft-card-actions">
-              <button type="button" className="button outline small" onClick={() => setSelected(cp.id)}>Vis på kartet</button>
-              {removeButton('checkpoints', cp)}
-            </div>
-          </li>
-        ))}
+        {checkpoints.map((cp) => {
+          const suggestion = readOnly ? null : suggestions[cp.id]
+          const ready = suggestion?.state === 'ready'
+          return (
+            <li key={cp.id} className={`surface draft-card draft-post${ready ? ' has-suggestion' : ''}${selectedPost?.id === cp.id ? ' selected' : ''}`} onFocusCapture={() => setSelected(cp.id)}>
+              <div className="draft-post-current">
+                <h2 className="h3">{cp.position ? `${cp.position}. ` : ''}{cp.title || 'Post uten tittel'}</h2>
+                {text('checkpoints', cp, 'title', 'Tittel')}
+                {text('checkpoints', cp, 'description', 'Beskrivelse', { multiline: true })}
+                <div className="draft-fields">
+                  {pointsField(cp)}
+                  <NumField id={`${cp.id}-radius_m`} label="Radius (meter)" value={cp.radius_m} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { radius_m: v })} errors={errorsFor(cp.id, 'radius_m')} />
+                </div>
+                <label className="form-check">
+                  <input type="checkbox" checked={cp.requires_location === true} onChange={(e) => edit('checkpoints', cp.id, { requires_location: e.target.checked })} />
+                  Krever at laget er på stedet
+                </label>
+                <div className="draft-fields">
+                  <NumField id={`${cp.id}-latitude`} label="Bredde" value={cp.latitude} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { latitude: v })} errors={errorsFor(cp.id, 'latitude', 'position')} />
+                  <NumField id={`${cp.id}-longitude`} label="Lengde" value={cp.longitude} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { longitude: v })} errors={errorsFor(cp.id, 'longitude')} />
+                </div>
+                {leftover(cp.id, ['title', 'description', 'points', 'radius_m', 'latitude', 'longitude', 'position'])}
+                {!readOnly && regenerateFields(cp, suggestion)}
+                <div className="draft-card-actions">
+                  <button type="button" className="button outline small" onClick={() => setSelected(cp.id)}>Vis på kartet</button>
+                  {removeButton('checkpoints', cp)}
+                </div>
+              </div>
+              {ready && <PostSuggestion post={suggestion.post} base={suggestion.base} check={applyPostSuggestion(draft, cp.id, suggestion.post, suggestion.base)}
+                onUse={() => applySuggestion(cp.id, suggestion.post, suggestion.base)} onKeep={() => keepOld(cp.id)} />}
+            </li>
+          )
+        })}
       </ul>
       {addButton('checkpoints', checkpoints.length)}
     </>

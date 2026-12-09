@@ -2,10 +2,12 @@ import { supabase } from './supabase.js'
 import { validateImage } from './core.js'
 import { applySignedUrls, pathsToSign } from './media.js'
 import { generateDraft } from './generate.js'
+import { regeneratePostWithRetry } from './aiRegenerate.js'
+import { buildMockPost } from './mockAgent.js'
 import { publishToDemo } from './publish.js'
 import { seedDraft } from '../data/demo.js'
 import { organizerTrips } from './auth.js'
-import { generateLiveWith, loadDraftTripWith, sendMagicLinkWith, loadShareWith, publishTripWith, removeTripMemberWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
+import { generateLiveWith, loadDraftTripWith, regenerateLiveWith, sendMagicLinkWith, loadShareWith, publishTripWith, removeTripMemberWith, saveDraftChangesWith, saveDraftTripWith } from './liveApi.js'
 
 // Demo-implementasjonen (lagring av prøveturen og publiserte turer i nettleseren) ligger i demoStore.js, men går via api.js (AD-4).
 export { DEMO_DATA_KEY, DEMO_USER_KEY, clearDemoUser, dataKeyFor, listPublished, loadDemo, loadPublished, readDemoUser, resetDemo, resetTexts, saveDemo, writeDemoUser } from './demoStore.js'
@@ -140,6 +142,38 @@ export { GENERATE_STEPS } from './generate.js'
 export function generateTrip(req, options = {}) {
   if (!supabase) return generateDraft(req, seedDraft, options)
   return generateLiveWith(supabase, req, options)
+}
+
+/** Hvor mange forslag demo har gitt per post, så neste klikk gir neste faste forslag (Story 6.1). */
+const demoSuggestions = new Map()
+const DEMO_SUGGESTION_MS = 400
+
+function demoWait(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => new DOMException('Forslaget ble avbrutt.', 'AbortError')
+    if (signal?.aborted) return reject(abort())
+    const onAbort = () => { clearTimeout(timer); reject(abort()) }
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+/**
+ * Nytt KI-forslag for én post i utkastet (Story 6.1, AD-12): `{ kind: 'post', id, instruction, draft, signal }`.
+ * Demo: mock-agenten med faste forslag per post, uten grense og uten nøkler (SM-8). Neste klikk gir neste forslag.
+ * Live: Edge Function `regenerate-part` (se liveApi.js). Begge kontrollerer forslaget for bare denne posten, og
+ * ingen av dem lagrer noe. Gir `{ ok: true, post }` (samme `id`) eller `{ ok: false, error: { code, issues? } }`.
+ */
+export async function regenerate({ kind, id, instruction, draft, signal } = {}) {
+  if (supabase) return regenerateLiveWith(supabase, { kind, id, instruction, draft, signal })
+  await demoWait(DEMO_SUGGESTION_MS, signal)
+  const result = await regeneratePostWithRetry({ kind, id, instruction, draft }, async () => {
+    const n = demoSuggestions.get(id) ?? 0
+    demoSuggestions.set(id, n + 1)
+    return buildMockPost(draft, id, seedDraft, n)
+  })
+  if (!result.ok) return { ok: false, error: result.error }
+  return { ok: true, post: result.post }
 }
 
 /** Lagrer et validert utkast som en tur med `status = 'draft'` (Story 2.4, live). Se `saveDraftTripWith` i liveApi.js. */

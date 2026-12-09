@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addCheckpoint, addProgramItem, areaError, draftErrors, MAX_PROGRAM_ITEMS, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, draftErrors, MAX_PROGRAM_ITEMS, POST_FIELDS, postSuggestionIssues, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
 import { MAX_POSTS, validateTrip } from '../src/lib/validate.js'
 
 const base = () => ({
@@ -191,4 +191,84 @@ test('removeElement: ukjent id, lag og ugyldig input endrer ingenting', () => {
 test('fjernes siste programpost på en dato, meldes datoen som mangler program', () => {
   const e = draftErrors(removeElement(base(), 'program_items', 'p2'))
   assert.ok(e.general.some((g) => g.message === 'Datoen 2026-04-25 mangler programposter.'))
+})
+
+// Story 6.1: «Bruk» på et KI-forslag til én post
+const withTask = () => { const d = base(); d.checkpoints = d.checkpoints.map((cp, i) => ({ ...cp, description: `Oppgave ${i + 1}`, position: i + 1 })); return d }
+const suggestion = (over = {}) => ({ title: 'Ny tittel', description: 'Ta et bilde av hele laget', points: 25, radius_m: 80, requires_location: false, latitude: 47.4985, longitude: 19.046, ...over })
+const copy = (draft, id) => structuredClone(draft.checkpoints.find((cp) => cp.id === id))
+
+test('applyPostSuggestion: gyldig forslag bytter bare posten med samme id, og id, status og position beholdes', () => {
+  const d = withTask()
+  const result = applyPostSuggestion(d, 'c2', { ...suggestion(), id: 'annen', status: 'deactivated', position: 9, ekstra: 'x' }, copy(d, 'c2'))
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.draft.checkpoints[1], { id: 'c2', status: 'active', position: 2, ...suggestion() })
+  assert.equal(result.draft.checkpoints[0], d.checkpoints[0])
+  assert.equal(result.draft.checkpoints[2], d.checkpoints[2])
+  assert.equal(result.draft.program_items, d.program_items)
+  assert.equal(result.draft.teams, d.teams)
+  assert.equal(result.draft.trip, d.trip)
+})
+
+test('applyPostSuggestion: forslag utenfor området gir INVALID med feilen, og utkastet er det samme', () => {
+  const d = withTask()
+  const result = applyPostSuggestion(d, 'c1', suggestion({ latitude: 48.5, longitude: 19.04 }), copy(d, 'c1'))
+  assert.equal(result.ok, false)
+  assert.equal(result.code, 'INVALID')
+  assert.equal(result.draft, d)
+  assert.deepEqual(result.issues.map((i) => i.path), ['checkpoints[0]'])
+})
+
+test('applyPostSuggestion: feil i en annen post stopper ikke forslaget, og vises som før', () => {
+  const d = withTask()
+  d.checkpoints[2] = { ...d.checkpoints[2], latitude: 48.5 } // en annen post utenfor området
+  d.checkpoints = [...d.checkpoints]
+  assert.equal(draftErrors(d).byId.c3.length, 1)
+  const result = applyPostSuggestion(d, 'c1', suggestion(), copy(d, 'c1'))
+  assert.equal(result.ok, true)
+  assert.equal(draftErrors(result.draft).byId.c3.length, 1)
+  assert.equal(draftErrors(result.draft).byId.c1, undefined)
+})
+
+test('applyPostSuggestion: posten endret siden forslaget ble bedt om gir CHANGED', () => {
+  const d = withTask()
+  const base0 = copy(d, 'c1')
+  for (const [field, value] of [['title', 'Endret'], ['description', 'Ny'], ['points', 11], ['radius_m', 51], ['requires_location', false], ['latitude', 47.4978], ['longitude', 19.044]]) {
+    const changed = updateElement(d, 'checkpoints', 'c1', { [field]: value })
+    const result = applyPostSuggestion(changed, 'c1', suggestion(), base0)
+    assert.deepEqual([result.ok, result.code, result.draft === changed], [false, 'CHANGED', true], field)
+  }
+  // flyttet rekkefølge (position) teller ikke som endret
+  const renumbered = removeElement(d, 'checkpoints', 'c2')
+  assert.equal(applyPostSuggestion(renumbered, 'c3', suggestion({ latitude: 47.491 }), copy(d, 'c3')).ok, true)
+})
+
+test('applyPostSuggestion: slettet post gir GONE og ingen endring', () => {
+  const d = withTask()
+  const base0 = copy(d, 'c2')
+  const removed = removeElement(d, 'checkpoints', 'c2')
+  const result = applyPostSuggestion(removed, 'c2', suggestion(), base0)
+  assert.deepEqual([result.ok, result.code, result.draft === removed], [false, 'GONE', true])
+  for (const bad of [null, {}, { checkpoints: 'x' }]) assert.equal(applyPostSuggestion(bad, 'c2', suggestion(), base0).code, 'GONE')
+})
+
+test('postSuggestionIssues: bare denne postens feil, også tekstgrensene, tom beskrivelse og radius som ikke er hel', () => {
+  const d = withTask()
+  assert.deepEqual(postSuggestionIssues(d, 0, suggestion()), [])
+  const paths = (post) => postSuggestionIssues(d, 0, post).map((i) => i.path)
+  assert.deepEqual(paths(suggestion({ title: '' })), ['checkpoints[0].title'])
+  assert.deepEqual(paths(suggestion({ title: 'x'.repeat(121) })), ['checkpoints[0].title'])
+  assert.deepEqual(paths(suggestion({ points: 0 })), ['checkpoints[0].points'])
+  assert.deepEqual(paths(suggestion({ points: 501 })), ['checkpoints[0].points'])
+  assert.deepEqual(paths(suggestion({ radius_m: 0 })), ['checkpoints[0].radius_m'])
+  assert.deepEqual(paths(suggestion({ radius_m: 12.5 })), ['checkpoints[0].radius_m'])
+  assert.deepEqual(paths(suggestion({ description: '  ' })), ['checkpoints[0].description'])
+  assert.equal(postSuggestionIssues(d, 0, suggestion({ description: '' }))[0].message, 'Posten må ha en beskrivelse.')
+  assert.deepEqual(paths(suggestion({ requires_location: 'ja' })), ['checkpoints[0].requires_location'])
+  // posten på plass 1 påvirker ikke plass 10 (stien sammenlignes eksakt)
+  const many = withTask()
+  many.checkpoints = Array.from({ length: 11 }, (_, i) => ({ ...many.checkpoints[0], id: `k${i}`, position: i + 1 }))
+  many.checkpoints[10] = { ...many.checkpoints[10], latitude: 48.5 }
+  assert.deepEqual(postSuggestionIssues(many, 1, suggestion()), [])
+  assert.equal(POST_FIELDS.length, 7)
 })
