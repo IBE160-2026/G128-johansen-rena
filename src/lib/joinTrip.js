@@ -8,6 +8,7 @@ export const MAX_CODE_INPUT = 40
 export const JOIN_TEXTS = {
   NOT_FOUND: 'Fant ikke turen. Sjekk koden og prøv igjen.',
   NAME: `Navnet må være ${MIN_NAME}–${MAX_NAME} tegn.`,
+  NAME_TAKEN: 'Det er allerede en deltaker som heter dette på turen. Er det deg, og har du byttet telefon eller logget ut? Be arrangøren fjerne den gamle, så kan du bli med med samme navn. Er det en annen, bruk et annet navn, for eksempel med forbokstaven i etternavnet.',
   CODE: 'Skriv inn turkoden du fikk av arrangøren.',
   NETWORK: 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.',
   FAILED: 'Noe gikk galt da du skulle bli med. Prøv igjen.',
@@ -19,9 +20,20 @@ export function normalizeJoinCode(text) {
   return String(text ?? '').replace(/[\s-]+/g, '').toLocaleUpperCase('en-US').slice(0, MAX_CODE_INPUT)
 }
 
+/** Usynlige formattegn som fjernes fra navnet: myk bindestrek, nullbredde mellomrom, skjøter, ordskjøt og BOM. */
+const FORMAT_CHARS = /[\u00ad\u200b-\u200d\u2060\ufeff]/g
+
+/**
+ * Navnet slik databasen lagrer det (private.clean_member_name): uten usynlige formattegn, i NFC, med indre blanke tegn
+ * (også tabulator og U+00A0) slått sammen til ett mellomrom og uten mellomrom i endene.
+ */
+export function cleanJoinName(text) {
+  return String(text ?? '').replace(FORMAT_CHARS, '').normalize('NFC').replace(/\s+/g, ' ').trim()
+}
+
 /** Sjekker det deltakeren har skrevet før noe sendes. Gir `{ ok, errors: { name?, code? }, name, code }`. */
 export function validateJoin({ name, code }) {
-  const cleanName = String(name ?? '').trim()
+  const cleanName = cleanJoinName(name)
   const cleanCode = normalizeJoinCode(code)
   const errors = {}
   if (cleanName.length < MIN_NAME || cleanName.length > MAX_NAME) errors.name = JOIN_TEXTS.NAME
@@ -36,8 +48,14 @@ export function joinErrorText(error) {
   if (isCaptchaError(error)) return JOIN_TEXTS.CAPTCHA
   if (message.includes('ugyldig invitasjonskode')) return JOIN_TEXTS.NOT_FOUND
   if (message.includes('navn må være')) return JOIN_TEXTS.NAME
+  if (message.includes('navnet er i bruk')) return JOIN_TEXTS.NAME_TAKEN
   if (error?.name === 'AuthRetryableFetchError' || error?.name === 'TypeError' || message.includes('failed to fetch') || message.includes('network') || code === 'fetch_error') return JOIN_TEXTS.NETWORK
   return JOIN_TEXTS.FAILED
+}
+
+/** Feltet en oversatt feil hører til: navnefeltet for NAME og NAME_TAKEN, ellers ingen (feilen vises for hele skjemaet). */
+function failure(message) {
+  return message === JOIN_TEXTS.NAME || message === JOIN_TEXTS.NAME_TAKEN ? { ok: false, message, field: 'name' } : { ok: false, message }
 }
 
 /**
@@ -54,13 +72,13 @@ export async function joinLive(client, { slug, name, code, userId = null, captch
   try {
     if (!id) {
       const { data, error } = await client.auth.signInAnonymously(captchaToken ? { options: { captchaToken } } : undefined)
-      if (error || !data?.user?.id) return { ok: false, message: joinErrorText(error) }
+      if (error || !data?.user?.id) return failure(joinErrorText(error))
       id = data.user.id
     }
     const { error } = await client.rpc('join_trip', { p_slug: slug, p_code: checked.code, p_name: checked.name })
-    if (error) return { ok: false, message: joinErrorText(error) }
+    if (error) return failure(joinErrorText(error))
   } catch (error) {
-    return { ok: false, message: joinErrorText(error) }
+    return failure(joinErrorText(error))
   }
   return { ok: true, userId: id }
 }

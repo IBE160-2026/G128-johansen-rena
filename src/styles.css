@@ -162,3 +162,5 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .checkpoint-proof-button{display:block;width:100%;padding:0;margin:0 0 12px;border:0;border-radius:9px;background:none;color:inherit;cursor:zoom-in}.checkpoint-proof-button .checkpoint-proof{margin-bottom:0}
 /* Fast hjelpetekst under et felt (Ny tur, funn 1) og merknaden om plasseringene i utkastet */
 .field-help{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}.draft-note{margin:0}
+/* Admin → Lag: lagvalg og «Fjern» side om side. «Fjern» har full trykkflate på alle skjermer. */
+.member-list .row-buttons{flex-wrap:nowrap;align-items:center}.member-list .row-buttons select{width:auto;min-width:0}.member-list .row-buttons>button{min-height:var(--tap-min);min-width:var(--tap-min);padding:8px 14px}

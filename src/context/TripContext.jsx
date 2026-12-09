@@ -7,9 +7,9 @@ import { addDemoSubmission, buildSubmissionEntry, validateNote, validationError 
 import { applyReview, buildReviewUpdate } from '../lib/review.js'
 import { changedItems, isChanged as isItemChanged, loadSeen, markAllSeen as markAllItemsSeen, markSeen as markItemSeen, mergeSeen, readSeen, saveSeen } from '../lib/changes.js'
 import { hasSubmissions } from '../lib/scoring.js'
-import { moveMember as applyMove } from '../lib/teams.js'
+import { moveMember as applyMove, removeMember as applyRemove } from '../lib/teams.js'
 import { CHANNEL_NAME, createStoredMarks, isRelevant, makeMessage, shouldRefreshNow } from '../lib/signal.js'
-import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDemoUser, writeDemoUser, loadTrip, removeRecord, resetDemo as resetDemoStore, saveDemo, sendMagicLink, uploadPhoto } from '../lib/api.js'
+import { changeRecord, clearDemoUser, createRecord, dataKeyFor, loadDemo, readDemoUser, writeDemoUser, loadTrip, removeRecord, removeTripMember, resetDemo as resetDemoStore, saveDemo, sendMagicLink, uploadPhoto } from '../lib/api.js'
 import { acceptsSubmissions, demoOwn, demoUserForRole, findTripBySlug, roleHome, standings, tripPath, validateImage } from '../lib/core.js'
 import { demoImageDataUrl } from '../lib/demoImage.js'
 import { joinLive } from '../lib/joinTrip.js'
@@ -258,10 +258,13 @@ export function TripProvider({ slug, children }) {
     }
   }
 
-  /** `captchaToken` er Turnstile-tokenet (eller null). Det trengs bare når deltakeren ikke har en økt fra før. */
+  /**
+   * `captchaToken` er Turnstile-tokenet (eller null). Det trengs bare når deltakeren ikke har en økt fra før.
+   * En feil som hører til et felt (for eksempel et navn som er i bruk), har `field` (`'name'` eller `'code'`).
+   */
   async function join(name, code, captchaToken = null) {
     const result = await joinLive(supabase, { slug, name, code, userId: session?.user?.id, captchaToken })
-    if (!result.ok) throw new Error(result.message)
+    if (!result.ok) throw Object.assign(new Error(result.message), result.field ? { field: result.field } : {})
     await refresh(result.userId)
   }
 
@@ -271,7 +274,7 @@ export function TripProvider({ slug, children }) {
 
   async function write(collection, record, id = null) {
     if (!isOrganizer) throw new Error('Bare arrangører kan endre dette.')
-    const table = collection === 'program' ? 'program_items' : collection === 'members' ? 'trip_members' : collection
+    const table = collection === 'program' ? 'program_items' : collection
     if (demoMode) {
       const stamp = collection === 'program' || collection === 'checkpoints' ? { updated_at: new Date().toISOString() } : {} // live setter databasen den med trigger
       const newItem = id ? { ...data[collection].find((item) => item.id === id), ...record, ...stamp } : { ...record, id: crypto.randomUUID(), trip_id: data.trip.id, ...stamp }
@@ -291,7 +294,7 @@ export function TripProvider({ slug, children }) {
     if (collection === 'checkpoints' && hasSubmissions(id, data.submissions)) throw new Error('Posten har innsendinger og kan ikke slettes, fordi poengene ville forsvunnet.')
     if (demoMode) setData((previous) => ({ ...previous, [collection]: previous[collection].filter((item) => item.id !== id) }))
     else {
-      await removeRecord(collection === 'program' ? 'program_items' : collection === 'members' ? 'trip_members' : collection, id)
+      await removeRecord(collection === 'program' ? 'program_items' : collection, id)
       await refresh(userId)
     }
   }
@@ -347,6 +350,21 @@ export function TripProvider({ slug, children }) {
     else {
       try { await changeRecord('trip_members', memberId, { team_id: target }) }
       finally { await refresh(userId) }
+    }
+  }
+
+  /**
+   * Arrangøren fjerner en deltaker fra turen (Admin → Lag). Laget beholder poeng og innsendinger, og bildene blir liggende.
+   * Arrangørrader kan ikke fjernes. Den fjernede kan bli med igjen med turkoden.
+   */
+  async function removeMember(memberId) {
+    if (!isOrganizer) throw new Error('Bare arrangøren kan fjerne deltakere.')
+    const result = applyRemove(data.members, memberId)
+    if (result.error) throw new Error(result.error)
+    if (demoMode) setData((previous) => ({ ...previous, members: applyRemove(previous.members, memberId).members }))
+    else {
+      try { await removeTripMember(memberId) }
+      finally { await refresh(userId) } // også etter feil, slik at en rad som alt er borte, forsvinner
     }
   }
 
@@ -406,7 +424,7 @@ export function TripProvider({ slug, children }) {
 
   const value = {
     demoMode, slug, path, notFound, notMember, offline, cachedAt, data, own, userId, isAnonymous, isOrganizer, loading, error, setError, leaderboard, changes,
-    moveMember, demoLogin, chooseRole, switchRole, signOut, join, organizerEmail, write, destroy, updateTrip, submit, review,
+    moveMember, removeMember, demoLogin, chooseRole, switchRole, signOut, join, organizerEmail, write, destroy, updateTrip, submit, review,
     addPhoto, deletePhoto, resetDemo, refreshScores,
   }
   return <Context.Provider value={value}>{children}</Context.Provider>

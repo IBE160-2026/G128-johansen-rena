@@ -1,5 +1,6 @@
-// Epic 4 og 5 på tvers av storyene, med deltaker og arrangør i hver sin fane. Til slutt funn 4-A fra
-// retrospektivet: en innsending som tar tid, skal ikke overskrive det en annen fane lagrer imens.
+// Epic 4 og 5 på tvers av storyene, med deltaker og arrangør i hver sin fane. Så funn 4-A fra retrospektivet: en
+// innsending som tar tid, skal ikke overskrive det en annen fane lagrer imens. Til slutt fjerner arrangøren deltakeren
+// fanen spiller (spec-deltaker-dubletter).
 import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { startSession, stepWith } from './harness.js'
@@ -15,6 +16,19 @@ describe('endringer mellom to faner (Epic 4 og 5)', () => {
   let post // åpen post uten geolås
   const step = stepWith(it, () => session)
   const participantAt = async (path) => { await p.front(); await p.goto(`/t/provetur${path}`) }
+  const teamLine = () => p.run(() => document.querySelector('.team-banner .muted')?.textContent ?? null)
+  const removeText = (name, details, team) => `Fjerne ${name} (${details}) fra turen? Laget ${team} beholder poengene og innsendingene. I demoen kommer ${name} tilbake når demoen nullstilles (Nullstill under Oversikt).`
+  /** Lagvalget i raden. Etiketten har detaljene etter navnet, så like navn kan skilles. */
+  const teamSelect = (name) => `select[aria-label^="Lag for ${name} ("]`
+  const teamNameOf = async (id) => (await o.db()).teams.find((t) => t.id === id).name
+  /** Arrangøren trykker «Fjern» i raden og bekrefter. Gir teksten i bekreftelsen. */
+  async function removeInAdmin(member) {
+    await openAdmin(o, 'Lag')
+    o.dialogs.length = 0
+    await tapInRow(o, member.display_name, 'Fjern')
+    await o.waitFor((id) => !JSON.parse(localStorage.getItem('tripbuilder-demo-v2')).members.some((m) => m.id === id), [member.id], { message: `at ${member.display_name} fjernes` })
+    return o.dialogs
+  }
 
   before(async () => {
     session = await startSession()
@@ -77,12 +91,24 @@ describe('endringer mellom to faner (Epic 4 og 5)', () => {
 
   step('4.1: en flyttet deltaker ser nytt lag, og innsendingen blir hos det gamle', async () => {
     await openAdmin(o, 'Lag')
-    await o.fill(`select[aria-label="Lag for ${me.display_name}"]`, newTeam.id)
+    await o.fill(teamSelect(me.display_name), newTeam.id)
     await o.waitFor((id, team) => JSON.parse(localStorage.getItem('tripbuilder-demo-v2')).members.find((m) => m.id === id).team_id === team, [me.id, newTeam.id])
     const teamName = (await o.db()).teams.find((t) => t.id === newTeam.id).name
     await participantAt('/laget')
     await p.waitFor((name) => document.querySelector('.team-banner .h3')?.textContent.includes(name), [teamName])
     assert.equal((await p.db()).submissions.find((s) => s.note === 'Første bevis').team_id, oldTeam.id)
+  })
+
+  step('fjern: arrangøren fjerner en annen deltaker, og hen forsvinner fra lagsiden', async () => {
+    const other = (await o.db()).members.find((m) => m.team_id === newTeam.id && m.id !== me.id)
+    await participantAt('/laget')
+    await p.waitFor((name) => document.querySelector('.team-banner .muted')?.textContent.includes(name), [other.display_name], { message: `${other.display_name} på lagsiden` })
+    const dialogs = await removeInAdmin(other)
+    assert.deepEqual(dialogs, [removeText(other.display_name, '0 innsendinger', await teamNameOf(newTeam.id))])
+    assert.equal(await o.count(teamSelect(other.display_name)), 0, 'raden er borte i Admin')
+    await p.front()
+    await p.waitFor((name) => { const line = document.querySelector('.team-banner .muted')?.textContent; return line && !line.includes(name) }, [other.display_name], { message: `at ${other.display_name} forsvinner fra lagsiden` })
+    assert.ok((await teamLine()).includes(me.display_name), 'deltakeren fanen spiller, er fortsatt med')
   })
 
   step('5.1 og 5.4: ugyldig endring avvises, gyldig endring når deltakeren', async () => {
@@ -212,6 +238,27 @@ describe('endringer mellom to faner (Epic 4 og 5)', () => {
       await waitForStatus(p, 'Godkjennes underveis', 'approved')
       await waitForStatus(p, 'Sendes mens en annen godkjennes', 'pending')
     })
+  })
+
+  step('fjern: deltakeren fanen spiller fjernes, beholder bildet og innsendingene, og fanen går tilbake til rollevalget', async () => {
+    await participantAt('/bilder')
+    await p.attachImage('.upload-button input', 0, 'fjernes')
+    await p.waitFor(() => document.querySelector('.photo-card img')?.naturalWidth > 0, [], { message: 'bildet i galleriet' })
+    await p.waitFor(() => JSON.parse(localStorage.getItem('tripbuilder-demo-v2')).photos.length > 0, [], { message: 'at bildet er lagret' })
+    const stored = await o.db()
+    const mine = stored.submissions.filter((s) => s.submitted_by === me.user_id).length
+    assert.ok(mine > 1, 'deltakeren har sendt inn mer enn én gang (teksten under har flertall)')
+    const team = await teamNameOf(stored.members.find((m) => m.id === me.id).team_id)
+    const dialogs = await removeInAdmin(me)
+    assert.deepEqual(dialogs, [removeText(me.display_name, `${mine} innsendinger`, team)])
+    const kept = await o.db()
+    assert.deepEqual(kept.submissions, stored.submissions, 'laget beholder innsendingene og poengene')
+    assert.deepEqual(kept.photos, stored.photos, 'bildet blir liggende')
+    await o.goto('/t/provetur/bilder')
+    await o.waitFor(() => document.querySelector('.photo-card span')?.textContent === 'Tidligere deltaker', [], { message: '«Tidligere deltaker» i galleriet' })
+    await p.front()
+    await p.waitFor(() => document.querySelector('#demo-member') && !document.querySelector('.app-shell'), [], { message: 'velkomstsiden med rollevalget' })
+    assert.equal(await p.run(() => sessionStorage.getItem('tripbuilder-user-v2')), null, 'rollen er glemt i fanen')
   })
 
   step('ingen konsollfeil og ingen uventede forespørsler ut', () => {

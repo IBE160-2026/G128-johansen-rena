@@ -17,7 +17,7 @@ const tabs = [['overview', 'Oversikt'], ['program', 'Program'], ['checkpoints', 
 const isTab = (key) => tabs.some(([name]) => name === key)
 
 export default function Admin() {
-  const { data, slug, isOrganizer, leaderboard, updateTrip, write, destroy, review, moveMember, resetDemo, demoMode, setError, path } = useTrip()
+  const { data, slug, isOrganizer, leaderboard, updateTrip, write, destroy, review, moveMember, removeMember, resetDemo, demoMode, setError, path } = useTrip()
   const [params] = useSearchParams()
   const [tab, setTab] = useState(() => (isTab(params.get('fane')) ? params.get('fane') : 'overview'))
   useEffect(() => { // lenken fra I dag skal også virke når Admin allerede er åpen
@@ -70,7 +70,7 @@ export default function Admin() {
     {tab === 'overview' && <OverviewTab data={data} leaderboard={leaderboard} pendingCount={pending.length} working={working} perform={perform} updateTrip={updateTrip} demoMode={demoMode} resetDemo={resetDemo} />}
     {tab === 'program' && <ProgramTab data={data} write={write} destroy={destroy} form={form} />}
     {tab === 'checkpoints' && <CheckpointsTab data={data} write={write} destroy={destroy} form={form} />}
-    {tab === 'teams' && <TeamsTab data={data} working={working} perform={perform} moveMember={moveMember} />}
+    {tab === 'teams' && <TeamsTab data={data} working={working} perform={perform} moveMember={moveMember} removeMember={removeMember} demoMode={demoMode} />}
 
     {/* Køen er alltid montert (skjult), så et bytte av fane ikke avbryter Angre-fristen */}
     <section className="surface" hidden={tab !== 'inbox'}>

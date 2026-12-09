@@ -1,11 +1,22 @@
 import { validateTrip } from './validate.js'
 import { draftRows } from './draftRows.js'
 import { saveDraftRows } from './draftSave.js'
+import { REMOVE_TEXTS } from './teams.js'
 
 /**
  * Live-delen av generering og lagring (Story 2.4). Klienten sendes inn, så funksjonene kan testes med falske
  * klienter. Bare api.js bruker dem og vet om appen er i demo eller live (AD-4).
  */
+
+/**
+ * Arrangøren fjerner en deltaker fra turen (members_delete: bare turens arrangør, bare role = 'participant').
+ * RLS gir ingen feil når raden ikke kan slettes, bare 0 rader, så `.select('id')` viser om noe ble slettet.
+ */
+export async function removeTripMemberWith(client, memberId) {
+  const { data, error } = await client.from('trip_members').delete().eq('id', memberId).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error(REMOVE_TEXTS.GONE)
+}
 
 /**
  * Sender en magisk lenke (Story 2.1). Lager aldri nye brukere: bare inviterte arrangører får lenke (Story 7.4).

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
+import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, removeTripMemberWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
+import { REMOVE_TEXTS } from '../src/lib/teams.js'
 import { draftErrors } from '../src/lib/draftEdit.js'
 import { authErrorMessage } from '../src/lib/auth.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
@@ -329,4 +330,31 @@ test('sendMagicLinkWith kaster captcha_failed videre, og meldingen blir norsk (C
   const client = { auth: { signInWithOtp: async () => ({ error }) } }
   await assert.rejects(sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer'), (err) => err === error)
   assert.equal(authErrorMessage(error), 'Bekreft at du ikke er en robot, og prøv igjen.')
+})
+
+/** Falsk klient for `from('trip_members').delete().eq('id', …).select('id')`. Husker kallene. */
+function deleteClient(result) {
+  const calls = []
+  const chain = {
+    delete: () => { calls.push(['delete']); return chain },
+    eq: (column, value) => { calls.push(['eq', column, value]); return chain },
+    select: async (columns) => { calls.push(['select', columns]); return result },
+  }
+  return { calls, from: (table) => { calls.push(['from', table]); return chain } }
+}
+
+test('fjern deltaker: én rad slettet går gjennom, og slettingen gjelder bare den raden', async () => {
+  const client = deleteClient({ data: [{ id: 'm1' }], error: null })
+  await removeTripMemberWith(client, 'm1')
+  assert.deepEqual(client.calls, [['from', 'trip_members'], ['delete'], ['eq', 'id', 'm1'], ['select', 'id']])
+})
+
+test('fjern deltaker: 0 rader (RLS eller alt fjernet) gir «Fant ikke deltakeren. Den kan alt være fjernet.»', async () => {
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: [], error: null }), 'm1'), { message: REMOVE_TEXTS.GONE })
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: null, error: null }), 'm1'), { message: 'Fant ikke deltakeren. Den kan alt være fjernet.' })
+})
+
+test('fjern deltaker: feil fra databasen kastes videre', async () => {
+  const error = { code: '42501', message: 'permission denied for table trip_members' }
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: null, error }), 'm1'), (thrown) => thrown === error)
 })

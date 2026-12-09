@@ -227,3 +227,12 @@
 - source_spec: `implementation-artifacts/spec-oslo-funn-smaafikser-og-utlogging.md`
   summary: Delingssiden i live sier alltid at destinasjonen er skjult til «Vis destinasjon», også når den er vist, og har ingen lenke tilbake til Admin.
   evidence: Fra før (samme side nås fra «Del» i Mine turer). Nå nås den også fra Admin midt i turen, så den utdaterte merknaden blir oftere sett. `loadShare` henter ikke `destination_revealed`.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: At feilen «Navnet er i bruk» havner ved navnefeltet i Welcome (felt, `aria-invalid`, fokus, og at den tømmes ved endring), har ingen automatisk test.
+  evidence: Skjemaet finnes bare i live, og nettlesertestene kjører bare i demo. `joinLive` er enhetstestet med `field: 'name'`. Sjekkes for hånd på telefon etter `db push`.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: At arrangørraden i Admin → Lag ikke har «Fjern», har ingen test i nettleseren.
+  evidence: I demo står arrangøren ikke i `members`, så raden vises bare i live. Både `removeMember` i teams.js og RLS (PGlite og live) stopper fjerning av arrangøren, så risikoen er en knapp som alltid feiler, ikke tap av data.
+- source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
+  summary: En fjernet deltaker som fortsatt har appen åpen, får en generell eller teknisk feil hvis hen sender inn eller laster opp før neste lasting, og får ikke vite at arrangøren har fjernet hen.
+  evidence: Slettinger kommer ikke i sanntid. Specen godtar at ingenting skjer før neste fokus eller lasting. En egen melding («Du er fjernet fra turen») og en ny lasting ved RLS-feil krever ny feilhåndtering i innsending og opplasting.
