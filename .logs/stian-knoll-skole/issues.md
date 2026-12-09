@@ -61,3 +61,9 @@
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv kontovinduet, QR-lenken i Admin og bildebeviset for hånd på iPhone i live
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 2 (legge til og fjerne poster i utkastet) og funn 6 (bilder under Laget) gjenstår, deretter Story 6.1
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — bestem løsning for dobbeltføringer av deltakere som logger ut og blir med igjen
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — før Oslo-testen som fase B i TODO og målingsdokumentet (bare iPhone, protokollen delvis fulgt)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utlogging uten dekning sletter mellomlageret før den feiler (utsatt)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — delingssiden har utdatert merknad om destinasjonen (utsatt)
