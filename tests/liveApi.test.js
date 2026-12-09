@@ -233,6 +233,71 @@ test('saveDraftChangesWith: NOT_FOUND går foran SAVE_FAILED uansett rekkefølge
   assert.deepEqual(await saveDraftChangesWith(updateClient(outcome), patches), { ok: false, saved: [patches[2]], error: { code: 'NOT_FOUND' } })
 })
 
+/** Falsk klient for insert (upsert), delete og update: `outcome(op, table, id)` gir antall rader eller en feil. */
+function rowClient(outcome = () => 1) {
+  const calls = []
+  const answer = (op, table, id) => {
+    const r = outcome(op, table, id)
+    return typeof r === 'number' ? { data: Array.from({ length: r }, () => ({ id })), error: null } : { data: null, error: r }
+  }
+  return {
+    calls,
+    from: (table) => ({
+      update: (patch) => ({ eq: (_col, id) => ({ select: async () => { calls.push(['update', table, id, patch]); return answer('update', table, id) } }) }),
+      delete: () => ({ eq: (_col, id) => ({ select: async () => { calls.push(['delete', table, id]); return answer('delete', table, id) } }) }),
+      upsert: (row, options) => ({ select: async () => { calls.push(['upsert', table, row.id, row, options]); return answer('insert', table, row.id) } }),
+    }),
+  }
+}
+
+test('saveDraftChangesWith: delete først, så insert (upsert på id), så oppdateringer', async () => {
+  const client = rowClient()
+  const patches = [
+    { table: 'checkpoints', id: 'c2', patch: { position: 1 } },
+    { op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'Ny' } },
+    { op: 'delete', table: 'checkpoints', id: 'c1' },
+  ]
+  const result = await saveDraftChangesWith(client, patches)
+  assert.deepEqual(result, { ok: true, saved: [patches[2], patches[1], patches[0]] })
+  assert.deepEqual(client.calls, [
+    ['delete', 'checkpoints', 'c1'],
+    ['upsert', 'checkpoints', 'c3', { trip_id: 'trip-1', title: 'Ny', id: 'c3' }, { onConflict: 'id' }],
+    ['update', 'checkpoints', 'c2', { position: 1 }],
+  ])
+})
+
+test('saveDraftChangesWith: delete som treffer null rader, er lagret. Insert uten rad gir NOT_FOUND', async (t) => {
+  quiet(t)
+  const del = { op: 'delete', table: 'program_items', id: 'p1' }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => 0), [del]), { ok: true, saved: [del] })
+  const ins = { op: 'insert', table: 'program_items', id: 'p3', row: { trip_id: 'trip-1', title: 'A' } }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => 0), [ins]), { ok: false, saved: [], error: { code: 'NOT_FOUND' } })
+  const denied = await saveDraftChangesWith(rowClient(() => ({ code: '23514' })), [ins, del])
+  assert.deepEqual(denied, { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+})
+
+test('saveDraftChangesWith: insert avvist av RLS (42501) eller fremmednøkkelen (23503) gir NOT_FOUND, update med feil gir SAVE_FAILED', async (t) => {
+  quiet(t)
+  const ins = { op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'A' } }
+  for (const code of ['42501', '23503']) {
+    assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code })), [ins]), { ok: false, saved: [], error: { code: 'NOT_FOUND' } })
+  }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code: '23514' })), [ins]), { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+  const upd = { table: 'checkpoints', id: 'c1', patch: { title: 'B' } }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code: '42501' })), [upd]), { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+})
+
+test('saveDraftChangesWith: «Prøv igjen» etter tapt svar sender det samme, og det går bra', async (t) => {
+  quiet(t)
+  const patches = [{ op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'Ny' } }, { op: 'delete', table: 'checkpoints', id: 'c1' }]
+  const lost = await saveDraftChangesWith({ from: () => { throw new TypeError('Failed to fetch') } }, patches)
+  assert.deepEqual(lost, { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+  // raden ble likevel satt inn og den andre slettet: upsert gir raden, delete gir null rader
+  const client = rowClient((op) => (op === 'delete' ? 0 : 1))
+  assert.deepEqual(await saveDraftChangesWith(client, patches), { ok: true, saved: [patches[1], patches[0]] })
+  assert.deepEqual(client.calls.map((c) => c[0]), ['delete', 'upsert'])
+})
+
 /** Falsk klient for RPC: `answer(name, args)` gir `{ data, error }` eller kaster. */
 const rpcClient = (answer) => {
   const calls = []

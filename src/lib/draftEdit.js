@@ -1,4 +1,4 @@
-import { validateTrip, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
+import { validateTrip, MAX_POSTS, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
 
 /**
  * Ren redigering av utkastet (Story 2.5, AD-1). Ingen sideeffekter, ingen avhengigheter utenom validate.js.
@@ -23,6 +23,66 @@ export function updateElement(draft, section, id, patch) {
   const { id: _ignored, ...fields } = patch // id kan ikke endres
   const next = list.map((el, i) => (i === index ? { ...el, ...fields } : el))
   return { ...draft, [section]: next }
+}
+
+/** Høyst så mange programposter kan legges til i utkastet (poster: `MAX_POSTS`). */
+export const MAX_PROGRAM_ITEMS = 100
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const toUtc = (value) => { const [y, m, d] = value.split('-').map(Number); return Date.UTC(y, m - 1, d) }
+
+/** Første dato i turens periode uten programposter, ellers startdatoen. */
+function freeProgramDate(trip, items) {
+  const start = trip.start_date
+  const end = trip.end_date
+  if (typeof start !== 'string' || typeof end !== 'string' || !DATE.test(start) || !DATE.test(end) || end < start) return start
+  const used = new Set(items.filter(isObject).map((item) => item.event_date))
+  for (let t = toUtc(start), n = 0; t <= toUtc(end) && n <= 366; t += DAY_MS, n += 1) {
+    const date = new Date(t).toISOString().slice(0, 10)
+    if (!used.has(date)) return date
+  }
+  return start
+}
+
+/**
+ * Legger til en blank programpost nederst (funn 2 fra Oslo-testen): kl. 12:00 på første dato uten programposter.
+ * Id sendes inn. Ved grensen (`MAX_PROGRAM_ITEMS`), en id som er i bruk eller ugyldig input er utkastet uendret.
+ */
+export function addProgramItem(draft, id) {
+  if (!isObject(draft) || !isObject(draft.trip) || !Array.isArray(draft.program_items) || typeof id !== 'string' || !id) return draft
+  const list = draft.program_items
+  if (list.length >= MAX_PROGRAM_ITEMS || list.some((el) => isObject(el) && el.id === id)) return draft
+  const item = { id, event_date: freeProgramDate(draft.trip, list), start_time: '12:00', title: '', description: '' }
+  return { ...draft, program_items: [...list, item] }
+}
+
+/**
+ * Legger til en blank post nederst: 10 poeng, radius 50 m, åpen (uten stedskrav), aktiv, i midten av turens område
+ * og med `position` én høyere enn den høyeste. Id sendes inn. Ved grensen (`MAX_POSTS`) er utkastet uendret.
+ */
+export function addCheckpoint(draft, id) {
+  if (!isObject(draft) || !isObject(draft.trip) || !Array.isArray(draft.checkpoints) || typeof id !== 'string' || !id) return draft
+  const list = draft.checkpoints
+  if (list.length >= MAX_POSTS || list.some((el) => isObject(el) && el.id === id)) return draft
+  const center = draft.trip.area?.center
+  if (!isObject(center) || !isNum(center.lat) || !isNum(center.lng)) return draft
+  const highest = Math.max(0, ...list.map((el) => (isObject(el) && Number.isInteger(el.position) ? el.position : 0)))
+  const post = { id, title: '', description: '', points: 10, latitude: center.lat, longitude: center.lng, radius_m: 50, requires_location: false, status: 'active', position: highest + 1 }
+  return { ...draft, checkpoints: [...list, post] }
+}
+
+/**
+ * Fjerner elementet med gitt id fra programmet eller postene. Postene som er igjen, nummereres 1..n i rekkefølgen
+ * de står i; poster som allerede har riktig nummer, beholdes som de samme objektene. Lag kan ikke fjernes her.
+ */
+export function removeElement(draft, section, id) {
+  if (!isObject(draft) || (section !== 'program_items' && section !== 'checkpoints')) return draft
+  const list = draft[section]
+  if (!Array.isArray(list) || !list.some((el) => isObject(el) && el.id === id)) return draft
+  let rest = list.filter((el) => !(isObject(el) && el.id === id))
+  if (section === 'checkpoints') rest = rest.map((el, i) => (isObject(el) && el.position !== i + 1 ? { ...el, position: i + 1 } : el))
+  return { ...draft, [section]: rest }
 }
 
 /** Turens tekster som arrangøren kan redigere, med lengste lengde (beskjeden har samme grense som i Admin). Kilden er TEXT_LIMITS. */

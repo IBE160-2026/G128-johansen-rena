@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyPatches, draftChanges, heldById } from '../src/lib/draftSync.js'
-import { draftErrors, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
+import { applyPatches, draftChanges, heldById, trackUnconfirmed } from '../src/lib/draftSync.js'
+import { addCheckpoint, addProgramItem, draftErrors, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
 
 const base = () => ({
   trip: { id: 'trip-1', slug: 'tur-abc123', name: 'Tur til Bergen', description: 'Fin tur', announcement: '', start_date: '2027-06-01', end_date: '2027-06-01', area: { center: { lat: 60.39, lng: 5.32 }, radius_m: 2000 } },
@@ -143,4 +143,125 @@ test('lagnavn sammenlignes som i databasen: nøyaktig lik tekst i det redigerte 
   // byttede navn: t1 har allerede fått nytt navn i utkastet, så t2 kan ta det gamle
   const swapped = updateElement(updateElement(b, 'teams', 't1', { name: 'Grønn' }), 'teams', 't2', { name: 'Rød' })
   assert.deepEqual(draftChanges(b, swapped).held, [])
+})
+
+// Funn 2 fra Oslo-testen: nye og fjernede programposter og poster
+
+test('ny post med tittel og beskrivelse gir én insert med trip_id, status og position', () => {
+  const b = base()
+  let next = addCheckpoint(b, 'c3')
+  next = updateElement(next, 'checkpoints', 'c3', { title: 'Akvariet', description: 'Ta bilde av en pingvin' })
+  assert.deepEqual(draftChanges(b, next), {
+    patches: [{ op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'Akvariet', description: 'Ta bilde av en pingvin', points: 10, radius_m: 50, latitude: 60.39, longitude: 5.32, requires_location: false, position: 3, status: 'active' } }],
+    held: [],
+  })
+})
+
+test('ny post med blank tittel eller beskrivelse holdes tilbake som «Ikke lagret», uten insert', () => {
+  const b = base()
+  const blank = addCheckpoint(b, 'c3')
+  const { patches, held } = draftChanges(b, blank)
+  assert.deepEqual(patches, [])
+  assert.deepEqual(held.map((h) => [h.id, h.field]), [['c3', 'title'], ['c3', 'description']])
+  assert.ok(held.every((h) => /^Ikke lagret: /.test(h.message)))
+  const half = updateElement(blank, 'checkpoints', 'c3', { title: 'Akvariet' })
+  assert.deepEqual(draftChanges(b, half).held.map((h) => h.field), ['description'])
+  assert.deepEqual(draftChanges(b, half).patches, [])
+})
+
+test('ny programpost sendes når tittelen er fylt ut', () => {
+  const b = base()
+  const blank = addProgramItem(b, 'p3')
+  assert.deepEqual(draftChanges(b, blank).patches, [])
+  assert.deepEqual(draftChanges(b, blank).held.map((h) => h.field), ['title'])
+  const filled = updateElement(blank, 'program_items', 'p3', { title: 'Middag' })
+  assert.deepEqual(draftChanges(b, filled), {
+    patches: [{ op: 'insert', table: 'program_items', id: 'p3', row: { trip_id: 'trip-1', title: 'Middag', description: '', event_date: '2027-06-01', start_time: '12:00' } }],
+    held: [],
+  })
+})
+
+test('fjernet lagret post gir delete og nye nummer på postene etter', () => {
+  const b = base()
+  const next = removeElement(b, 'checkpoints', 'c1')
+  assert.deepEqual(draftChanges(b, next), {
+    patches: [{ table: 'checkpoints', id: 'c2', patch: { position: 1 } }, { op: 'delete', table: 'checkpoints', id: 'c1' }],
+    held: [],
+  })
+  assert.deepEqual(draftChanges(b, removeElement(b, 'program_items', 'p2')).patches, [{ op: 'delete', table: 'program_items', id: 'p2' }])
+})
+
+test('en delete som feilet (nettfeil), sendes på nytt ved «Prøv igjen», og ikke igjen etter at den er lagret', () => {
+  const b = base()
+  const next = removeElement(b, 'checkpoints', 'c1')
+  const first = draftChanges(b, next).patches
+  const afterFailure = applyPatches(b, []) // ingenting lagret
+  assert.deepEqual(draftChanges(afterFailure, next).patches, first)
+  const afterRetry = applyPatches(afterFailure, first)
+  assert.deepEqual(draftChanges(afterRetry, next), { patches: [], held: [] })
+})
+
+test('en ny post som fjernes før den er lagret, sendes aldri', () => {
+  const b = base()
+  const added = updateElement(addCheckpoint(b, 'c3'), 'checkpoints', 'c3', { title: 'A' })
+  assert.deepEqual(draftChanges(b, removeElement(added, 'checkpoints', 'c3')), { patches: [], held: [] })
+  assert.deepEqual(draftChanges(b, removeElement(addProgramItem(b, 'p3'), 'program_items', 'p3')), { patches: [], held: [] })
+})
+
+test('applyPatches legger til innsatte rader og fjerner slettede, så de ikke sendes igjen', () => {
+  const b = base()
+  let next = updateElement(addCheckpoint(b, 'c3'), 'checkpoints', 'c3', { title: 'Akvariet', description: 'Bilde' })
+  next = removeElement(next, 'checkpoints', 'c1')
+  next = updateElement(addProgramItem(next, 'p3'), 'program_items', 'p3', { title: 'Middag' })
+  const { patches } = draftChanges(b, next)
+  assert.deepEqual(patches.map((p) => [p.op ?? 'update', p.id]), [['insert', 'p3'], ['update', 'c2'], ['insert', 'c3'], ['delete', 'c1']])
+  const saved = applyPatches(b, patches)
+  assert.deepEqual(draftChanges(saved, next), { patches: [], held: [] })
+  assert.deepEqual(saved.checkpoints.map((cp) => cp.id), ['c2', 'c3'])
+  assert.equal(saved.checkpoints[1].trip_id, undefined)
+  assert.equal(saved.program_items[2].id, 'p3')
+  // samme insert to ganger (nytt forsøk) gir én rad, og en ukjent delete ignoreres
+  assert.equal(applyPatches(saved, patches.filter((p) => p.op === 'insert')).checkpoints.length, 2)
+  assert.equal(applyPatches(b, [{ op: 'delete', table: 'checkpoints', id: 'ukjent' }]).checkpoints, b.checkpoints)
+})
+
+test('en insert som ikke ble bekreftet, slettes hvis raden fjernes før neste forsøk', () => {
+  const b = base()
+  const added = updateElement(addCheckpoint(b, 'c3'), 'checkpoints', 'c3', { title: 'A', description: 'B' })
+  const unconfirmed = new Map([['c3', 'checkpoints']])
+  // fortsatt i utkastet: samme insert sendes igjen (upsert)
+  assert.deepEqual(draftChanges(b, added, unconfirmed).patches.map((p) => [p.op, p.id]), [['insert', 'c3']])
+  // fjernet: en delete i tilfelle innsettingen nådde databasen
+  assert.deepEqual(draftChanges(b, removeElement(added, 'checkpoints', 'c3'), unconfirmed).patches, [{ op: 'delete', table: 'checkpoints', id: 'c3' }])
+})
+
+test('nytt nummer på en post er et vanlig felt med heltallsregel', () => {
+  const b = base()
+  assert.deepEqual(draftChanges(b, updateElement(b, 'checkpoints', 'c2', { position: 5 })).patches, [{ table: 'checkpoints', id: 'c2', patch: { position: 5 } }])
+  assert.deepEqual(draftChanges(b, updateElement(b, 'checkpoints', 'c2', { position: 1.5 })).held.map((h) => h.field), ['position'])
+})
+
+test('nye og fjernede lag gir fortsatt ingen patcher', () => {
+  const b = base()
+  assert.deepEqual(draftChanges(b, { ...b, teams: b.teams.slice(1) }), { patches: [], held: [] })
+})
+
+test('trackUnconfirmed: insert som ikke ble lagret legges til, lagret insert eller delete fjerner, oppdateringer ignoreres', () => {
+  const insert = { op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1' } }
+  const update = { table: 'checkpoints', id: 'c2', patch: { position: 1 } }
+  const empty = new Map()
+  // insert feilet: lagt til
+  const failed = trackUnconfirmed(empty, [insert, update], [update])
+  assert.deepEqual([...failed], [['c3', 'checkpoints']])
+  assert.equal(empty.size, 0) // ren: ny Map
+  // nytt forsøk lyktes: fjernet
+  assert.deepEqual([...trackUnconfirmed(failed, [insert], [insert])], [])
+  // raden ble fjernet før neste forsøk: delete lagret, fjernet
+  const del = { op: 'delete', table: 'checkpoints', id: 'c3' }
+  assert.deepEqual([...trackUnconfirmed(failed, [del], [del])], [])
+  // delete som feilet: står fortsatt
+  assert.deepEqual([...trackUnconfirmed(failed, [del], [])], [['c3', 'checkpoints']])
+  // bare oppdateringer: samme Map
+  assert.equal(trackUnconfirmed(failed, [update], []), failed)
+  assert.equal(trackUnconfirmed(failed, [update], [update]), failed)
 })

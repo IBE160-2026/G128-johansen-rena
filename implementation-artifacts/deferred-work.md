@@ -236,3 +236,9 @@
 - source_spec: `implementation-artifacts/spec-deltaker-dubletter.md`
   summary: En fjernet deltaker som fortsatt har appen åpen, får en generell eller teknisk feil hvis hen sender inn eller laster opp før neste lasting, og får ikke vite at arrangøren har fjernet hen.
   evidence: Slettinger kommer ikke i sanntid. Specen godtar at ingenting skjer før neste fokus eller lasting. En egen melding («Du er fjernet fra turen») og en ny lasting ved RLS-feil krever ny feilhåndtering i innsending og opplasting.
+- source_spec: `implementation-artifacts/spec-oslo-funn-utkast-legg-til-fjern.md`
+  summary: En gammel utkastfane kan legge til eller fjerne poster og programposter i en tur som alt er publisert, og en fjernet post med innsendinger gir SAVE_FAILED om og om igjen.
+  evidence: RLS for insert og delete i `checkpoints` og `program_items` sjekker bare `is_organizer`, ikke `status = 'draft'`. Samme svakhet fantes for oppdateringer fra før (utsatt i Story 2.7). Funn 2 gjør den større. Krever en migrasjon (sjekk av status i RLS eller trigger), som specen holder utenfor.
+- source_spec: `implementation-artifacts/spec-oslo-funn-utkast-legg-til-fjern.md`
+  summary: At «Legg til» og «Fjern» er skjult når utkastet er skrivebeskyttet (publiserer, publisert eller borte), har ingen test.
+  evidence: `readOnly` settes bare i live, og nettlesertestene kjører bare i demo. Det samme gjelder alle andre felt i editoren. Tas når det finnes nettlesertester for live.

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LocationPicker from './LocationPicker.jsx'
-import { areaError, draftErrors, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, areaError, draftErrors, MAX_PROGRAM_ITEMS, removeElement, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
 import { formatDate } from '../lib/core.js'
-import { pointsFromInput, THEME_ACCENTS, THEME_ICONS } from '../lib/validate.js'
+import { MAX_POSTS, pointsFromInput, THEME_ACCENTS, THEME_ICONS } from '../lib/validate.js'
 import { ACCENT_COLORS, ICON_SYMBOLS, resolveTheme, themeVars } from '../lib/theme.js'
 
 /*
@@ -15,6 +15,13 @@ import { ACCENT_COLORS, ICON_SYMBOLS, resolveTheme, themeVars } from '../lib/the
 const TABS = [['turen', 'Turen'], ['program', 'Program'], ['poster', 'Poster'], ['lag', 'Lag'], ['poeng', 'Poeng'], ['tema', 'Tema']]
 const decimal = (text) => (String(text).trim() === '' ? NaN : Number(String(text).trim().replace(',', '.')))
 const same = (a, b) => a === b || (Number.isNaN(a) && Number.isNaN(b))
+
+/** Tekstene for å legge til og fjerne i Program og Poster (funn 2 fra Oslo-testen). */
+const ROWS = {
+  program_items: { add: 'Legg til programpost', what: 'programposten', max: MAX_PROGRAM_ITEMS, limit: `Du kan ha høyst ${MAX_PROGRAM_ITEMS} programposter. Fjern en for å legge til en ny.` },
+  checkpoints: { add: 'Legg til post', what: 'posten', max: MAX_POSTS, limit: `Du kan ha høyst ${MAX_POSTS} poster. Fjern en for å legge til en ny.` },
+}
+const named = (title) => (typeof title === 'string' && title.trim() ? `«${title.trim()}»` : 'uten tittel')
 
 /** Tekstfelt med feil ved feltet (rød kant, aria-invalid, melding). */
 function Field({ id, label, errors = [], children }) {
@@ -79,8 +86,43 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
   const [tab, setTab] = useState('turen')
   const [selected, setSelected] = useState(null)
   const [areaPending, setAreaPending] = useState(false)
+  const [focusId, setFocusId] = useState(null) // feltet som skal få fokus etter neste tegning
 
   const edit = (section, id, patch) => update((d) => updateElement(d, section, id, patch))
+
+  useEffect(() => {
+    if (!focusId) return
+    document.getElementById(focusId)?.focus()
+    setFocusId(null)
+  }, [focusId, draft])
+
+  /** Ny programpost eller post nederst. Fokus går til tittelfeltet, og en ny post vises på kartet. */
+  function addRow(section) {
+    const id = crypto.randomUUID()
+    update((d) => (section === 'checkpoints' ? addCheckpoint(d, id) : addProgramItem(d, id)))
+    if (section === 'checkpoints') setSelected(id)
+    setFocusId(`${id}-title`)
+  }
+  /** Fjerner etter bekreftelse. Fokus går til «Legg til»-knappen i samme fane. */
+  function removeRow(section, el) {
+    const sure = window.confirm(`Fjerne ${ROWS[section].what} ${named(el.title)}? Du kan ikke angre.`)
+    if (!sure) return
+    update((d) => removeElement(d, section, el.id))
+    setFocusId(`add-${section}`)
+  }
+  const removeButton = (section, el) => !readOnly && (
+    <button type="button" className="button danger-button small" aria-label={`Fjern ${ROWS[section].what} ${named(el.title)}`} onClick={() => removeRow(section, el)}>Fjern</button>
+  )
+  const addButton = (section, count) => {
+    if (readOnly) return null
+    const full = count >= ROWS[section].max
+    return (
+      <div className="draft-add">
+        <button type="button" id={`add-${section}`} className="button outline" disabled={full} aria-describedby={full ? `add-${section}-limit` : undefined} onClick={() => addRow(section)}>{ROWS[section].add}</button>
+        {full && <p className="muted" id={`add-${section}-limit`}>{ROWS[section].limit}</p>}
+      </div>
+    )
+  }
 
   const { trip } = draft
   const items = draft.program_items
@@ -127,7 +169,7 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
     </div>
   )
 
-  const programPanel = (
+  const programList = (
     <ul className="draft-list">
       {items.map((item) => ( // stabil rekkefølge (som utkastet), så et kort ikke hopper mens datoen eller klokkeslettet endres
         <li key={item.id} className="surface draft-card">
@@ -138,9 +180,16 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
             {text('program_items', item, 'start_time', 'Klokkeslett', { type: 'time' })}
           </div>
           {leftover(item.id, ['title', 'description', 'event_date', 'start_time'])}
+          {removeButton('program_items', item)}
         </li>
       ))}
     </ul>
+  )
+  const programPanel = (
+    <>
+      {programList}
+      {addButton('program_items', items.length)}
+    </>
   )
 
   const postPanel = (
@@ -167,10 +216,14 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
               <NumField id={`${cp.id}-longitude`} label="Lengde" value={cp.longitude} parse={decimal} onValue={(v) => edit('checkpoints', cp.id, { longitude: v })} errors={errorsFor(cp.id, 'longitude')} />
             </div>
             {leftover(cp.id, ['title', 'description', 'points', 'radius_m', 'latitude', 'longitude', 'position'])}
-            <button type="button" className="button outline small" onClick={() => setSelected(cp.id)}>Vis på kartet</button>
+            <div className="draft-card-actions">
+              <button type="button" className="button outline small" onClick={() => setSelected(cp.id)}>Vis på kartet</button>
+              {removeButton('checkpoints', cp)}
+            </div>
           </li>
         ))}
       </ul>
+      {addButton('checkpoints', checkpoints.length)}
     </>
   )
 

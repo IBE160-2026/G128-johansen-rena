@@ -133,21 +133,41 @@ export async function loadDraftTripWith(client, slug) {
   }
 }
 
+const OP_ORDER = { delete: 0, insert: 1 } // oppdateringer sist
+const GONE_CODES = ['42501', '23503']
+
+/** Ett kall per patch. Gir `{ data, error }` fra Supabase. */
+function sendPatch(client, p) {
+  const table = client.from(p.table)
+  if (p.op === 'delete') return table.delete().eq('id', p.id).select('id')
+  // Upsert på id: kom svaret på en innsetting aldri fram, lager «Prøv igjen» ikke en feil, og raden får de nyeste verdiene
+  if (p.op === 'insert') return table.upsert({ ...p.row, id: p.id }, { onConflict: 'id' }).select('id')
+  return table.update(p.patch).eq('id', p.id).select('id')
+}
+
 /**
- * Lagrer patcher fra `draftChanges` (én oppdatering per rad, AD-17, siste skriving vinner). Hver oppdatering må
- * treffe nøyaktig én rad: RLS gir null rader uten feil når brukeren ikke er arrangør. Radene lagres etter tur, så et
- * lagnavn som byttes, er ledig når neste rad lagres. NOT_FOUND går foran SAVE_FAILED (utkastet er borte eller utilgjengelig).
- * @param {Array<{ table: string, id: string, patch: object }>} patches
+ * Lagrer patcher fra `draftChanges` (én skriving per rad, AD-17, siste skriving vinner), i rekkefølgen delete, insert,
+ * oppdatering. Insert og oppdatering må treffe nøyaktig én rad: RLS gir null rader uten feil når brukeren ikke er
+ * arrangør. En insert som avvises av RLS (42501) eller fremmednøkkelen til turen (23503), gir NOT_FOUND. En delete som
+ * treffer null rader, regnes som lagret (raden er allerede borte, eller et nytt forsøk).
+ * Radene lagres etter tur, så et lagnavn som byttes, er ledig når neste rad lagres. NOT_FOUND går foran SAVE_FAILED
+ * (utkastet er borte eller utilgjengelig).
+ * @param {Array<{ op?: 'insert' | 'delete', table: string, id: string, patch?: object, row?: object }>} patches
  * @returns {Promise<{ ok: true, saved: object[] } | { ok: false, saved: object[], error: { code: 'SAVE_FAILED' | 'NOT_FOUND' } }>}
  */
 export async function saveDraftChangesWith(client, patches) {
   const saved = []
   const failures = new Set()
-  for (const p of patches) {
+  const ordered = [...patches].sort((a, b) => (OP_ORDER[a.op] ?? 2) - (OP_ORDER[b.op] ?? 2))
+  for (const p of ordered) {
     try {
-      const { data, error } = await client.from(p.table).update(p.patch).eq('id', p.id).select('id')
-      if (error) { console.warn('Lagring feilet', p.table, error); failures.add('SAVE_FAILED') }
-      else if (Array.isArray(data) && data.length === 1) saved.push(p)
+      const { data, error } = await sendPatch(client, p)
+      if (error) {
+        console.warn('Lagring feilet', p.table, error)
+        // en insert som RLS (42501) eller fremmednøkkelen til turen (23503) avviser: utkastet er borte eller utilgjengelig
+        failures.add(p.op === 'insert' && GONE_CODES.includes(error.code) ? 'NOT_FOUND' : 'SAVE_FAILED')
+      }
+      else if (p.op === 'delete' || (Array.isArray(data) && data.length === 1)) saved.push(p)
       else failures.add('NOT_FOUND')
     } catch (error) {
       console.warn('Lagring feilet', p.table, error)
