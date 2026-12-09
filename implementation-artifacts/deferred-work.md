@@ -242,3 +242,6 @@
 - source_spec: `implementation-artifacts/spec-oslo-funn-utkast-legg-til-fjern.md`
   summary: At «Legg til» og «Fjern» er skjult når utkastet er skrivebeskyttet (publiserer, publisert eller borte), har ingen test.
   evidence: `readOnly` settes bare i live, og nettlesertestene kjører bare i demo. Det samme gjelder alle andre felt i editoren. Tas når det finnes nettlesertester for live.
+- source_spec: `implementation-artifacts/spec-oslo-funn-bilder-under-laget.md`
+  summary: Signerte bilde-URL-er varer i en time (`createSignedUrls(paths, 3600)`), så en side som står åpen lenge, kan vise ødelagte bilder (Laget, Rebus, Galleriet og Admin), uten melding om at bildet ikke kan lastes.
+  evidence: Ikke verifisert. Gjelder alle sidene fra før funn 6. Avgjøres ved å la en side stå åpen i over en time i live og se om en ny henting (fokus, sanntid) signerer på nytt før bildet trengs. `onError` med teksten for manglende bilde ville vært en enkel reserve.

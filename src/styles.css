@@ -167,3 +167,5 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 /* Funn 2 fra Oslo-testen: legge til og fjerne programposter og poster i utkastet */
 .draft-card-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.draft-card .button.danger-button.small{min-width:var(--tap-min)}
 .draft-add{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.draft-add .button{min-height:var(--tap-min)}.draft-add .muted{margin:0;font-size:13px}
+/* Funn 6 fra Oslo-testen: bildebeviset under Laget. Teksten står under bildet, så raden får plass ved siden av statusen også på 320 px. Bildet er dekorativt (knappen har aria-label). */
+.team-proof{margin-top:8px;max-width:100%;flex-direction:column;align-items:flex-start;gap:6px;cursor:zoom-in}.team-proof img{width:130px;max-width:100%;height:auto;aspect-ratio:13/10}
