@@ -41,11 +41,11 @@ Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av t
 
 **Logg for SM-2:** Funksjonen skriver én linje per kall som når KI-en: `generate-trip forsøk {"outcome":"ok"|"validation_failed"|"ai_error","attempts":1|2,"code"?:…,"mock":true|false}`, uten tekst fra turen og uten bruker-id. Les den i Supabase under Edge Functions → generate-trip → Logs. SM-2 regnes slik: N er alle linjer med `"mock":false`, også `ai_error` og `validation_failed`, og `ai_error` noteres i tillegg for seg. Første forsøk = linjer med `ok` og `attempts: 1` delt på N. Etter nytt forsøk = alle linjer med `ok` delt på N, målet er minst 80 %. Se [testpersoner.md](docs/testprotokoller/testpersoner.md). Etter en endring i reglene må funksjonen legges ut på nytt (steg 2) før den gjelder i Supabase.
 
-**Grense per bruker:** Hver bruker kan be om høyst 10 utkast, foreløpig totalt og uten nullstilling. Funksjonen tar en plass rett før den kaller KI-en (`claim_ai_generation`, migrasjon `202612030001_ai_generation_limit.sql`). Alle forespørsler som når KI-en, teller, også de som mislykkes etterpå og dem med mock. Ugyldige skjemaer, manglende oppsett og ny lagring av et utkast som alt er laget, teller ikke. Å slette et utkast gir ikke plassen tilbake.
+**Grense per bruker:** Hver bruker kan be om høyst 10 utkast, foreløpig totalt og uten nullstilling. Funksjonen tar en plass rett før den kaller KI-en (`claim_ai_generation`, migrasjon `202612030001_ai_generation_limit.sql`, endret i `202612090002` så forslag til poster fra Story 6.1 har en egen grense på 30). Alle forespørsler som når KI-en, teller, også de som mislykkes etterpå og dem med mock. Ugyldige skjemaer, manglende oppsett og ny lagring av et utkast som alt er laget, teller ikke. Å slette et utkast gir ikke plassen tilbake.
 
 **Rekkefølge ved utlegging:** Kjør `npx supabase db push` **før** funksjonen legges ut. Uten migrasjonen kan funksjonen ikke sjekke grensen, og da lager den ingen utkast.
 
-En administrator kan nullstille én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>';`. Grensen gjelder per konto. Fra Story 7.4 kan bare inviterte arrangører logge inn, så en ny adresse gir ikke lenger 10 nye utkast (se Live-oppsett og deploy). Det gjelder bare så lenge registrering er slått av (Supabase-steg 5). Må registrering slås på igjen (reserveløsningen i steg 6), kan en ny adresse igjen gi 10 nye utkast. Før en ekte nøkkel legges inn, bør det settes en kostnadsgrense hos Anthropic.
+En administrator kan nullstille utkastene for én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>' and kind = 'draft';` (uten `and kind = …` nullstilles også forslagene fra Story 6.1). Grensen gjelder per konto. Fra Story 7.4 kan bare inviterte arrangører logge inn, så en ny adresse gir ikke lenger 10 nye utkast (se Live-oppsett og deploy). Det gjelder bare så lenge registrering er slått av (Supabase-steg 5). Må registrering slås på igjen (reserveløsningen i steg 6), kan en ny adresse igjen gi 10 nye utkast. Før en ekte nøkkel legges inn, bør det settes en kostnadsgrense hos Anthropic.
 
 **Se også:** Publisering i live (Story 2.7) og å bli med (Story 3.1) under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
@@ -60,6 +60,21 @@ Endringer lagres uten lagre-knapp: etter en kort pause sendes bare radene som er
 `npm run test:live` kjører også `tests/live/draftEdit.live.js` (arrangøren henter og endrer sitt utkast, legger til og fjerner poster og programposter, en annen arrangør får ingen rad og kan ikke endre, sette inn eller slette, og en publisert tur hentes ikke som utkast).
 
 **Utsatt:** Redigering fra to enheter samtidig (AD-16, Realtime): siste lagring vinner, og den andre enheten ser endringen først etter omlasting. Lag legges ikke til eller slettes i utkastet, og poster kan ikke flyttes.
+
+## Nytt KI-forslag for én post (Story 6.1)
+
+Hver post i fanen Poster i Utkast har et felt for en instruksjon og knappen «Nytt forslag» (3–300 tegn etter trimming, ellers er knappen deaktivert med en melding ved feltet). Forslaget vises under posten på mobil og ved siden av fra 1024 px, med alle feltene, merket «Endret» der de er endret, og «Flyttet N m» når plasseringen er endret. Det er ingen ekstra markør på kartet. «Bruk» bytter ut bare posten med samme `id` (`applyPostSuggestion` i `draftEdit.js`, gjennom samme `update` som annen redigering): demo lagrer i nettleseren, og live lagrer bare den ene `checkpoints`-raden. «Behold gammel» forkaster forslaget. Forslaget kontrolleres for bare denne posten (`validateTrip` og `draftTextIssues`, pluss oppgave og radius i hele meter som databasen krever), så feil andre steder i utkastet stopper det ikke. «Bruk» er deaktivert når forslaget er ugyldig, når posten er endret siden forslaget ble bedt om («Posten er endret siden du ba om forslaget. Be om et nytt.»), eller når posten er slettet («Posten finnes ikke lenger.»). Instruksjonen lagres ikke. Forslag finnes bare for utkast, ikke for publiserte turer, dager eller programposter (6.2 og 6.3 er utsatt).
+
+- **Demo:** Mock-agenten har 2–3 faste forslag per post i prøveturen (`buildMockPost` i `mockAgent.js`), og neste klikk gir neste forslag. Ingen grense og ingen nøkler.
+- **Live:** Edge Function `regenerate-part` (Claude, `max_tokens` 2000, skjemaet `POST_SCHEMA` i `aiRegenerate.js`). Rekkefølgen er innlogging (e-postbruker, ikke anonym), kontroll av forespørselen, eierskap (turen er et utkast, brukeren er arrangør, og posten hører til turen i databasen, ellers `NOT_FOUND`), nøkkel eller mock (`GENERATE_TRIP_MOCK=1`, samme secret som `generate-trip`), grensen og til slutt KI-en. Mock i live velger forslaget ut fra teksten i instruksjonen, så samme instruksjon gir samme forslag. Bare demo går videre til neste forslag ved hvert klikk. Ett nytt forsøk med feilene ved ugyldig svar. Funksjonen skriver ingenting til turtabellene og logger én linje per kall: `regenerate-part forsøk {"kind":"post","outcome":…,"attempts":1|2,"code"?:…,"mock":…}`.
+- **Grense:** 30 forslag per bruker, i tillegg til de 10 utkastene (`claim_ai_generation('post')`, migrasjon `202612090002_story_6_1_post_suggestions.sql`). Avvisninger før grensen (innlogging, ugyldig forespørsel, `NOT_FOUND`, manglende oppsett) bruker ingen plass. En administrator nullstiller én bruker per type i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>' and kind = 'post';` (forslag) eller `… and kind = 'draft';` (utkast).
+
+**Utlegging, i denne rekkefølgen:**
+
+1. Stian leser `supabase/migrations/202612090002_story_6_1_post_suggestions.sql`. Den legger kolonnen `kind` til `private.ai_generations`, sletter `claim_ai_generation()` og lager `claim_ai_generation(p_kind text default 'draft')`, så `generate-trip` virker uendret.
+2. `npx supabase db push`.
+3. `npm run sync:edge` (kopierer også `aiRegenerate.js` og `draftEdit.js` til `_shared/`) og `npx supabase functions deploy regenerate-part`. `verify_jwt` er slått av i `supabase/config.toml`, fordi funksjonen sjekker innloggingen selv. `generate-trip` trenger ikke legges ut på nytt, men kan legges ut med de nye kopiene.
+4. `npm run test:live` kjører `tests/live/regenerate.live.js` (uten innlogging, for kort instruksjon, annen arrangør, publisert tur og ukjent post avvises uten at en plass er brukt, og et gyldig forslag med mock når `GENERATE_TRIP_MOCK=1` står i `.env`). Testen hoppes over til funksjonen er lagt ut (404).
 
 ## Publisering i live-modus (Story 2.7)
 
@@ -146,7 +161,7 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 **Supabase** (prosjektet `tripbuilder-ai`):
 
 1. **Migrasjoner:** `npx supabase link --project-ref <ref>` og `npx supabase db push`, som under Story 2.1 steg 3. Migrasjonene lager også den private bucketen `trip-media`.
-2. **Funksjonen:** `npm run sync:edge` og `npx supabase functions deploy generate-trip`, som under Story 2.4 steg 2. Kjør `db push` først.
+2. **Funksjonene:** `npm run sync:edge` og `npx supabase functions deploy generate-trip`, som under Story 2.4 steg 2, og `npx supabase functions deploy regenerate-part` (Story 6.1). Kjør `db push` først.
 3. **Secrets:** Inntil betaling og kostnadsgrense er avklart, kjører funksjonen med mock: `npx supabase secrets set GENERATE_TRIP_MOCK=1`. Når det er avklart, setter du kostnadsgrensen hos Anthropic, så `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>` og `npx supabase secrets unset GENERATE_TRIP_MOCK` (Story 2.4 steg 3–4). Nøkkelen settes aldri i Vercel.
 4. **Site URL og redirect-URL:** Under Authentication → URL Configuration settes Site URL til Vercel-adressen (`https://<prosjekt>.vercel.app`), og `https://<prosjekt>.vercel.app/**` legges til under Redirect URLs ved siden av `http://localhost:5173/**` (Story 2.1 steg 2). Uten dette sender lenken i e-posten til feil adresse.
 5. **Registrering av:** Under Authentication → Sign In / Providers slås «Allow new users to sign up» av. Appen lager heller ingen nye brukere ved innlogging (`shouldCreateUser: false`), så en ukjent adresse får meldingen «Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.».
@@ -200,7 +215,7 @@ Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementa
 
 - KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
 - Live-modus er prøvd for hånd mot Supabase av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder er testet automatisk med live-testene (51 av 51, 3. desember), men ikke prøvd for hånd.
-- Nye KI-forslag (Epic 6) og sluttkontroll og deploy (Epic 7) er ikke ferdig.
+- Av Epic 6 er bare 6.1 laget (nytt KI-forslag for én post i Utkast). I live krever den at migrasjonen `202612090002` kjøres og `regenerate-part` legges ut (se «Nytt KI-forslag for én post»). 6.2 og 6.3 er utsatt. Sluttkontroll og deploy (Epic 7) er ikke ferdig.
 - Sletting av bilder 30 dager etter turen er bygget, men i live krever den at Stian legger ut `purge-media` og setter opp daglig kjøring (se «Personvern for bilder»).
 
 ## Medlemmer

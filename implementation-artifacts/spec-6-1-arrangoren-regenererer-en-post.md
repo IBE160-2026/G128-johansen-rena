@@ -2,7 +2,8 @@
 title: 'Story 6.1: Arrangøren regenererer én post'
 type: 'feature'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '3036823220d4507e876e6e61a3fa0b3498081cff'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -64,7 +65,7 @@ context:
 - `src/lib/mockAgent.js` -- de faste variantene per post i prøveturen, og `buildMockPost(draft, id, seed, index)`.
 - `src/lib/api.js` og `src/lib/liveApi.js` -- `regenerate({ kind: 'post', id, instruction, draft, signal })`. Live etter mønsteret i `generateLiveWith` (`liveApi.js:24-50`): `error.context.json()` og `NETWORK_ERROR`.
 - `src/lib/aiDraft.js:20-29` -- `claimGeneration(client, kind = 'draft')`. Ny `MAX_AI_POST_SUGGESTIONS = 30`.
-- `supabase/migrations/202612040001_story_6_1_post_suggestions.sql` -- NY (se beslutning 6). `scripts/test-migrasjoner.mjs` prøver at kallet uten argument fortsatt gir 10, og at forslagene har 30 og teller for seg.
+- `supabase/migrations/202612090002_story_6_1_post_suggestions.sql` -- NY (se beslutning 6). `scripts/test-migrasjoner.mjs` prøver at kallet uten argument fortsatt gir 10, og at forslagene har 30 og teller for seg.
 - `supabase/functions/regenerate-part/index.ts` -- NY. Mønster fra `generate-trip/index.ts` (CORS, `emailUser`, Claude og mock, logging). Eierskapet sjekkes med brukerens klient (som `loadDraftTripWith`, `liveApi.js:102-108`) og `trip_members`.
 - `supabase/config.toml` -- `[functions.regenerate-part] verify_jwt = false`.
 - `scripts/sync-edge-shared.mjs` -- legg til `aiRegenerate.js` og `draftEdit.js`. `tests/purity.test.js` -- legg til `aiRegenerate.js`.
@@ -73,15 +74,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `supabase/migrations/202612040001_story_6_1_post_suggestions.sql`, `scripts/test-migrasjoner.mjs`, `src/lib/aiDraft.js`, `tests/aiDraft.test.js` -- egen grense på 30. Stian leser migrasjonen.
-- [ ] `src/lib/draftEdit.js`, `tests/draftEdit.test.js` -- `applyPostSuggestion`, med matrisens rader for sammenslåing og kontroll.
-- [ ] `src/lib/aiRegenerate.js`, `tests/aiRegenerate.test.js`, `tests/purity.test.js` -- prompt, skjema, nytt forsøk og feilmeldinger.
-- [ ] `src/lib/mockAgent.js`, `tests/mockAgent.test.js` -- variantene og `buildMockPost`.
-- [ ] `supabase/functions/regenerate-part/index.ts`, `supabase/config.toml`, `scripts/sync-edge-shared.mjs`, `npm run sync:edge` -- funksjonen.
-- [ ] `src/lib/api.js`, `src/lib/liveApi.js`, `tests/liveApi.test.js` -- `regenerate`.
-- [ ] `src/components/DraftEditor.jsx`, `src/styles.css` -- feltet, knappen og forslaget med «Bruk» og «Behold gammel».
-- [ ] `tests/live/regenerate.live.js` -- annen arrangør og publisert tur avvises, og et gyldig forslag med mock. Hoppes over uten nøkler, eller når funksjonen svarer 404. `e2e/` -- et steg i demo.
-- [ ] `README.md` (oppsett: `db push`, `sync:edge`, `functions deploy regenerate-part` og nullstilling av grensen per `kind`), `SENSOR.md`, `TODO.md`, `sprint-status.yaml` og AD-9 i spinen (`api.regenerate`).
+- [x] `supabase/migrations/202612090002_story_6_1_post_suggestions.sql`, `scripts/test-migrasjoner.mjs`, `src/lib/aiDraft.js`, `tests/aiDraft.test.js` -- egen grense på 30. Stian leser migrasjonen.
+- [x] `src/lib/draftEdit.js`, `tests/draftEdit.test.js` -- `applyPostSuggestion`, med matrisens rader for sammenslåing og kontroll.
+- [x] `src/lib/aiRegenerate.js`, `tests/aiRegenerate.test.js`, `tests/purity.test.js` -- prompt, skjema, nytt forsøk og feilmeldinger.
+- [x] `src/lib/mockAgent.js`, `tests/mockAgent.test.js` -- variantene og `buildMockPost`.
+- [x] `supabase/functions/regenerate-part/index.ts`, `supabase/config.toml`, `scripts/sync-edge-shared.mjs`, `npm run sync:edge` -- funksjonen.
+- [x] `src/lib/api.js`, `src/lib/liveApi.js`, `tests/liveApi.test.js` -- `regenerate`.
+- [x] `src/components/DraftEditor.jsx`, `src/styles.css` -- feltet, knappen og forslaget med «Bruk» og «Behold gammel».
+- [x] `tests/live/regenerate.live.js` -- annen arrangør og publisert tur avvises, og et gyldig forslag med mock. Hoppes over uten nøkler, eller når funksjonen svarer 404. `e2e/` -- et steg i demo.
+- [x] `README.md` (oppsett: `db push`, `sync:edge`, `functions deploy regenerate-part` og nullstilling av grensen per `kind`), `SENSOR.md`, `TODO.md`, `sprint-status.yaml` og AD-9 i spinen (`api.regenerate`).
 
 **Acceptance Criteria:**
 - Gitt en post i Utkast, når jeg skriver en instruksjon og trykker «Nytt forslag», så vises forslaget med endrede felt merket, og med «Bruk» og «Behold gammel».
@@ -90,6 +91,35 @@ context:
 - Gitt 30 brukte forslag, når jeg ber om et nytt, så avvises det, og jeg kan fortsatt lage nye turer.
 - Gitt en annen arrangør, en publisert tur eller en ukjent post, når `regenerate-part` kalles, så avvises det uten at en plass er brukt.
 - Gitt demo uten nøkler, når jeg ber om et nytt forslag to ganger, så kommer to ulike varianter.
+
+## Review Triage Log
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|-------|------|-----------|-------------|------|
+| 1 | alle tre | Plass brukes når posten finnes i databasen, men ikke i utkastet som sendes | low | Ekte avvik fra specen (NOT_FOUND før grensen). Krever en manipulert eller utdatert forespørsel | patch: sjekk i utkastet før `claimGeneration` |
+| 2 | edge | Nøstet lukketagg overlever én runde med replace | medium | Ekte: `</instr</instruksjon>uksjon>` blir `</instruksjon>`. Svaret kontrolleres, men prompten kan brytes | patch: gjenta til uendret |
+| 3 | edge | Lengden sjekkes før lukketaggen fjernes | low | Ekte: tom instruksjon gir et KI-kall og bruker en plass | patch |
+| 4 | edge, blind | Den gjeldende postens tekst går uten grense inn i prompten | low | Ekte: klienten sender utkastet, og serveren klipper ikke | patch: klipp til TEXT_LIMITS |
+| 5 | blind, edge | En ny post som ikke er lagret, gir NOT_FOUND med «Last siden på nytt» | medium | Ekte i live etter funn 2. Ny lasting kan miste posten | patch: ny tekst for NOT_FOUND |
+| 6 | blind | INVALID_REQUEST gir alltid skyld på instruksjonens lengde | low | Ekte. Klienten stopper feil lengde før kallet | patch: generell tekst |
+| 7 | blind | Skjermleser får ikke vite at forslaget er klart | low | Ekte: statusen tømmes | patch: «Forslaget er klart.» |
+| 8 | blind | «Oppgave» i forslaget, men «Beskrivelse» i kortet | low | Ekte og billig | patch |
+| 9 | blind | Hardkodet bakgrunnsfarge | low | Ekte og billig | patch: token |
+| 10 | verification-gap, blind | Ingen test av at funksjonen stopper ved 30 og trekker fra `post` | medium | Ekte: live-testen bruker bare RPC-en | patch: live-test (kjører når funksjonen er lagt ut) |
+| 11 | verification-gap, blind | «Posten finnes ikke lenger.» vises ikke i noen test | medium | Ekte | patch: e2e-steg |
+| 12 | verification-gap, blind | Feilmeldingen i kortet er utestet i nettleseren | medium | Ekte. Demo har ingen feilkrok | defer |
+| 13 | blind | Ingen «Avbryt» og ingen tidsgrense i klienten | medium | Ekte. Nytt grensesnittvalg | defer |
+| 14 | blind | E2e-steget for endret post bruker instruksjonen fra forrige steg | low | Ekte og billig | patch |
+| 15 | blind | Mock i live følger instruksjonen, demo går til neste variant | low | Ekte. Specen sier bare noe om demo | patch: README |
+| 16 | blind, edge | «Bruk» kan forkaste forslaget uten forklaring hvis utkastet endres mellom tegning og klikk | low | Utkastet endres ikke av seg selv mellom tegning og klikk (autolagring endrer ikke innholdet) | avvist |
+| 17 | blind | Serveren kontrollerer mot område og poster som klienten sender | low | Gjelder bare en manipulert forespørsel, og klienten kontrollerer på nytt ved «Bruk». Skader bare den som sender | avvist |
+| 18 | blind | Hele utkastet sendes, uten grense for størrelse | low | Antall poster er begrenset, og tekstene i prompten klippes (#4) | avvist |
+| 19 | blind | Specen og sprint-status er uenige | false | Specen settes til done og sprint-status til review i steg 5 | avvist |
+| 20 | blind | `_shared`-kopiene er ikke i diffen | false | `tests/edgeShared.test.js` sjekker at kopiene er like (grønn) | avvist |
+| 21 | edge | Mock-varianten velges etter plass, ikke etter post | low | Bare demo, etter at poster er fjernet. Forslaget er fortsatt gyldig | avvist |
+| 22 | edge | Post uten plassering i demo gir to mislykkede forsøk | low | Feltet viser alt feilen, og retting av feltet løser det | avvist |
+| 23 | edge | Ugyldig område gjør at plasseringen ikke kontrolleres | false | Området kan ikke bli ugyldig i utkastet (`updateArea`, `loadDraftTripWith`) | avvist |
+| 24 | edge | Prompten sier at like titler kontrolleres, men det gjør de ikke | low | Påvirker bare KI-en. Ingen skade for brukeren | avvist |
 
 ## Verification
 
@@ -113,3 +143,4 @@ context:
   - **Grensesnittet:** én forespørsel om gangen, oppførsel med `readOnly`, og plassering på mobil og fra 1024 px.
   - **Akseptansekriterier:** utvidet med alle rader i matrisen.
   - **Kevins beslutninger:** Kontrollen gjelder bare denne posten. «Bruk» er sperret når posten er endret imens. Endrede felt og avstanden vises, uten markør på kartet. Mock bruker faste varianter.
+- 2026-12-09, før implementering: Migrasjonen heter nå `202612090002_story_6_1_post_suggestions.sql`. Den gamle `202612040001` ville vært eldre enn `202612090001_deltaker_dubletter.sql`, som er kjørt i produksjon, og da avviser `db push` den. Linjenumrene i Code Map er fra før funn 2. `DraftEditor.jsx`, `draftEdit.js`, `draftSync.js` og `liveApi.js` har siden fått legg til og fjern i utkastet (spec-oslo-funn-utkast-legg-til-fjern.md). Slå opp symbolene, ikke linjene.

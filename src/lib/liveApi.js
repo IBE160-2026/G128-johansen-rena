@@ -60,6 +60,37 @@ export async function generateLiveWith(client, req, { signal, onStep, contentSte
   return { ok: true, draft: data.draft }
 }
 
+const regenerateAbort = () => new DOMException('Forslaget ble avbrutt.', 'AbortError')
+
+/**
+ * Kaller Edge Function `regenerate-part` for et nytt forslag til én post (Story 6.1, AD-12). Sender bare
+ * `{ kind, id, instruction, draft }`. Gir `{ ok: true, post }` eller `{ ok: false, error: { code, issues? } }`.
+ * Feilstatus leses fra svaret (`error.context.json()`), og et kall som ikke kommer fram, gir NETWORK_ERROR.
+ * Avbrutt `signal` gir en AbortError.
+ */
+export async function regenerateLiveWith(client, { kind, id, instruction, draft, signal } = {}) {
+  if (signal?.aborted) throw regenerateAbort()
+  let response
+  try {
+    response = await client.functions.invoke('regenerate-part', { body: { kind, id, instruction, draft }, signal })
+  } catch (error) {
+    if (signal?.aborted) throw regenerateAbort()
+    console.warn('regenerate-part feilet', error)
+    return { ok: false, error: { code: 'NETWORK_ERROR' } }
+  }
+  if (signal?.aborted) throw regenerateAbort()
+  const { data, error } = response
+  if (error) {
+    let body = null
+    try { body = await error.context?.json?.() } catch { body = null }
+    if (body?.error?.code) return { ok: false, error: body.error }
+    console.warn('regenerate-part feilet', error)
+    return { ok: false, error: { code: error.name === 'FunctionsFetchError' ? 'NETWORK_ERROR' : 'AI_FAILED' } }
+  }
+  if (!data?.ok || data.post === null || typeof data.post !== 'object') return { ok: false, error: data?.error?.code ? data.error : { code: 'AI_FAILED' } }
+  return { ok: true, post: data.post }
+}
+
 const SLUG_ATTEMPTS = 3
 
 /**

@@ -7,7 +7,7 @@ paradigm: 'ren domenekjerne og én datagrense (api.js), bygget på blåtur-malen
 scope: 'TripBuilder AI V1 (Epic 1–7, trinn A–E i gjennomføringsplanen)'
 status: final
 created: '2026-10-28'
-updated: '2026-12-02'
+updated: '2026-12-09'
 revision: 'Revidert 2026-11-24 etter gruppebeslutning: blåtur-malen er grunnlaget (flyttet fra template_trip/ til repo-roten i Story 1.1). Beholder malens stakk (JavaScript, vanlig CSS, node:test), godtar RLS som skrivevern (AD-17 erstattet) og bygger én app for generator, arrangør og deltaker.'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18]
 sources:
@@ -92,7 +92,7 @@ Pilene viser hva som får lov å importere hva. Rene filer i `src/lib/` importer
 
 - **Binds:** FR-2, FR-3
 - **Prevents:** at API-nøkkelen lekker i klientkoden.
-- **Rule:** Kall til Claude skjer bare i `supabase/functions/` (`generate-trip`, og `regenerate-part` i trinn E). Nøkkelen er en Supabase-secret. Serverhemmeligheter som `ANTHROPIC_API_KEY` settes bare med `supabase secrets set` og leses bare i Edge Functions. De har aldri `VITE_`-prefiks, står aldri med verdi i `.env.example`, og produksjonsbygget av frontenden skal ikke inneholde dem. Klienten kaller KI-en bare gjennom `api.generateTrip()`. I demo-modus er dette en mock som returnerer seed-turen.
+- **Rule:** Kall til Claude skjer bare i `supabase/functions/` (`generate-trip`, og `regenerate-part` i trinn E). Nøkkelen er en Supabase-secret. Serverhemmeligheter som `ANTHROPIC_API_KEY` settes bare med `supabase secrets set` og leses bare i Edge Functions. De har aldri `VITE_`-prefiks, står aldri med verdi i `.env.example`, og produksjonsbygget av frontenden skal ikke inneholde dem. Klienten kaller KI-en bare gjennom `api.generateTrip()` og `api.regenerate({ kind, id, instruction, draft })` (Story 6.1, Edge Function `regenerate-part`). I demo-modus er dette mocker: seed-turen og faste forslag per post i prøveturen.
 
 ### AD-10: Sanntid betyr «hent på nytt ved signal»
 
