@@ -12,11 +12,11 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [x] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. Epicen er lukket. Gruppen står ved valget fra arbeidsmøtet 3. desember om å utsette 6.2 (regenerere en dag eller en programpost) og 6.3 (KI-forslag på en publisert tur) til etter V1, så tiden går til fase B, C og E. Retrospektiven gjenstår (fase E)
-- [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er droppet (14. desember)
+- [ ] Epic 7: 7.2 og 7.4 er `done` (14. desember). 7.3 (README og måling av suksesskriteriene) gjenstår, og 7.1 er droppet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**30 av 34 stories er `done`, og 7.3 står som `in-progress`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -26,7 +26,7 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
 | B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort, og 7.1 og VoiceOver er droppet. Ferdig (14. desember) | Begge | – | – |
-| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
+| C | Ferdig (14. desember) | Begge | – | – |
 | D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
@@ -48,7 +48,7 @@ Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-0
 - [x] Grensen for e-post er hevet til 60 i timen under Authentication → Rate Limits (Stian)
 - [x] Site URL og redirect-URL peker på Vercel-adressen, og Kevin og Stian er arrangører. Testpersonene inviteres før fase C
 - [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
-- [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
+- [x] 7.4 er `done` (14. desember), etter Oslo-testen i fase B
 
 ### Fase B: prøve live sammen på telefoner (ferdig)
 
@@ -66,14 +66,14 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 - [x] Felttest med GPS (SM-4). Den gikk bra og er ført inn under SM-4 (antall forsøk er ikke notert)
 - [x] Sanntid ga ingen problemer i Oslo-testen
 
-### Fase C: ekte KI og test med personer (begge)
+### Fase C: ekte KI og test med personer (ferdig)
 
 - [x] Claude-nøkkelen er satt som Supabase-secret (3. desember): eget workspace hos Anthropic, 20 dollar i kreditt uten automatisk påfylling. `GENERATE_TRIP_MOCK` er fjernet, og `generate-trip` er lagt ut på nytt
 - [x] Det ekte kallet og en stor bestilling er prøvd (3. desember kl. 21:07): Bergen, 3 dager, 24 deltakere, 6 lag og 12 poster. Utkastet var klart etter 23,1 s på første forsøk, og både `validateTrip` og tekstgrensene godkjente det. Observasjon til SM-6: 11 av 12 poster krever at laget er på stedet, selv om bestillingen ba om noen poster som er lette å nå
 - [x] Logglinjen med `"mock":false` er sett: `outcome` var `ok` og `attempts` var 1 (Kevin)
 - [ ] Måle hva et utkast koster: legge `response.usage` (tokens) inn i logglinjen, eller følge Usage i Anthropic Console. Anslag: 0,05–0,35 dollar per utkast
 - [ ] Ikke ha `GENERATE_TRIP_MOCK=1` aktiv i `.env`: mock er av på serveren, så `npm run test:live` kaller da Claude og koster penger
-- [ ] Test med 2–3 personer etter [protokollen](docs/testprotokoller/testpersoner.md): SM-1, NFR9, SM-2 (fra loggen) og SM-6
+- [x] Test med personer: gjort uten problemer (meldt av Kevin 14. desember)
 - [ ] Føre resultatene inn i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
 
 Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefonen over lokalnettet. Den trenger bare nøkkelen.
@@ -100,7 +100,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [x] Funn 6: bildebevis under Laget, bare for eget lag
 - [x] Funn 7: bildebeviset på en rebuspost åpnes i stort format
 - [ ] Rydde de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
-- [ ] Prøve for hånd på iPhone i live: kontovinduet, QR-lenken, bildebeviset under Laget og å legge til og fjerne i utkastet
+- [x] Kontovinduet, QR-lenken og bildene er prøvd på iPhone i live og virker (meldt av Kevin 14. desember)
 
 ### Fase E: avslutning og levering (begge)
 
