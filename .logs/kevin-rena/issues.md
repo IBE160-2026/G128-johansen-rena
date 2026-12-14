@@ -179,3 +179,4 @@
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — prøve Story 6.1 for hånd på 390 px og 1280 px og med ekte KI, og sette 6.1 til done i sprint-status (løst 2026-12-14, prøvd av Kevin i live)
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — sjekke at migrasjonen 202612090001_deltaker_dubletter.sql (PR #81) er kjørt i Supabase (løst 2026-12-14: Stians issues.md sier at den ble kjørt 2026-12-09)
 - [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatet av felttesten med GPS inn under SM-4 i målingen av suksesskriteriene (tall og om opplåsingen trengte margin)
+- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — avklare de åpne punktene i fase B i TODO.md (deltakerflyten i live, innlogging fra mobil, protokollen for live på telefoner, utløpt lenke, mikroteksten og måling på telefon), og om 7.2 kan settes til done
