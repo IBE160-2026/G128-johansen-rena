@@ -9,7 +9,7 @@ Måling for Story 7.3 av suksesskriteriene i [PRD §7](../../planning-artifacts/
 | SM-1 | Under 30 min fra beskrivelse til publisert deltakerside | Systemtid 2,1 s for tre fiktive turer (demo, mock-KI). Tiden en person bruker, er ikke målt | Delvis målt |
 | SM-2 | 100 % av viste utkast validerer, og ≥ 80 % lykkes etter nytt forsøk med ekte KI | Mock: 1 323 av 1 323. Ekte KI er ikke målt | Delvis målt |
 | SM-3 | 100 % av postene i testdata ligger innenfor turens område | Prøveturen 6 av 6, mock-utkast 41 av 41 | Oppfylt for testdataene |
-| SM-4 | 100 % av de deterministiske testene, og > 80 % i felttest med GPS | 37 av 37 enhetstester og 192 av 192 posisjoner. Felttest er ikke gjort | Delvis målt |
+| SM-4 | 100 % av de deterministiske testene, og > 80 % i felttest med GPS | 37 av 37 enhetstester og 192 av 192 posisjoner. Felttest i Oslo 9. desember: alle fire geolåste poster låste opp innenfor sonen, og ingen åpnet seg utenfor. Antall forsøk er ikke notert | Oppfylt i tester. Felttesten ga ingen feil, men uten prosent |
 | SM-5 | Ledertavlen oppdateres innen 5 s etter godkjenning | Demo: 10 ms (median) etter at godkjenningen er lagret. Live: live-testen for innen 5 s besto 3. desember, men tiden er ikke målt med flere kjøringer | Oppfylt i demo, bestått i live-testen |
 | SM-6 | > 60 % av KI-postene beholdes uten redigering | Ikke målt, krever ekte KI | Ikke målt |
 | SM-7 | LCP på I dag under 3 s | 1 683 ms (median av 3), [egen måling](ytelse-og-tilgjengelighet-2026-12-03.md) | Oppfylt |
@@ -51,7 +51,9 @@ Mock-KI-en venter med vilje 0,5 s per steg, så utkastet tar 1,6 s.
 
 - **Enhetstester:** 37 av 37 i `tests/unlock.test.js` og `tests/geo.test.js` består. De dekker midt på posten, innenfor, nøyaktig på radius, rett utenfor og langt unna.
 - **Rutenett:** De fire geolåste postene i prøveturen, 8 retninger og 6 avstander (0, halve radius, radius − 0,5 m, radius + 0,5 m, dobbel radius og 1 km). Alle 192 gir riktig svar.
-- **Ikke gjort:** Felttest med ekte GPS (> 80 % riktige opplåsinger, med protokoll for enheter, forsøk, nøyaktighet og falske opplåsinger). Den krever en publisert adresse med https, fordi nettleseren bare gir posisjon i en sikker kontekst.
+- **Felttest med ekte GPS (9. desember, Grünerløkka i Oslo, iPhone og live på Vercel):** Turen hadde fire geolåste poster og én åpen post. Alle de geolåste postene låste opp slik det var tenkt så snart laget var innenfor sonen, og den åpne posten virket. Gruppen prøvde å åpne postene utenfor radius, og det gikk ikke. Det ga ingen falske opplåsinger. Ingen post trengte ekstra margin for GPS-feil.
+- **Ellers prøvd i samme test:** Arrangøren flyttet en post fra Admin mens turen pågikk, så en post som står feil sted, kan rettes underveis. Arrangøren godkjente og avviste innsendinger, og begge deler virket. Innsendinger fra ulike enheter og bildefunksjonen virket etter rettelsene i PR 81 og 82.
+- **Ikke notert:** antall forsøk og GPS-nøyaktighet per forsøk, slik protokollen ber om. Derfor finnes det ingen prosent å sammenligne med kravet om > 80 %.
 
 ## SM-5: ledertavlen etter godkjenning
 
@@ -80,6 +82,6 @@ Protokollene ligger i [felttest-gps.md](../testprotokoller/felttest-gps.md) (SM-
 
 - SM-1 med 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9).
 - SM-2 og SM-6 med ekte KI på de samme turene.
-- SM-4 felttest med GPS, etter deploy. Den gjøres bare med iPhone, fordi gruppen ikke har en Android-telefon.
+- SM-4: felttesten er gjort (9. desember, bare iPhone), men uten tall per forsøk.
 - Chrome på Android prøves ikke på en fysisk telefon, av samme grunn. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
 - SM-5 i live: grensen på 5 s er bestått i live-testen. En måling med flere kjøringer, som i demo, er ikke gjort.
