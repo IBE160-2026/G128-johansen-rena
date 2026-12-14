@@ -1,17 +1,17 @@
 # Suksesskriteriene, 3. desember 2026
 
-Måling for Story 7.3 av suksesskriteriene i [PRD §7](../../planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md). Her er det som kan måles i demomodus uten ekte KI, uten testpersoner og uten felttest. Råtallene ligger i [suksesskriterier-2026-12-03.json](suksesskriterier-2026-12-03.json), og målingen kan gjentas med [scripts/maal-suksesskriterier.mjs](../../scripts/maal-suksesskriterier.mjs).
+Måling for Story 7.3 av suksesskriteriene i [PRD §7](../../planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md). Målingen ble først gjort i demomodus 3. desember. Testen med personer og felttesten med GPS er lagt til 14. desember. Råtallene ligger i [suksesskriterier-2026-12-03.json](suksesskriterier-2026-12-03.json), og målingen kan gjentas med [scripts/maal-suksesskriterier.mjs](../../scripts/maal-suksesskriterier.mjs).
 
 ## Oversikt
 
 | | Krav | Målt | Status |
 |---|---|---|---|
-| SM-1 | Under 30 min fra beskrivelse til publisert deltakerside | Systemtid 2,1 s for tre fiktive turer (demo, mock-KI). Tiden en person bruker, er ikke målt | Delvis målt |
-| SM-2 | 100 % av viste utkast validerer, og ≥ 80 % lykkes etter nytt forsøk med ekte KI | Mock: 1 323 av 1 323. Ekte KI er ikke målt | Delvis målt |
+| SM-1 | Under 30 min fra beskrivelse til publisert deltakerside | Demo: systemtid 2,1 s. Test med tre personer i live med ekte KI: omtrent 6 min, og selve genereringen tok omtrent 1 min | Oppfylt |
+| SM-2 | 100 % av viste utkast validerer, og ≥ 80 % lykkes etter nytt forsøk med ekte KI | Mock: 1 323 av 1 323. Ekte KI: ingen feil i testen med personer, men loggen er ikke talt opp | Delvis målt |
 | SM-3 | 100 % av postene i testdata ligger innenfor turens område | Prøveturen 6 av 6, mock-utkast 41 av 41 | Oppfylt for testdataene |
 | SM-4 | 100 % av de deterministiske testene, og > 80 % i felttest med GPS | 37 av 37 enhetstester og 192 av 192 posisjoner. Felttest i Oslo 9. desember: alle fire geolåste poster låste opp innenfor sonen, og ingen åpnet seg utenfor. Antall forsøk er ikke notert | Oppfylt i tester. Felttesten ga ingen feil, men uten prosent |
 | SM-5 | Ledertavlen oppdateres innen 5 s etter godkjenning | Demo: 10 ms (median) etter at godkjenningen er lagret. Live: live-testen for innen 5 s besto 3. desember, men tiden er ikke målt med flere kjøringer | Oppfylt i demo, bestått i live-testen |
-| SM-6 | > 60 % av KI-postene beholdes uten redigering | Ikke målt, krever ekte KI | Ikke målt |
+| SM-6 | > 60 % av KI-postene beholdes uten redigering | 3 av 5 poster beholdt (60 %). Én fikk ny plassering og én ny oppgave | Akkurat på grensen, ikke over |
 | SM-7 | LCP på I dag under 3 s | 1 683 ms (median av 3), [egen måling](ytelse-og-tilgjengelighet-2026-12-03.md) | Oppfylt |
 | SM-8 | Kjerneflyten kjører i demo uten eksterne kontoer | Uten `.env`, 0 konsollfeil, ingen kall til andre tjenester enn skrifter | Oppfylt |
 
@@ -31,14 +31,29 @@ Tre fiktive turer, laget i nettleseren fra «Lag utkast» til en deltaker har å
 
 Mock-KI-en venter med vilje 0,5 s per steg, så utkastet tar 1,6 s.
 
-**Ikke målt:** Tiden en person bruker på å skrive beskrivelsen og lese og rette utkastet. Den utgjør nesten hele kravet. Story 7.3 krever 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9). Ekte KI er heller ikke målt: Edge Function `generate-trip` har opptil 60 s per kall og ett nytt forsøk. Systemtiden viser at appen ikke er flaskehalsen i demo, men ikke at kravet er oppfylt.
+**Test med personer (live med ekte KI, meldt av Kevin 14. desember):** Tre personer, to med teknisk bakgrunn og én uten, laget og publiserte en tur etter [protokollen](../testprotokoller/testpersoner.md). Det tok omtrent 6 minutter fra beskrivelse til publisert tur, og selve genereringen med Claude tok omtrent 1 minutt. Tiden avhenger mest av hvor mye personen endrer i utkastet. Ingen trengte hjelp.
+
+- **SM-1:** oppfylt. Omtrent 6 minutter er godt under kravet på 30 minutter.
+- **NFR9:** oppfylt. Personen uten teknisk bakgrunn laget og publiserte turen uten hjelp.
+- **Ikke notert:** tid per person med klokke. Tallet over er et omtrentlig anslag.
 
 ## SM-2: utkast som validerer
 
 - **Mock-delen:** 1 323 forespørsler med 1–7 dager, tomt eller 1–6 lag, tomt eller 1–12 poster og 6, 12 eller 30 deltakere, bygget med samme funksjon som skjemaet (`buildTripRequest`). Alle ga et utkast, og alle 1 323 validerer med `validateTrip`.
 - **Hvorfor tallet er 100 % også med ekte KI:** Appen viser aldri et utkast som ikke validerer. `generateDraft` (demo) og `generate-trip` (live) gir en feilkode i stedet, og live prøver én gang til med feilene (enhetstestene i `tests/generate.test.js` og `tests/aiDraft.test.js`).
 - **Ikke målt:** Andelen som lykkes på første forsøk og etter nytt forsøk med ekte KI (målet er minst 80 %). Mock-utkastene bygges av prøveturen og sier ingenting om dette.
-- **Første ekte kall (3. desember kl. 21:07):** En stor bestilling (Bergen, 3 dager, 24 deltakere, 6 lag og 12 poster) ga et gyldig utkast på første forsøk etter 23,1 s. Loggen viser `"mock":false` og `attempts` 1. Det er bare én generering, så SM-2 er ikke målt ennå. Målingen gjøres i testen med personer.
+- **Første ekte kall (3. desember kl. 21:07):** En stor bestilling (Bergen, 3 dager, 24 deltakere, 6 lag og 12 poster) ga et gyldig utkast på første forsøk etter 23,1 s. Loggen viser `"mock":false` og `attempts` 1.
+- **Testen med personer (14. desember):** Alle tre fikk et utkast, uten feilmelding. Andelen på første forsøk og etter nytt forsøk er ikke talt opp fra loggen i Supabase (Edge Functions → `generate-trip` → Logs, linjene «generate-trip forsøk»). Kravet om minst 80 % er derfor ikke målt.
+
+## SM-6: KI-poster som beholdes uten redigering
+
+Talt opp i testen med personer 14. desember (meldt av Kevin). En post er beholdt når tittel, oppgave, poeng og plassering er uendret fra utkast til publisering.
+
+| Poster | Beholdt | Endret plassering | Endret oppgave |
+|---|---|---|---|
+| 5 | 3 | 1 | 1 |
+
+3 av 5 er 60 %. Kravet er over 60 %, så resultatet er akkurat på grensen og ikke over. Utvalget er lite, og én post mer eller mindre flytter tallet med 20 prosentpoeng. Den flyttede posten stemmer med funn 1 fra Oslo-testen: KI-en plasserer ikke alltid postene presist. Derfor sier utkastet nå at plasseringene kan være unøyaktige, og arrangøren kan flytte dem i kartet.
 
 ## SM-3: postene ligger innenfor turens område
 
@@ -80,8 +95,9 @@ Tallene har en usikkerhet på omtrent 10 ms.
 
 Protokollene ligger i [felttest-gps.md](../testprotokoller/felttest-gps.md) (SM-4) og [testpersoner.md](../testprotokoller/testpersoner.md) (SM-1, NFR9, SM-2 og SM-6).
 
-- SM-1 med 2–3 turer laget av personer, og én person uten teknisk bakgrunn (NFR9).
-- SM-2 og SM-6 med ekte KI på de samme turene.
+- SM-1 og NFR9 er målt i testen med personer 14. desember, men med omtrentlig tid.
+- SM-2: andelen på første forsøk og etter nytt forsøk er ikke talt opp fra loggen.
+- SM-6: 3 av 5 poster beholdt, altså 60 %. Det er akkurat på grensen og ikke over kravet.
 - SM-4: felttesten er gjort (9. desember, bare iPhone), men uten tall per forsøk.
 - Chrome på Android prøves ikke på en fysisk telefon, av samme grunn. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
 - SM-5 i live: grensen på 5 s er bestått i live-testen. En måling med flere kjøringer, som i demo, er ikke gjort.

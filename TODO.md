@@ -74,7 +74,8 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 - [ ] Måle hva et utkast koster: legge `response.usage` (tokens) inn i logglinjen, eller følge Usage i Anthropic Console. Anslag: 0,05–0,35 dollar per utkast
 - [ ] Ikke ha `GENERATE_TRIP_MOCK=1` aktiv i `.env`: mock er av på serveren, så `npm run test:live` kaller da Claude og koster penger
 - [x] Test med personer: gjort uten problemer (meldt av Kevin 14. desember)
-- [ ] Føre resultatene inn i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
+- [x] Resultatene er ført inn i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md): SM-1 og NFR9 er oppfylt, og SM-6 er 60 % (3 av 5), akkurat på grensen
+- [ ] SM-2: telle opp linjene «generate-trip forsøk» fra testdagen i loggen i Supabase (andel på første forsøk og etter nytt forsøk)
 
 Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefonen over lokalnettet. Den trenger bare nøkkelen.
 
