@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-14-2026 17:29
+last_updated: 12-14-2026 17:33
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -92,7 +92,7 @@ development_status:
   7-1-kjerneflyten-testes-ende-til-ende: backlog
   # 2026-12-14: 7.2 og 7.4 er done (Kevin). Appen er prøvd i live på telefon i Oslo-testen. VoiceOver er droppet (deferred-work.md)
   7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: done
-  7-3-readme-og-måling-av-suksesskriterier: in-progress
+  7-3-readme-og-måling-av-suksesskriterier: done
   7-4-live-oppsett-og-deploy: done
   epic-7-retrospective: done
 
@@ -242,7 +242,7 @@ action_items:
     action: "Gå gjennom README og SENSOR.md mot appen, også testprotokollen i SENSOR.md
       del 2, og sett 7.3 til done (funn F5 og F12)"
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
   - id: "epic-7-retro-item-23-sm-2-telle-opp-linjene-generate-trip-for"
     epic: 7
@@ -257,7 +257,7 @@ action_items:
     action: "Kjøre alt fra en ren klon før levering (npm install, npm test, npm run
       build, npm run test:e2e)"
     owner: "Kevin"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
   - id: "epic-7-retro-item-25-merge-eller-si-fra-om-en-pr-samme-dag-de"
     epic: 7

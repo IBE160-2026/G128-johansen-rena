@@ -184,5 +184,6 @@
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatene fra testen med personer inn under SM-1, SM-2 og SM-6 i målingen av suksesskriteriene (Story 7.3) (løst 2026-12-14, SM-1 og SM-6 ført inn. SM-2 står i nytt punkt)
 - [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — SM-2: telle opp linjene «generate-trip forsøk» fra testdagen i loggen i Supabase
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — bekrefte at 5 poster i SM-6 gjelder alle turene i testen med personer, ikke bare én (løst 2026-12-14, Kevin bekreftet det)
-- [ ] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — gå gjennom README og SENSOR.md mot appen (også testprotokollen i del 2), og sett 7.3 til done
-- [ ] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — kjøre alt fra en ren klon før levering (npm install, npm test, npm run build, npm run test:e2e)
+- [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — gå gjennom README og SENSOR.md mot appen (også testprotokollen i del 2), og sett 7.3 til done (løst 2026-12-14, ad5abcd)
+- [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — kjøre alt fra en ren klon før levering (npm install, npm test, npm run build, npm run test:e2e) (løst 2026-12-14, 1097/1097 og e2e 84/84 fra 3381984)
+- [ ] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — avgjøre om Epic 7 settes til done med 7.1 droppet
