@@ -120,6 +120,40 @@ test('for lang tekst også etter nytt forsøk gir VALIDATION_FAILED, og teksten 
   assert.deepEqual(result.error.issues.map((issue) => issue.path), ['checkpoints[1].description'])
 })
 
+test('prompten sier at destinasjonen er hemmelig i tekstene deltakerne ser', () => {
+  const { system } = buildPrompt(req())
+  assert.match(system, /Destinasjonen er hemmelig/)
+  assert.match(system, /trip\.name, trip\.description, trip\.announcement, programmet \(title og description\) og lagnavnene skal ikke nevne destinasjonen/)
+  assert.match(system, /Postene \(checkpoints\) kan nevne stedene/)
+})
+
+test('et navn, program eller lag som nevner destinasjonen gir nytt forsøk med stien', async () => {
+  const leak = claudeAnswer(req({ destination: 'Praha' }))
+  leak.trip.name = 'Guttetur til Praha'
+  leak.program_items[2].title = 'Lunsj i Praha'
+  leak.teams[1].name = 'PRAHA-gutta'
+  leak.checkpoints[0].description = 'Finn uret i Praha'
+  const model = fakeModel(leak, claudeAnswer(req({ destination: 'Praha' })))
+  const result = await generateWithRetry(req({ destination: 'Praha' }), model.call, uuid)
+  assert.equal(result.ok, true)
+  assert.equal(result.attempts, 2)
+  assert.match(model.prompts[1].user, /trip\.name: Teksten nevner destinasjonen «Praha»/)
+  assert.match(model.prompts[1].user, /program_items\[2\]\.title: Teksten nevner destinasjonen/)
+  assert.match(model.prompts[1].user, /teams\[1\]\.name: Teksten nevner destinasjonen/)
+  assert.doesNotMatch(model.prompts[1].user, /checkpoints\[0\]/)
+})
+
+test('lekkasje også etter nytt forsøk gir VALIDATION_FAILED, og teksten skrives ikke om', async () => {
+  const leak = claudeAnswer(req({ destination: 'Praha' }))
+  leak.trip.name = 'Guttetur til Praha'
+  const result = await generateWithRetry(req({ destination: 'Praha' }), fakeModel(leak, leak).call, uuid)
+  assert.equal(result.ok, false)
+  assert.equal(result.draft, undefined) // ikke noe omskrevet utkast
+  assert.equal(result.error.code, 'VALIDATION_FAILED')
+  assert.equal(result.attempts, 2)
+  assert.deepEqual(result.error.issues, [{ path: 'trip.name', message: 'Teksten nevner destinasjonen «Praha», som deltakerne ikke skal se før den vises. Skriv teksten uten destinasjonen.' }])
+})
+
 test('tekst på grensen i kodepunkter (500 emoji) godtas', async () => {
   const edge = claudeAnswer()
   edge.trip.description = '🏔'.repeat(500)

@@ -211,4 +211,29 @@ describe('legge til og fjerne i utkastet (390 px)', () => {
     await page.tap('button[aria-label="Fjern posten «Post 100»"]', 'Fjern')
     await page.waitFor(() => !document.getElementById('add-checkpoints').disabled, [])
   })
+
+  step('hemmelig destinasjon i turnavnet gir et varsel, men Publiser kan fortsatt trykkes', async () => {
+    await page.run(() => {
+      const stored = JSON.parse(localStorage.getItem('tripbuilder-draft-v1'))
+      stored.draft.checkpoints = stored.draft.checkpoints.slice(0, 4)
+      stored.draft.trip.destination_revealed = false
+      stored.draft.trip.destination = 'Praha'
+      localStorage.setItem('tripbuilder-draft-v1', JSON.stringify(stored))
+    })
+    await reload('Turen')
+    const warnings = () => page.run(() => [...document.querySelectorAll('.draft-status .draft-warning li')].map((li) => li.textContent))
+    assert.deepEqual(await warnings(), [])
+    await page.fill('#trip-name', 'Helg i Praha')
+    await page.waitFor(() => document.querySelector('.draft-status .draft-warning li'), [])
+    const [first, ...rest] = await warnings()
+    assert.equal(rest.length, 0)
+    assert.match(first, /^Turnavnet:/)
+    assert.match(first, /Praha/)
+    assert.equal(await page.run(() => document.querySelector('.draft-status .draft-warning').getAttribute('role')), 'status')
+    assert.equal(await publishEnabled(page), true)
+    assert.equal(await page.run(() => /ting må rettes/.test(document.querySelector('.draft-status').textContent)), false)
+    await page.fill('#trip-name', 'Helg med gjengen')
+    await page.waitFor(() => !document.querySelector('.draft-status .draft-warning'), [])
+    assert.equal(await publishEnabled(page), true)
+  })
 })

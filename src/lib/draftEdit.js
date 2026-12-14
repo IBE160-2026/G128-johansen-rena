@@ -1,4 +1,4 @@
-import { draftTextIssues, validateTrip, MAX_POSTS, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
+import { destinationLeakIssues, draftTextIssues, validateTrip, MAX_POSTS, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
 
 /**
  * Ren redigering av utkastet (Story 2.5, AD-1). Ingen sideeffekter, ingen avhengigheter utenom validate.js.
@@ -137,6 +137,39 @@ export function draftErrors(draft) {
     } else out.general.push({ path, message })
   }
   return out
+}
+
+/**
+ * Varsler i Utkast om tekster som nevner den hemmelige destinasjonen (`destinationLeakIssues`). Bare når
+ * destinasjonen er skjult for deltakerne (`destination_revealed === false`, som i live) og kjent. Varslene er ikke
+ * feil: de telles ikke i `draftErrors` og sperrer ikke publisering.
+ * @returns {Array<{ path: string, message: string }>}
+ */
+export function destinationLeakWarnings(draft) {
+  if (!isObject(draft) || !isObject(draft.trip)) return []
+  const { destination_revealed: revealed, destination } = draft.trip
+  return revealed === false && typeof destination === 'string' && destination.trim() ? destinationLeakIssues(draft, destination) : []
+}
+
+/** Navnet på en rad i tekst: «Lunsj» i anførselstegn, eller `fallback` når det er tomt eller bare mellomrom. */
+export const named = (title, fallback = 'uten tittel') => (typeof title === 'string' && title.trim() ? `«${title.trim()}»` : fallback)
+
+const LEAK_LABELS = { 'trip.name': 'Turnavnet', 'trip.description': 'Beskrivelsen', 'trip.announcement': 'Velkomstbeskjeden' }
+
+/**
+ * Et lesbart navn på feltet i et varsel fra `destinationLeakWarnings`, for eksempel «Turnavnet»,
+ * «Programmet, «Lunsj»», «Programmet, «Lunsj» (beskrivelse)» og «Laget «Ulvene»».
+ * @param {string} path
+ * @param {unknown} draft
+ */
+export function leakLabel(path, draft) {
+  if (LEAK_LABELS[path]) return LEAK_LABELS[path]
+  const match = /^(program_items|teams)\[(\d+)\]\.(\w+)$/.exec(String(path))
+  if (!match) return 'Teksten'
+  const [, section, index, field] = match
+  const item = isObject(draft) && Array.isArray(draft[section]) ? draft[section][Number(index)] : undefined
+  if (section === 'teams') return `Laget ${named(item?.name, 'uten navn')}`
+  return `Programmet, ${named(item?.title)}${field === 'description' ? ' (beskrivelse)' : ''}`
 }
 
 /** Feltene i et KI-forslag til én post (Story 6.1, AD-12). `id`, `status` og `position` tas alltid fra den gjeldende posten. */

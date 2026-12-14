@@ -263,3 +263,12 @@
 - source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
   summary: Åpen registrering fra 14. desember. Alle kan lage arrangørkonto i live, og hver ny adresse gir 10 utkast og 30 forslag. Taket er de 20 dollarene som står hos Anthropic.
   evidence: Beslutning Stian 2026-12-14, fordi sensor ellers må være invitert på forhånd. Robotsjekken stopper skript, og hver adresse må åpne lenken i sin egen e-post. Den som har mange adresser, kan likevel bruke opp kreditten, og da stopper Claude for alle. Kan stenges igjen ved å slå av «Allow new users to sign up» i Supabase, uten kodeendring. Vurder å stenge etter sensuren, samtidig som Claude-nøkkelen slettes.
+- source_spec: none
+  summary: To små rettelser i live, tas som egen spesifikasjon rett etter turnavnet. Delingssiden sier alltid at destinasjonen er skjult, også når den er vist, og signerte bilde-URL-er som varer en time kan gi ødelagte bilder uten melding.
+  evidence: Delt fra rettelsene før levering 14. desember (Kevin valgte «3 først, så 1+2»). Turnavnet som avslører destinasjonen tas først, fordi det bryter selve blåturen.
+- source_spec: `implementation-artifacts/spec-turnavn-skjuler-destinasjon.md`
+  summary: Kontrollen av hemmelig destinasjon fanger bare destinasjonen slik arrangøren skrev den. Andre navneformer («Prague»), bøyde former («Prahas»), aksentvarianter («Malaga» for «Málaga»), landet når arrangøren bare skrev byen, og landemerker fanges bare av prompten.
+  evidence: Bevisst enkel kontroll (Design Notes i specen). En liste per by eller et ekstra KI-kall ville gitt flere feilede genereringer. Varselet i Utkast har samme begrensning, og eldre utkast laget før endringen kan fortsatt ha destinasjonen i navnet og slugen.
+- source_spec: `implementation-artifacts/spec-turnavn-skjuler-destinasjon.md`
+  summary: Etter publisering, før «Vis destinasjon», kan arrangøren skrive destinasjonen i turnavnet, beskrivelsen, velkomstbeskjeden eller programmet i Admin uten varsel.
+  evidence: Review 2026-12-14 (Blind Hunter). Varselet finnes bare i Utkast (`destinationLeakWarnings` i `DraftEditor.jsx`). Admin-fanene (`OverviewTab.jsx`, `ProgramTab.jsx`) bruker det ikke. Kan rettes ved å vise samme varsel der når `destination_revealed === false`.

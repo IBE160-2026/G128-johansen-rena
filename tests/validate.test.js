@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateTrip, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS, draftTextIssues } from '../src/lib/validate.js'
+import { validateTrip, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS, draftTextIssues, destinationLeakIssues } from '../src/lib/validate.js'
 import { TRIP_TEXT_LIMITS } from '../src/lib/draftEdit.js'
 import { distanceMeters } from '../src/lib/geo.js'
 
@@ -314,4 +314,86 @@ test('Admin-fanene, draftRows og draftSync bruker TEXT_LIMITS, ikke innskrevne t
   }
   assert.doesNotMatch(readFileSync('src/lib/draftRows.js', 'utf8'), /clip\([^)]*,\s*(80|120|200|500|1000)\)/)
   assert.doesNotMatch(readFileSync('src/lib/draftSync.js', 'utf8'), /text\(\d+,\s*\d+,/)
+})
+
+/** Et utkast med bare tekstene deltakerne ser, og en post som nevner byen. */
+function leakDraft(over = {}) {
+  return {
+    trip: { name: 'Guttetur', description: 'Tre dager med rebus.', announcement: 'Velkommen!', ...over.trip },
+    program_items: over.program_items ?? [{ title: 'Ankomst', description: 'Vi møtes' }, { title: 'Middag' }, { title: 'Lunsj ved elva', description: '' }],
+    checkpoints: [{ title: 'Uret', description: 'Finn uret i Praha' }],
+    teams: over.teams ?? [{ name: 'Ulvene' }, { name: 'Revene' }],
+  }
+}
+
+test('destinationLeakIssues: godt utkast og poster som nevner byen gir ingen feil', () => {
+  assert.deepEqual(destinationLeakIssues(leakDraft(), 'Praha'), [])
+})
+
+test('destinationLeakIssues: turnavnet røper destinasjonen', () => {
+  const issues = destinationLeakIssues(leakDraft({ trip: { name: 'Guttetur til Praha' } }), 'Praha')
+  assert.deepEqual(issues.map((i) => i.path), ['trip.name'])
+  assert.equal(issues[0].message, 'Teksten nevner destinasjonen «Praha», som deltakerne ikke skal se før den vises. Skriv teksten uten destinasjonen.')
+})
+
+test('destinationLeakIssues: programmet, beskrivelsen, velkomsten og lagnavnene sjekkes', () => {
+  const draft = leakDraft({
+    trip: { description: 'Tre dager i Praha.', announcement: 'Velkommen til Praha!' },
+    program_items: [{ title: 'Ankomst' }, { title: 'Middag', description: 'Middag midt i Praha' }, { title: 'Lunsj i Praha' }],
+    teams: [{ name: 'Ulvene' }, { name: 'Praha-gjengen' }],
+  })
+  assert.deepEqual(destinationLeakIssues(draft, 'Praha').map((i) => i.path), [
+    'trip.description', 'trip.announcement', 'program_items[1].description', 'program_items[2].title', 'teams[1].name',
+  ])
+})
+
+test('destinationLeakIssues: uten forskjell på store og små bokstaver', () => {
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'guttetur i PRAHA' } }), 'Praha').map((i) => i.path), ['trip.name'])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Helg på BØ' } }), 'bø').map((i) => i.path), ['trip.name'])
+})
+
+test('destinationLeakIssues: flere ledd sjekkes hver for seg', () => {
+  const issues = destinationLeakIssues(leakDraft({ trip: { name: 'Tur til Tsjekkia' }, program_items: [{ title: 'Kveld i Praha' }] }), 'Praha, Tsjekkia')
+  assert.deepEqual(issues.map((i) => i.path), ['trip.name', 'program_items[0].title'])
+  assert.match(issues[0].message, /«Tsjekkia»/)
+  assert.match(issues[1].message, /«Praha»/)
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Helg i Lisboa' } }), 'Sintra (Lisboa); Cascais / Estoril').map((i) => i.path), ['trip.name'])
+})
+
+test('destinationLeakIssues: bare hele ord, og ledd med under to bokstaver hoppes over', () => {
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Bøttetur' } }), 'Bø'), [])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Praha2026' } }), 'Praha'), [])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Tur i Ål' } }), 'Å, Ål').map((i) => i.path), ['trip.name'])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'A-laget' } }), 'A'), [])
+})
+
+test('destinationLeakIssues: tegn med betydning i regulære uttrykk og manglende data', () => {
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Helg i St. Ives' } }), 'St. Ives').map((i) => i.path), ['trip.name'])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Helg i Stx Ives' } }), 'St. Ives'), [])
+  assert.deepEqual(destinationLeakIssues(null, 'Praha'), [])
+  assert.deepEqual(destinationLeakIssues(leakDraft({ trip: { name: 'Praha' } }), undefined), [])
+  assert.deepEqual(destinationLeakIssues({ trip: 'x', program_items: [null, { title: 5 }], teams: {} }, 'Praha'), [])
+})
+
+test('destinationLeakIssues: «og», «&» og tankestrek med mellomrom skiller leddene', () => {
+  const name = (n, dest) => destinationLeakIssues(leakDraft({ trip: { name: n } }), dest).map((i) => i.message.match(/«(.+?)»/)[1])
+  assert.deepEqual(name('Helg i Praha', 'Praha og Wien'), ['Praha'])
+  assert.deepEqual(name('Helg i Wien', 'Praha OG Wien'), ['Wien'])
+  assert.deepEqual(name('Helg i Wien', 'Praha & Wien'), ['Wien'])
+  assert.deepEqual(name('Helg i Bergen', 'Oslo - Bergen'), ['Bergen'])
+  assert.deepEqual(name('Helg i Wien', 'Praha – Wien'), ['Wien'])
+  assert.deepEqual(name('Helg i Wien', 'Praha — Wien'), ['Wien'])
+  assert.deepEqual(name('Helg i Bergen', 'Oslo-Bergen'), []) // bindestrek uten mellomrom er en del av navnet
+  assert.deepEqual(name('Helg i Oslo-Bergen', 'Oslo-Bergen'), ['Oslo-Bergen'])
+  assert.deepEqual(name('Tur til Ogna', 'Ogna'), ['Ogna']) // «og» inni et ord skiller ikke
+})
+
+test('destinationLeakIssues: Unicode-normalisering og mellomrom inne i destinasjonen', () => {
+  const name = (n, dest) => destinationLeakIssues(leakDraft({ trip: { name: n } }), dest).map((i) => i.path)
+  assert.deepEqual(name('Helg i Bo\u0308', 'B\u00f6'), ['trip.name']) // NFD i teksten, NFC i destinasjonen
+  assert.deepEqual(name('Helg i B\u00f6', 'Bo\u0308'), ['trip.name'])
+  assert.deepEqual(name('Helg i New\u00a0York', 'New York'), ['trip.name'])
+  assert.deepEqual(name('Helg i New York', 'New  York'), ['trip.name'])
+  assert.deepEqual(name('Helg i NewYork', 'New York'), [])
+  assert.match(destinationLeakIssues(leakDraft({ trip: { name: 'New York' } }), 'New  York')[0].message, /«New York»/)
 })

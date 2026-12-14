@@ -27,11 +27,13 @@ export function draftSlug(name, random) {
  */
 export function draftRows(draft, req, { tripId, random }) {
   const { trip } = draft
-  const name = clip(trip.name, TEXT_LIMITS.trip.name)
+  const clipped = clip(trip.name, TEXT_LIMITS.trip.name)
+  // reservenavnet nevner ikke den hemmelige destinasjonen, og blir også slugen
+  const name = [...clipped].length >= 2 ? clipped : 'Blåtur'
   const trip_row = {
     id: tripId,
     slug: draftSlug(name, random),
-    name: [...name].length >= 2 ? name : clip(`Tur til ${req.destination}`, TEXT_LIMITS.trip.name),
+    name,
     destination: clip(req.destination, MAX_DESTINATION),
     description: String(trip.description ?? '').trim(),
     start_date: trip.start_date,
