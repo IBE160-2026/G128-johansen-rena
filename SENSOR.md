@@ -191,11 +191,11 @@ Hemmeligheter skal ligge i `.env` eller `.env.local`, som ikke sjekkes inn (`.gi
 
 | Mappe | Innhold |
 |---|---|
-| `Leveranser/` | Prosjektforslaget og den gjeldende product brief, med faglærers tilbakemelding |
+| `Leveranser/` | Prosjektforslaget (`prosjektforslag.md`) og den gjeldende product brief, med faglærers tilbakemelding |
 | `planning-artifacts/` | Planene: PRD, UX, arkitektur, epics og stories. `briefs/` har en arbeidskopi av briefen |
 | `implementation-artifacts/` | Arbeid underveis: spesifikasjoner per story, sprint-status, retrospektiver og utsatt arbeid |
 | `docs/` | Oppsett, målinger (`maalinger/`), testprotokoller (`testprotokoller/`), notater mellom gruppemedlemmene (`notater/`) og kursbeskrivelsen |
-| `OpenAI_QA/` | Den uavhengige kvalitetssikringen av planene, med oppdraget (`OpenAI.md`) |
+| `OpenAI_QA/` | Den uavhengige kvalitetssikringen av planene, med oppdraget (`oppdrag.md`) |
 | `.logs/` | Sesjonslogger fra arbeidet med KI, én mappe per gruppemedlem |
 | `src/`, `supabase/`, `tests/`, `e2e/` og `scripts/` | Koden og testene |
 | `_bmad/` og `.claude/` | BMAD-metoden og skillene KI-agentene bruker |
