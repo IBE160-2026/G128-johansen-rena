@@ -190,5 +190,6 @@
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — slette de 95 grenene på GitHub som er merget, når gruppen vil (si fra til Stian)
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — avgjøre hva som skal skje med arkiv/todo-fase-b (logg fra 3. desember og utdatert TODO-endring)
 - [ ] 2026-12-14 [sensor-live](921-2026-12-14-17-46-47-sensor-live.md) — holde live-versjonen i gang til sensuren er ferdig: Supabase-prosjektet må ikke settes på pause, og Claude-kreditten må følges med på
-- [ ] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — legge ut generate-trip på nytt (sync:edge + functions deploy generate-trip) og prøve en tur til en ekte by i live
+- [x] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — legge ut generate-trip på nytt (sync:edge + functions deploy generate-trip) og prøve en tur til en ekte by i live (lagt ut 2026-12-14, versjon 17. Prøven med en ekte by står i nytt punkt)
 - [ ] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — egen spesifikasjon for delingssiden (feil tekst om destinasjonen) og bilder som utløper etter en time
+- [ ] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — prøve en tur til en ekte by i live etter ny generate-trip (versjon 17)
