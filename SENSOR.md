@@ -6,12 +6,29 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 
 **Det viktigste å vite før du starter:**
 
-- Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
-- **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. I live-modus lager Claude utkastet. Det ekte kallet ble prøvd 3. desember 2026 (Bergen, gyldig utkast på første forsøk).
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging for arrangører, utkast fra Claude, redigering av utkastet, publisering med turkode og å bli med med turkode. Appen er lagt ut på Vercel i live-modus, med robotsjekk (Cloudflare Turnstile) på innloggingen. Vil du også prøve live-modus, åpner du adressen gruppen oppgir og logger inn med din egen e-postadresse. Du trenger ingen invitasjon, kontoen lages første gang. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Hele flyten er også prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Se del 4.
-- I demomodus lagres alt du gjør, bare i nettleseren din.
+- **Vi anbefaler at du prøver appen live:** <https://g128-johansen-rena.vercel.app>. Der lager Claude utkastet, deltakerne blir med fra mobilen, og postene låses opp med ekte GPS. Du logger inn med din egen e-postadresse, uten invitasjon. Se [Prøv appen live](#prøv-appen-live-anbefalt) rett under.
+- **Demomodus er reserven**, og den kjører lokalt **uten nøkler, kontoer eller betalte tjenester** (del 1 og 2). Der er KI-en simulert (en mock): den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Bruk demomodus hvis live-adressen ikke svarer, eller hvis du vil prøve alt på én PC uten e-post og GPS. I demomodus lagres alt bare i nettleseren din.
+- Hele flyten er prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Se del 4.
 
-## 1. Start appen
+## Prøv appen live (anbefalt)
+
+Du trenger en PC og en mobiltelefon. PC-en er arrangøren, og mobilen er deltakeren. Det tar omtrent et kvarter.
+
+| # | Hvor | Gjør dette | Forventet resultat |
+|---|---|---|---|
+| 1 | PC | Åpne <https://g128-johansen-rena.vercel.app> og trykk **Lag en tur**. Skriv e-postadressen din, løs robotsjekken og trykk **Send lenke**. Åpne lenken i e-posten i samme nettleser. | Du er logget inn og ser **Mine turer**. Kontoen lages første gang. |
+| 2 | PC | Trykk **Ny tur**. Velg **byen du er i** som destinasjon, så postene havner i nærheten. Fyll inn datoer fra i dag, antall deltakere, lag og poster, og skriv noen setninger om turen. Trykk **Lag utkast**. | Claude lager utkastet. Det tar omtrent ett minutt, og så åpnes **Utkast**. |
+| 3 | PC | Se gjennom fanene i **Utkast**. Under **Poster**: skriv en instruksjon, for eksempel `Gjør oppgaven lettere`, og trykk **Nytt forslag**. Fjern avkrysningen **Krever at laget er på stedet** på én post, så du kan løse den uten å gå dit. | Forslaget vises med endrede felt merket **Endret**. **Bruk** endrer bare den posten. |
+| 4 | PC | Trykk **Publiser** og bekreft. | Delingssiden viser turkode, lenke og QR-kode. |
+| 5 | Mobil | Skann QR-koden. Skriv navnet ditt, løs robotsjekken, kryss av for samtykket og trykk **Bli med på turen**. | Du ser **I dag** og er på et lag. **Kart** sier at rebusen ikke er åpnet ennå. |
+| 6 | PC | Åpne turen, gå til **Admin** og trykk **Vis destinasjon**. | Hos deltakeren vises destinasjonen og postene innen noen sekunder, uten ny lasting. |
+| 7 | Mobil | Åpne **Kart** og godta posisjonsdeling. Åpne posten uten stedskrav (eller gå til en annen post), trykk **Send bilde** og send et bilde med et kort notat. | Posten venter på godkjenning. En post med stedskrav forblir låst til du er innenfor radiusen. |
+| 8 | PC | **Admin → Innsendinger**: trykk **Godkjenn** og vent fem sekunder. | Hos deltakeren får laget poengene på **Ledertavle** innen 5 sekunder. |
+| 9 | PC | **Admin → Program**: endre tittelen på en programpost og trykk **Lagre endringer**. | Deltakeren får et banner og ser punktet merket **Endret**. |
+
+**Kjent for live:** Hver konto kan lage høyst 10 utkast og be om 30 forslag fra KI. KI-kallene betales av gruppens forhåndsbetalte kreditt hos Anthropic. Feiler genereringen flere ganger på rad, kan kreditten være brukt opp. Bruk da demomodus, og si gjerne fra til gruppen. Gruppens egen, lengre protokoll for live står i [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md).
+
+## 1. Start appen lokalt i demomodus (reserve)
 
 Du trenger [Node.js](https://nodejs.org) 22.12 eller nyere.
 
@@ -28,7 +45,7 @@ Appen er laget for mobil. På PC kan du slå på mobilvisning i nettleserens utv
 
 På en ekte telefon: kjør `npm run dev -- --host`, og åpne adressen Vite viser under «Network» på en telefon i samme Wi-Fi. Demodataene lagres i nettleseren på hver enhet, så telefonen og PC-en deler ikke tur. Posisjonen fra GPS virker bare over https, så bruk posisjonssimulatoren.
 
-## 2. Testprotokoll (omtrent hele kjerneflyten)
+## 2. Testprotokoll i demomodus (omtrent hele kjerneflyten)
 
 Du bruker **to faner i samme nettleservindu**: fane A er arrangøren, og fane B er deltakeren. Rollen huskes per fane, mens turen deles mellom fanene.
 

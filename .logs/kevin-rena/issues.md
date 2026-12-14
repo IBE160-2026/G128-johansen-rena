@@ -189,3 +189,4 @@
 - [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — avgjøre om Epic 7 settes til done med 7.1 droppet (løst 2026-12-14, Epic 7 er done)
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — slette de 95 grenene på GitHub som er merget, når gruppen vil (si fra til Stian)
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — avgjøre hva som skal skje med arkiv/todo-fase-b (logg fra 3. desember og utdatert TODO-endring)
+- [ ] 2026-12-14 [sensor-live](921-2026-12-14-17-46-47-sensor-live.md) — holde live-versjonen i gang til sensuren er ferdig: Supabase-prosjektet må ikke settes på pause, og Claude-kreditten må følges med på

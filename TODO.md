@@ -110,7 +110,8 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [x] Ren klon fra GitHub 14. desember (`3381984`): `npm test` 1097/1097, bygget OK, `npm run test:e2e` 84/84
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
 - [x] Epic 7 er `done` (14. desember). 7.1 står i backlog, som 6.2 og 6.3 i Epic 6
-- [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
+- [ ] Holde live-versjonen i gang til **sensuren** er ferdig, ikke bare til eksamen, siden SENSOR.md anbefaler sensor å prøve den: Supabase-prosjektet må ikke settes på pause, og Claude-kreditten må ikke gå tom. Følg med på Usage i Anthropic Console
+- [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, først etter sensuren
 
 ### CAPTCHA (Stian, gjort)
 

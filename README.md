@@ -4,7 +4,7 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
 
-> **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
+> **Sensor:** Start i [SENSOR.md](SENSOR.md). Vi anbefaler å prøve appen live på <https://g128-johansen-rena.vercel.app>. SENSOR.md har en kort veiledning for live, hvordan appen kjøres lokalt uten nøkler i demomodus som reserve, testprotokollene, og hvor grunnlaget for vurderingen ligger.
 
 ## Status (14. desember 2026)
 
