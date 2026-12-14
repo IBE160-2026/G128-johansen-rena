@@ -169,3 +169,11 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .draft-add{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.draft-add .button{min-height:var(--tap-min)}.draft-add .muted{margin:0;font-size:13px}
 /* Funn 6 fra Oslo-testen: bildebeviset under Laget. Teksten står under bildet, så raden får plass ved siden av statusen også på 320 px. Bildet er dekorativt (knappen har aria-label). */
 .team-proof{margin-top:8px;max-width:100%;flex-direction:column;align-items:flex-start;gap:6px;cursor:zoom-in}.team-proof img{width:130px;max-width:100%;height:auto;aspect-ratio:13/10}
+/* Story 6.1: nytt KI-forslag for én post. Forslaget står under posten på mobil og ved siden av fra 1024 px. Endrede felt har merket «Endret» (tekst, ikke bare farge). */
+.draft-list li.draft-post{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.draft-post-current{display:flex;flex-direction:column;gap:10px;min-width:0}
+.draft-regenerate{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--stroke);padding-top:10px}
+.draft-suggestion{display:flex;flex-direction:column;gap:10px;min-width:0;border:2px solid var(--copper);border-radius:12px;background:var(--surface-muted);padding:14px}.draft-suggestion .h3{margin:0;font-size:20px}
+.suggestion-fields{margin:0;display:flex;flex-direction:column;gap:8px}.suggestion-row dt{font-size:12px;font-weight:800;color:var(--muted)}.suggestion-row dd{margin:2px 0 0;overflow-wrap:anywhere}
+.suggestion-moved{margin:0;font-weight:800}
+.draft-orphan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.draft-orphan p{margin:0}.draft-orphan .button{min-height:var(--tap-min)}
+@media (min-width:1024px){.draft-list li.draft-post.has-suggestion{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

@@ -245,3 +245,9 @@
 - source_spec: `implementation-artifacts/spec-oslo-funn-bilder-under-laget.md`
   summary: Signerte bilde-URL-er varer i en time (`createSignedUrls(paths, 3600)`), så en side som står åpen lenge, kan vise ødelagte bilder (Laget, Rebus, Galleriet og Admin), uten melding om at bildet ikke kan lastes.
   evidence: Ikke verifisert. Gjelder alle sidene fra før funn 6. Avgjøres ved å la en side stå åpen i over en time i live og se om en ny henting (fokus, sanntid) signerer på nytt før bildet trengs. `onError` med teksten for manglende bilde ville vært en enkel reserve.
+- source_spec: `implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md`
+  summary: Feilmeldingen i postkortet etter et mislykket forslag (for eksempel «Du har brukt alle forslagene dine.») vises ikke i noen test i nettleseren.
+  evidence: Demo-forslaget lykkes alltid for ekte poster, og det finnes ingen krok for å få det til å feile (som `?mock=feil` for generering). Tekstene og kodene er enhetstestet (aiRegenerate, liveApi). Krever en ny feilkrok i demo.
+- source_spec: `implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md`
+  summary: Et forslag som lages, kan ikke avbrytes («Avbryt»), og klienten har ingen egen tidsgrense.
+  evidence: «Behold gammel» vises først når forslaget har kommet. To Claude-forsøk kan ta rundt 90 sekunder, og kortet viser «Lager et forslag …» så lenge. Edge Function-en har en egen tidsgrense, så forespørselen ender til slutt med en feil. En «Avbryt»-knapp er et nytt grensesnittvalg.

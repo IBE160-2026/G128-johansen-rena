@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applyPatches, draftChanges, heldById, trackUnconfirmed } from '../src/lib/draftSync.js'
-import { addCheckpoint, addProgramItem, draftErrors, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, applyPostSuggestion, draftErrors, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
 
 const base = () => ({
   trip: { id: 'trip-1', slug: 'tur-abc123', name: 'Tur til Bergen', description: 'Fin tur', announcement: '', start_date: '2027-06-01', end_date: '2027-06-01', area: { center: { lat: 60.39, lng: 5.32 }, radius_m: 2000 } },
@@ -264,4 +264,12 @@ test('trackUnconfirmed: insert som ikke ble lagret legges til, lagret insert ell
   // bare oppdateringer: samme Map
   assert.equal(trackUnconfirmed(failed, [update], []), failed)
   assert.equal(trackUnconfirmed(failed, [update], [update]), failed)
+})
+
+test('«Bruk» på et KI-forslag (Story 6.1) gir bare én patch, på den ene posten', () => {
+  const b = base()
+  const post = { id: 'annen', title: 'Fløyen på toppen', description: 'Ta et lagbilde ved utsikten', points: 120, radius_m: 80, requires_location: true, latitude: 60.3925, longitude: 5.3215, status: 'deactivated', position: 9 }
+  const result = applyPostSuggestion(b, 'c1', post, structuredClone(b.checkpoints[0]))
+  assert.equal(result.ok, true)
+  assert.deepEqual(draftChanges(b, result.draft), { patches: [{ table: 'checkpoints', id: 'c1', patch: { title: 'Fløyen på toppen', description: 'Ta et lagbilde ved utsikten', points: 120, radius_m: 80, latitude: 60.3925, longitude: 5.3215 } }], held: [] })
 })

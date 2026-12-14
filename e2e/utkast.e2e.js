@@ -123,6 +123,81 @@ describe('legge til og fjerne i utkastet (390 px)', () => {
     await page.screenshot('utkast-legg-til-fjern')
   })
 
+  // Story 6.1: nytt KI-forslag for én post (demo: mock-agenten med faste forslag, uten nøkler)
+  step('nytt forslag for én post: «Behold gammel» endrer ingenting, neste klikk gir et annet forslag, og «Bruk» endrer bare den posten', async () => {
+    await openTab('Poster')
+    const id = await page.run(() => document.querySelector('[role=tabpanel] .draft-card input[id$="-title"]').id.replace(/-title$/, ''))
+    const card = (i) => page.run((x) => { const input = document.getElementById(`${x}-instruction`); return { disabled: [...input.closest('.draft-card').querySelectorAll('button')].find((b) => b.textContent === 'Nytt forslag').disabled, error: document.getElementById(`${x}-instruction-error`)?.textContent ?? '' } }, i)
+    const suggestion = () => page.run((x) => { const box = document.getElementById(`${x}-instruction`).closest('.draft-card').querySelector('.draft-suggestion'); return box ? box.innerText : null }, id)
+    const ask = async () => {
+      await page.tap('button', 'Nytt forslag', { within: '.draft-card', withinText: (await stored()).checkpoints.find((cp) => cp.id === id).title })
+      await page.waitFor((x) => document.getElementById(`${x}-instruction`).closest('.draft-card').querySelector('.draft-suggestion'), [id], { message: 'forslaget' })
+    }
+    const before = await stored()
+
+    await page.fill(`[id="${id}-instruction"]`, 'ab')
+    assert.deepEqual(await card(id), { disabled: true, error: 'Skriv minst 3 tegn.' })
+    await page.fill(`[id="${id}-instruction"]`, 'x'.repeat(301))
+    assert.equal((await card(id)).disabled, true)
+    assert.match((await card(id)).error, /maks 300 tegn/)
+    await page.fill(`[id="${id}-instruction"]`, 'Gjør posten vanskeligere')
+    assert.deepEqual(await card(id), { disabled: false, error: '' })
+
+    await ask()
+    const first = await suggestion()
+    assert.match(first, /Forslag fra KI-en/)
+    assert.match(first, /Endret/)
+    assert.equal(await page.count('[role=tabpanel] .draft-suggestion button'), 2)
+    const { overflow } = await page.layout()
+    assert.ok(overflow <= 1, `siden ruller sidelengs (${overflow} px)`)
+    await page.screenshot('utkast-nytt-forslag')
+    await page.tap('.draft-suggestion button', 'Behold gammel')
+    await page.waitFor(() => !document.querySelector('.draft-suggestion'), [])
+    assert.deepEqual(await stored(), before)
+    assert.equal(await focusedId(), `${id}-instruction`)
+
+    await ask()
+    const second = await suggestion()
+    assert.notEqual(second, first, 'neste klikk gir et annet forslag')
+    await page.tap('.draft-suggestion button', 'Bruk')
+    await page.waitFor(() => !document.querySelector('.draft-suggestion'), [])
+    const after = await stored()
+    const changed = after.checkpoints.find((cp) => cp.id === id)
+    const old = before.checkpoints.find((cp) => cp.id === id)
+    assert.notDeepEqual(changed, old)
+    assert.deepEqual([changed.id, changed.status, changed.position], [old.id, old.status, old.position])
+    assert.deepEqual(after.checkpoints.filter((cp) => cp.id !== id), before.checkpoints.filter((cp) => cp.id !== id))
+    assert.deepEqual({ ...after, checkpoints: null }, { ...before, checkpoints: null })
+  })
+
+  step('forslaget kan ikke brukes når posten er endret imens', async () => {
+    const id = await page.run(() => document.querySelector('[role=tabpanel] .draft-card input[id$="-title"]').id.replace(/-title$/, ''))
+    await page.fill(`[id="${id}-instruction"]`, 'Gjør posten lettere')
+    await page.tap('button', 'Nytt forslag', { within: '.draft-card', withinText: (await stored()).checkpoints.find((cp) => cp.id === id).title })
+    await page.waitFor(() => document.querySelector('.draft-suggestion'), [], { message: 'forslaget' })
+    await page.waitForText('Forslaget er klart.')
+    await page.fill(`[id="${id}-title"]`, 'Endret for hånd')
+    await page.waitForText('Posten er endret siden du ba om forslaget. Be om et nytt.')
+    assert.equal(await page.run(() => [...document.querySelectorAll('.draft-suggestion button')].find((b) => b.textContent === 'Bruk').disabled), true)
+    await page.tap('.draft-suggestion button', 'Behold gammel')
+    await page.waitFor(() => !document.querySelector('.draft-suggestion'), [])
+    assert.equal((await stored()).checkpoints.find((cp) => cp.id === id).title, 'Endret for hånd')
+  })
+
+  step('forslaget til en post som fjernes, kan ikke brukes og kan lukkes', async () => {
+    const post = (await stored()).checkpoints.at(-1)
+    await page.fill(`[id="${post.id}-instruction"]`, 'Flytt posten litt')
+    await page.tap('button', 'Nytt forslag', { within: '.draft-card', withinText: post.title })
+    await page.waitFor((x) => document.getElementById(`${x}-instruction`)?.closest('.draft-card').querySelector('.draft-suggestion'), [post.id], { message: 'forslaget' })
+    page.acceptDialogs = true
+    await page.tap(`button[aria-label="Fjern posten «${post.title}»"]`, 'Fjern')
+    await page.waitFor(() => document.querySelector('.draft-orphan'), [], { message: 'meldingen om slettet post' })
+    assert.match(await page.run(() => document.querySelector('.draft-orphan').innerText), /Posten finnes ikke lenger\./)
+    assert.ok(!(await stored()).checkpoints.some((cp) => cp.id === post.id))
+    await page.tap('.draft-orphan button', 'Lukk')
+    await page.waitFor(() => !document.querySelector('.draft-orphan'), [], { message: 'at meldingen lukkes' })
+  })
+
   step('med 100 poster er «Legg til post» deaktivert, med en forklaring', async () => {
     await page.run(() => {
       const stored = JSON.parse(localStorage.getItem('tripbuilder-draft-v1'))

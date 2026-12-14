@@ -59,7 +59,7 @@ Du bruker **to faner i samme nettleservindu**: fane A er arrangøren, og fane B 
 
 **Raskere vei:** Vil du bare prøve deltakersiden, velger du **Deltaker** på startsiden. Da kommer du rett inn i den ferdige prøveturen.
 
-**Flere ting å prøve:** Avvis en innsending med begrunnelse (laget kan sende på nytt). Deaktiver en post under **Rebusposter** (laget beholder poengene). Flytt en deltaker til et annet lag under **Lag**. Se feiltilstanden ved generering ved å legge `?mock=feil` bak adressen på **Ny tur**.
+**Flere ting å prøve:** I **Utkast** under **Poster**: skriv en instruksjon som `Gjør posten vanskeligere` og trykk **Nytt forslag** (Story 6.1). Forslaget vises med endrede felt merket **Endret**, og **Bruk** endrer bare den posten, mens **Behold gammel** ikke endrer noe. Neste klikk gir et annet forslag. Avvis en innsending med begrunnelse (laget kan sende på nytt). Deaktiver en post under **Rebusposter** (laget beholder poengene). Flytt en deltaker til et annet lag under **Lag**. Se feiltilstanden ved generering ved å legge `?mock=feil` bak adressen på **Ny tur**.
 
 ## 3. Kjør testene
 
@@ -95,7 +95,7 @@ Det finnes også `npm run test:live`, som tester tilgangsregler og lagring mot S
 | Grense på 10 KI-utkast per bruker (live) | Laget, kjørt i Supabase og testet med live-testene 3. desember |
 | Publisering med turkode i live-modus (Story 2.7, live) | Laget for live-modus. En publisert tur kan ikke avpubliseres eller slettes |
 | Bli med med turkode og navn (Story 3.1) | Bygget: koden skrives om til store bokstaver, feil vises på norsk, og en ny deltaker havner på laget med færrest medlemmer. Testet med fakeklient, på en lokal Postgres (`scripts/test-migrasjoner.mjs`) og med live-testen `join.live.js` mot Supabase 3. desember. Ikke prøvd for hånd i live. `done`. Feil kode og en tur som ikke er publisert gir samme melding, etter beslutning 3. desember |
-| Nytt forslag fra KI for deler av turen (Epic 6) | Ikke laget |
+| Nytt forslag fra KI for én post i Utkast (Story 6.1) | Ferdig i demo (mock-KI med faste forslag, prøv det i fanen Poster i Utkast). For live er Edge Function `regenerate-part` og en egen grense på 30 forslag per bruker skrevet og testet med enhetstester og en lokal Postgres, men migrasjonen er ikke kjørt og funksjonen er ikke lagt ut ennå. Forslag for dager, programposter og publiserte turer (6.2 og 6.3) er utsatt |
 | Ytelse og tilgjengelighet (Story 7.2, delvis) | Målt med Lighthouse 3. desember: LCP på I dag 1,7 s (kravet er under 3 s), tilgjengelighet 1,0 på alle sider (Kart etter retting). Bare tastatur og mikroteksten er testet automatisk. Ikke prøvd med skjermleser. Se [docs/maalinger/](docs/maalinger/ytelse-og-tilgjengelighet-2026-12-03.md) |
 | Samlet sluttkontroll, måling av de andre suksesskriteriene og deploy (Epic 7) | Ikke gjort. Nettlesertestene er et grunnlag for 7.1 |
 

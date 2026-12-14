@@ -1,4 +1,4 @@
-// Kopierer de rene filene som Edge Functions (generate-trip og purge-media) bruker, til supabase/functions/_shared/ (Story 2.4, AD-1).
+// Kopierer de rene filene som Edge Functions (generate-trip, regenerate-part og purge-media) bruker, til supabase/functions/_shared/ (Story 2.4, AD-1).
 // Supabase CLI tar bare med filer under supabase/functions/ ved utlegging. Kjør `npm run sync:edge` etter endringer
 // i filene under; tests/edgeShared.test.js feiler hvis kopiene ikke er like originalene.
 import { copyFileSync, mkdirSync } from 'node:fs'
@@ -10,6 +10,9 @@ export const EDGE_SHARED = [
   ['src/lib/geo.js', 'geo.js'],
   ['src/lib/mockAgent.js', 'mockAgent.js'],
   ['src/seed/demo-trip.json', 'demo-trip.json'],
+  // regenerate-part (Story 6.1): forslag til én post og kontrollen for bare den posten
+  ['src/lib/aiRegenerate.js', 'aiRegenerate.js'],
+  ['src/lib/draftEdit.js', 'draftEdit.js'],
   // purge-media (personvern for bilder): mediaRetention.js og det den importerer
   ['src/lib/purgeMedia.js', 'purgeMedia.js'],
   ['src/lib/mediaRetention.js', 'mediaRetention.js'],

@@ -2,7 +2,7 @@
 // lagplassering (Story 3.1), publikasjonen for sanntid, og innsendinger, godkjenning, poeng, lag og bilder (samme
 // scenario som tests/live/submissions.live.js, men uten lagrings-API-et, filtyper og sanntid), og den dokumenterte SQL-en
 // for å slette en publisert tur (docs/sql/slett-publisert-tur.sql). Til slutt unike navn per tur og fjerning av deltakere
-// (samme rader som tests/live/members.live.js). Supabase-objektene migrasjonene bruker (auth, storage,
+// (samme rader som tests/live/members.live.js), og grensene for KI: 10 utkast og 30 forslag til poster (Story 6.1). Supabase-objektene migrasjonene bruker (auth, storage,
 // rollene) er enkle stubber, så testen erstatter ikke `npm run test:live`. Den viser at migrasjonene går gjennom på en
 // ren database (AD-8) og at SQL-en gjør det den skal, før noe kjøres mot Supabase.
 //
@@ -336,3 +336,23 @@ await joinOslo(liv, 'Liv Berg')
 const back = await memberOf(liv)
 assert.notEqual(back.id, livRow.id)
 assert.equal(back.team_id, fewestNow); ok('den fjernede blir med igjen med samme navn og kode, på laget med færrest')
+
+// Grensene for KI (202612030001 og 202612090002, Story 6.1): 10 utkast og 30 forslag til poster, som teller hver for seg
+for (let i = 30; i <= 32; i++) await db.exec(`insert into auth.users values ('${uid(i)}')`)
+const [kiA, kiB, kiAnon] = [30, 31, 32].map(uid)
+const claim = async (user, kind) => (await as(user, kind === undefined ? `select public.claim_ai_generation() as ok` : `select public.claim_ai_generation($1) as ok`, kind === undefined ? [] : [kind]))[0].ok
+const claims = async (user, kind, n) => { const out = []; for (let i = 0; i < n; i++) out.push(await claim(user, kind)); return out }
+assert.deepEqual(await claims(kiA, undefined, 11), [...Array(10).fill(true), false]); ok('kallet uten argument gir fortsatt 10 utkast, så nei')
+assert.deepEqual(await claims(kiA, 'post', 31), [...Array(30).fill(true), false]); ok('forslag til poster har 30 plasser, også når utkastene er brukt opp')
+assert.equal(await claim(kiA, 'draft'), false); ok('utkastene er fortsatt brukt opp etter forslagene')
+assert.deepEqual(await claims(kiB, 'post', 31), [...Array(30).fill(true), false])
+assert.deepEqual(await claims(kiB, 'draft', 10), Array(10).fill(true)); ok('30 brukte forslag stopper ikke nye utkast (eget tak på 10)')
+for (const kind of ['annet', '', 'DRAFT']) assert.equal(await claim(kiB, kind), false, kind)
+assert.equal((await db.query(`select count(*)::int as n from private.ai_generations where user_id = $1`, [kiB])).rows[0].n, 40); ok('ukjent type gir nei og tar ingen plass')
+await assert.rejects(db.query(`insert into private.ai_generations (user_id, kind) values ($1, 'annet')`, [kiB]), /check/i); ok('kolonnen kind godtar bare draft og post')
+await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify({ sub: kiAnon, is_anonymous: true })}', false); set role authenticated;`)
+try { assert.equal((await db.query(`select public.claim_ai_generation('post') as ok`)).rows[0].ok, false) } finally { await db.exec('reset role') }
+ok('anonym bruker får ingen plass')
+await assert.rejects((async () => { await db.exec(`set role anon`); try { await db.query(`select public.claim_ai_generation('post')`) } finally { await db.exec('reset role') } })(), /permission denied/); ok('rollen anon kan ikke kalle claim_ai_generation')
+const claimDefs = (await db.query(`select pg_get_function_identity_arguments(oid) as args, prosecdef from pg_proc where proname = 'claim_ai_generation'`)).rows
+assert.deepEqual(claimDefs, [{ args: 'p_kind text', prosecdef: true }]); ok('bare én claim_ai_generation (med p_kind), så kallet uten argument ikke er tvetydig')

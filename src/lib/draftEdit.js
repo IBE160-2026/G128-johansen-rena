@@ -1,4 +1,4 @@
-import { validateTrip, MAX_POSTS, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
+import { draftTextIssues, validateTrip, MAX_POSTS, THEME_ACCENTS, THEME_ICONS, TEXT_LIMITS } from './validate.js'
 
 /**
  * Ren redigering av utkastet (Story 2.5, AD-1). Ingen sideeffekter, ingen avhengigheter utenom validate.js.
@@ -137,4 +137,63 @@ export function draftErrors(draft) {
     } else out.general.push({ path, message })
   }
   return out
+}
+
+/** Feltene i et KI-forslag til én post (Story 6.1, AD-12). `id`, `status` og `position` tas alltid fra den gjeldende posten. */
+export const POST_FIELDS = ['title', 'description', 'points', 'radius_m', 'requires_location', 'latitude', 'longitude']
+
+/** Bare forslagets felt. Andre felt (også `id`, `status` og `position`) tas ikke med. */
+export function pickPostFields(post) {
+  if (!isObject(post)) return {}
+  return Object.fromEntries(POST_FIELDS.filter((field) => Object.hasOwn(post, field)).map((field) => [field, post[field]]))
+}
+
+/** Utkastet med posten på plass `index` byttet ut med forslaget. `id`, `status` og `position` beholdes. */
+function withPost(draft, index, post) {
+  const current = draft.checkpoints[index]
+  const merged = { ...current, ...pickPostFields(post), id: current.id, status: current.status, position: current.position }
+  return { ...draft, checkpoints: draft.checkpoints.map((el, i) => (i === index ? merged : el)) }
+}
+
+/**
+ * Kontrollen av et forslag for bare posten på plass `index` (Story 6.1, AD-3): feil fra `validateTrip` og
+ * `draftTextIssues` med stien `checkpoints[index]` eller `checkpoints[index].felt`. Feil andre steder i utkastet teller
+ * ikke. I tillegg kreves en beskrivelse (description) og en radius i hele meter, som databasen krever (draftSync.js), så et
+ * forslag som tas i bruk, også kan lagres. Brukes av klienten før «Bruk» og av regenerate-part før svaret.
+ * @returns {Array<{ path: string, message: string }>}
+ */
+export function postSuggestionIssues(draft, index, post) {
+  if (!isObject(draft) || !Array.isArray(draft.checkpoints) || !isObject(draft.checkpoints[index])) return [{ path: `checkpoints[${index}]`, message: 'Posten finnes ikke.' }]
+  const next = withPost(draft, index, post)
+  const at = `checkpoints[${index}]`
+  const own = (issue) => issue.path === at || issue.path.startsWith(`${at}.`)
+  const checked = validateTrip(next)
+  const issues = [...(checked.ok ? [] : checked.issues), ...draftTextIssues(next)].filter(own)
+  const merged = next.checkpoints[index]
+  if (typeof merged.description !== 'string' || !merged.description.trim()) issues.push({ path: `${at}.description`, message: 'Posten må ha en beskrivelse.' })
+  if (isNum(merged.radius_m) && merged.radius_m > 0 && !Number.isInteger(merged.radius_m)) issues.push({ path: `${at}.radius_m`, message: 'Radius må være et helt antall meter.' })
+  return issues
+}
+
+/** Har posten fått andre verdier i forslagets felt enn i kopien `base`? */
+export function postChanged(post, base) {
+  return POST_FIELDS.some((field) => !Object.is(post?.[field], base?.[field]))
+}
+
+/**
+ * Tar et KI-forslag i bruk for posten med gitt id (Story 6.1, «Bruk»). Ren. `base` er kopien av posten fra da
+ * forslaget ble bedt om. Gir `{ ok: true, draft }` med bare den posten byttet ut, eller `{ ok: false, code, draft }`
+ * med det samme utkastet: `GONE` når posten er slettet, `CHANGED` når den er endret siden (sammenlignet med `base`),
+ * og `INVALID` (med `issues`) når forslaget ikke består kontrollen for denne posten (`postSuggestionIssues`).
+ * Så `update((d) => applyPostSuggestion(d, id, post, base).draft)` endrer ingenting når forslaget ikke kan brukes.
+ */
+export function applyPostSuggestion(draft, id, post, base) {
+  const list = isObject(draft) && Array.isArray(draft.checkpoints) ? draft.checkpoints : null
+  const index = list ? list.findIndex((el) => isObject(el) && el.id === id) : -1
+  if (index < 0) return { ok: false, code: 'GONE', draft }
+  if (postChanged(list[index], base)) return { ok: false, code: 'CHANGED', draft }
+  if (!isObject(post)) return { ok: false, code: 'INVALID', issues: [{ path: `checkpoints[${index}]`, message: 'Forslaget har feil format.' }], draft }
+  const issues = postSuggestionIssues(draft, index, post)
+  if (issues.length) return { ok: false, code: 'INVALID', issues, draft }
+  return { ok: true, draft: withPost(draft, index, post) }
 }

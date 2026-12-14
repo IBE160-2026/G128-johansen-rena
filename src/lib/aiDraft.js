@@ -9,17 +9,23 @@ import { THEME_ACCENTS, THEME_ICONS, MAX_POINTS, MAX_TEAMS, TEXT_LIMITS, draftTe
 /** Feilkoder som `callModel` kan kaste videre med `aiError(code)`. Andre feil blir AI_FAILED. */
 export const AI_ERROR_CODES = ['AI_REFUSED', 'AI_FAILED', 'AI_NOT_CONFIGURED']
 
-/** Så mange utkast kan hver bruker be om foreløpig (live). Samme tall som i migrasjonen 202612030001. */
+/** Så mange utkast kan hver bruker be om foreløpig (live). Samme tall som i migrasjonen 202612090002. */
 export const MAX_AI_DRAFTS_PER_USER = 10
+
+/** Så mange KI-forslag til én post kan hver bruker be om (Story 6.1), i tillegg til utkastene. Samme tall som i migrasjonen 202612090002. */
+export const MAX_AI_POST_SUGGESTIONS = 30
 
 /**
  * Tar en plass i brukerens grense før KI-en kalles. `client` er en supabase-klient med brukerens egen innlogging.
+ * `kind` er `'draft'` (utkast, generate-trip) eller `'post'` (forslag til én post, regenerate-part). Hver har sin egen
+ * grense. `p_kind` sendes bare når den ikke er `'draft'`, så kallet fra generate-trip er det samme som før.
  * Kan grensen ikke sjekkes, sies det nei, så en feil i oppsettet aldri gir ubegrenset bruk.
+ * @param {'draft' | 'post'} [kind]
  * @returns {Promise<{ ok: true } | { ok: false, code: 'LIMIT_REACHED' | 'AI_FAILED', error?: unknown }>}
  */
-export async function claimGeneration(client) {
+export async function claimGeneration(client, kind = 'draft') {
   try {
-    const { data, error } = await client.rpc('claim_ai_generation')
+    const { data, error } = kind === 'draft' ? await client.rpc('claim_ai_generation') : await client.rpc('claim_ai_generation', { p_kind: kind })
     if (error) return { ok: false, code: 'AI_FAILED', error }
     return data === true ? { ok: true } : { ok: false, code: 'LIMIT_REACHED' }
   } catch (error) {
