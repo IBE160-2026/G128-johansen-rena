@@ -364,13 +364,13 @@ test('loadShareWith: feil fra databasen gir LOAD_FAILED', async (t) => {
   assert.deepEqual(await loadShareWith(shareClient({}, async () => ({ data: null, error: { message: 'annet' } })), 'tur-abc'), failed)
 })
 
-test('sendMagicLinkWith lager ingen nye brukere og sender tilbake til riktig adresse (Story 7.4)', async () => {
+test('sendMagicLinkWith lar en ny adresse få konto og sender tilbake til riktig adresse (åpen registrering)', async () => {
   const calls = []
   const client = { auth: { signInWithOtp: async (args) => { calls.push(args); return { error: null } } } }
   await sendMagicLinkWith(client, '  kari@eksempel.no ', 'https://tur.vercel.app/mine-turer')
   assert.equal(calls.length, 1)
   assert.equal(calls[0].email, 'kari@eksempel.no')
-  assert.equal(calls[0].options.shouldCreateUser, false)
+  assert.equal(calls[0].options.shouldCreateUser, true)
   assert.equal(calls[0].options.emailRedirectTo, 'https://tur.vercel.app/mine-turer')
 })
 
@@ -386,7 +386,7 @@ test('sendMagicLinkWith sender captchaToken når det finnes, og ikke ellers (CAP
   await sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer', 'tok-1')
   await sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer')
   assert.equal(calls[0].options.captchaToken, 'tok-1')
-  assert.equal(calls[0].options.shouldCreateUser, false)
+  assert.equal(calls[0].options.shouldCreateUser, true)
   assert.equal('captchaToken' in calls[1].options, false)
 })
 

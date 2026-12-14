@@ -260,3 +260,6 @@
 - source_spec: `implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md`
   summary: Epic 6 er lukket 14. desember med bare Story 6.1. Gruppen står ved valget om å utsette 6.2 og 6.3 til etter V1.
   evidence: Stian og Kevin bekreftet beslutningen fra arbeidsmøtet 2026-12-03 etter at 6.1 var prøvd for hånd. Anslaget for 6.3 var 3–5 timer av gruppens tid, og den slanke varianten (bare «Nytt forslag» på poster som finnes, på en publisert tur) omtrent halvparten. Fase B, C og E i TODO går foran.
+- source_spec: `implementation-artifacts/spec-7-4-live-oppsett-og-deploy.md`
+  summary: Åpen registrering fra 14. desember. Alle kan lage arrangørkonto i live, og hver ny adresse gir 10 utkast og 30 forslag. Taket er de 20 dollarene som står hos Anthropic.
+  evidence: Beslutning Stian 2026-12-14, fordi sensor ellers må være invitert på forhånd. Robotsjekken stopper skript, og hver adresse må åpne lenken i sin egen e-post. Den som har mange adresser, kan likevel bruke opp kreditten, og da stopper Claude for alle. Kan stenges igjen ved å slå av «Allow new users to sign up» i Supabase, uten kodeendring. Vurder å stenge etter sensuren, samtidig som Claude-nøkkelen slettes.

@@ -8,7 +8,7 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 
 - Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
 - **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. I live-modus lager Claude utkastet. Det ekte kallet ble prøvd 3. desember 2026 (Bergen, gyldig utkast på første forsøk).
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging for inviterte arrangører, utkast fra Claude, redigering av utkastet, publisering med turkode og å bli med med turkode. Appen er lagt ut på Vercel i live-modus, med robotsjekk (Cloudflare Turnstile) på innloggingen. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Hele flyten er også prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Se del 4.
+- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging for arrangører, utkast fra Claude, redigering av utkastet, publisering med turkode og å bli med med turkode. Appen er lagt ut på Vercel i live-modus, med robotsjekk (Cloudflare Turnstile) på innloggingen. Vil du også prøve live-modus, åpner du adressen gruppen oppgir og logger inn med din egen e-postadresse. Du trenger ingen invitasjon, kontoen lages første gang. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Hele flyten er også prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Se del 4.
 - I demomodus lagres alt du gjør, bare i nettleseren din.
 
 ## 1. Start appen
@@ -109,8 +109,8 @@ Fullstendig status: [sprint-status.yaml](implementation-artifacts/sprint-status.
 - Lenken og QR-koden til en publisert tur virker bare i nettleseren den ble publisert i.
 - Demolagringen har begrenset plass. Mange bilder kan fylle den.
 - Publiserte demoturer kan ikke slettes.
-- I live-modus kan hver konto be om høyst 10 utkast. Bare inviterte arrangører kan logge inn, fordi åpen registrering er slått av i Supabase, og innloggingen krever robotsjekk. Claude-nøkkelen ligger i et eget workspace hos Anthropic med 20 dollar forhåndsbetalt kreditt uten automatisk påfylling, så kostnaden kan ikke bli høyere enn det.
-- Det er ikke avklart om en anonym deltaker kan legge til en e-postadresse (`updateUser`) og dermed bli arrangør. Live-testen ga ikke svar, fordi Supabase avviser test-adresser på `example.com`. Det må prøves for hånd med en ekte adresse ([deferred-work.md](implementation-artifacts/deferred-work.md)).
+- I live-modus kan hver konto be om høyst 10 utkast. Alle kan lage en konto med e-postadressen sin, og innloggingen krever robotsjekk. Claude-nøkkelen ligger i et eget workspace hos Anthropic med 20 dollar forhåndsbetalt kreditt uten automatisk påfylling, så kostnaden kan ikke bli høyere enn det. Brukes kreditten opp, lager Claude ingen utkast før gruppen fyller på.
+- Det er ikke avklart om en anonym deltaker kan legge til en e-postadresse (`updateUser`) og dermed bli arrangør. Med åpen registrering gir det ikke mer enn en vanlig konto, så det betyr lite nå ([deferred-work.md](implementation-artifacts/deferred-work.md)).
 - I live-modus kan en publisert tur verken avpubliseres eller slettes av arrangøren. En administrator sletter den med dokumentert SQL ([docs/slette-publisert-tur.md](docs/slette-publisert-tur.md)).
 - Slettinger (en programpost, et bilde eller en fjernet deltaker) kommer ikke fram i sanntid, se README.
 - I live-modus overskriver to enheter hverandre ved samtidig redigering. Siste lagring vinner.

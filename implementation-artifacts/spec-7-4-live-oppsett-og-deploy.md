@@ -108,6 +108,8 @@ Risiko: dokumentasjonen sier ikke sikkert om «Allow new users to sign up» av o
 
 ## Spec Change Log
 
+- 2026-12-14 (Stian, etter story): Registreringen åpnes igjen. Appen sender `shouldCreateUser: true`, og «Allow new users to sign up» slås på i Supabase. Grunn: sensor kan ikke lage en tur i live uten å være invitert, og gruppen vet ikke adressen på forhånd. Kostnaden har alt et tak (robotsjekk, 10 utkast per konto, 20 dollar forhåndsbetalt). Meldingen for stengt registrering er beholdt, nå som «Registrering av nye arrangører er stengt nå. Spør gruppen som drifter appen.», slik at innstillingen kan slås av igjen uten kodeendring. Rad 12 i triageloggen (`updateUser`) betyr lite med åpen registrering.
+
 ## Review Triage Log
 
 Runde 1 (2026-12-03). Tre lag: Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
