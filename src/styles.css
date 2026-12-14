@@ -177,3 +177,9 @@ h1,h2,h3,.sidebar-brand strong{font-family:'Cormorant Garamond',Georgia,serif}h1
 .suggestion-moved{margin:0;font-weight:800}
 .draft-orphan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.draft-orphan p{margin:0}.draft-orphan .button{min-height:var(--tap-min)}
 @media (min-width:1024px){.draft-list li.draft-post.has-suggestion{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* Et bilde som ikke kan lastes (SignedImage): dempet melding der bildet skulle vært, ikke en rød feil */
+.image-error{display:flex;align-items:center;justify-content:center;margin:0;padding:12px;border:1px dashed var(--stroke);border-radius:9px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.4;text-align:center}
+.photo-card .image-error{height:100%;border:0;border-radius:0;padding-bottom:48px}
+.submission-thumbnail .image-error{width:130px;min-height:100px;flex:none}
+.checkpoint-proof-button .image-error{min-height:115px}
+.photo-modal .image-error{min-height:160px;min-width:220px}

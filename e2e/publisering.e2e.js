@@ -125,6 +125,8 @@ describe('publisering av en tur (Story 2.7)', () => {
     await organizer.tap('.page-heading a', 'Del turen (QR-kode)')
     await organizer.waitFor((s) => location.pathname === `/del/${s}` && document.querySelector('.share-code'), [slug], { message: 'delingssiden fra Admin' })
     assert.equal(await organizer.run(() => document.querySelector('.share-code').textContent), code)
+    await organizer.tap('.start-panel a', 'Til Admin')
+    await organizer.waitFor((s) => location.pathname === `/t/${s}/admin` && document.querySelector('.admin-tabs'), [slug], { message: 'Admin fra delingssiden' })
     await organizer.goto('/t/provetur/admin')
     await organizer.waitFor(() => document.querySelector('.admin-tabs'), [])
     assert.equal(await organizer.run(() => [...document.querySelectorAll('a')].some((a) => a.getAttribute('href')?.startsWith('/del/'))), false, 'prøveturen har lenken')

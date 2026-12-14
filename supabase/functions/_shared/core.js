@@ -219,3 +219,13 @@ export function destinationTexts(revealed) {
     ? { title: 'Destinasjonen er synlig', description: 'Deltakerne ser byen, og rebusen er åpen. Skjuler du destinasjonen igjen, stenges rebusen.', button: 'Skjul igjen' }
     : { title: 'Destinasjonen er skjult', description: 'Deltakerne ser verken byen eller rebusen. Rebusen åpner når du viser destinasjonen, og lagene kan ikke sende inn før det.', button: 'Vis destinasjon' }
 }
+
+/**
+ * Teksten på delingssiden om destinasjonen, med samme ordbruk som `destinationTexts` i Admin.
+ * Siden nås fra Admin midt i turen, så den må si hvordan det er nå.
+ */
+export function shareDestinationNote(revealed) {
+  return revealed
+    ? 'Deltakerne ser destinasjonen, og rebusen er åpen.'
+    : 'Destinasjonen og rebusen er skjult for deltakerne til du trykker «Vis destinasjon» i Admin.'
+}

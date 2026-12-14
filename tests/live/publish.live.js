@@ -112,7 +112,7 @@ describe('publisering i live', { skip }, () => {
 
   test('delingssiden gir koden til arrangøren, ikke til andre', async (t) => {
     t.mock.method(console, 'warn', () => {})
-    assert.deepEqual(await loadShareWith(organizerA, trip.slug), { ok: true, data: { trip: { id: trip.id, slug: trip.slug, name: trip.name }, code } })
+    assert.deepEqual(await loadShareWith(organizerA, trip.slug), { ok: true, data: { trip: { id: trip.id, slug: trip.slug, name: trip.name, destination_revealed: false }, code } })
     assert.deepEqual(await loadShareWith(organizerB, trip.slug), { ok: false, error: { code: 'NOT_FOUND' } })
     const direct = await organizerB.rpc('get_join_code', { p_trip: trip.id })
     assert.ok(direct.error, 'get_join_code skal avvise en annen arrangør')

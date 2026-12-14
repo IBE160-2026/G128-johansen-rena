@@ -272,3 +272,12 @@
 - source_spec: `implementation-artifacts/spec-turnavn-skjuler-destinasjon.md`
   summary: Etter publisering, før «Vis destinasjon», kan arrangøren skrive destinasjonen i turnavnet, beskrivelsen, velkomstbeskjeden eller programmet i Admin uten varsel.
   evidence: Review 2026-12-14 (Blind Hunter). Varselet finnes bare i Utkast (`destinationLeakWarnings` i `DraftEditor.jsx`). Admin-fanene (`OverviewTab.jsx`, `ProgramTab.jsx`) bruker det ikke. Kan rettes ved å vise samme varsel der når `destination_revealed === false`.
+- source_spec: `implementation-artifacts/spec-delingsside-og-bilder-som-utloper.md`
+  summary: Løst 14. desember 2026. Oppføringene om delingssiden i live (alltid «skjult», ingen lenke til Admin) og om signerte bilde-URL-er som utløper (ødelagte bilder uten melding) er rettet av denne spesifikasjonen. De gamle oppføringene står urørt.
+  evidence: Delingssiden henter `destination_revealed` og bruker `shareDestinationNote`, og har «Til Admin». Bildene vises med `SignedImage`, som gir «Bildet kunne ikke lastes.» og henter turen på nytt når den sist ble hentet for minst 50 minutter siden (`createMediaRefreshGate` i `media.js`, én henting om gangen). Levetiden på 3600 sekunder er uendret. Fornyelsen etter en time er ikke prøvd i live. Bare porten er enhetstestet. Koblingen i `TripContext.jsx` (`signed` etter `refresh`, `refreshExpiredMedia` fra `SignedImage`) er ikke prøvd i noen test, og nettlesertestene kjører i demo, der `refreshExpiredMedia` ikke gjør noe.
+- source_spec: `implementation-artifacts/spec-delingsside-og-bilder-som-utloper.md`
+  summary: Koblingen som fornyer bildeadressene i live (`signed` etter `refresh`, og `refreshExpiredMedia` fra `SignedImage` i `TripContext.jsx`) er ikke prøvd i noen test.
+  evidence: Review 2026-12-14 (Verification Gap). Bare porten (`createMediaRefreshGate`) er enhetstestet, og nettlesertestene kjører i demo, der `refreshExpiredMedia` ikke gjør noe. Fjernes kallet til `signed` eller `refreshExpiredMedia`, feiler ingen test. Krever en testrigg for React-komponenter eller en live-kjøring på over 50 minutter.
+- source_spec: `implementation-artifacts/spec-delingsside-og-bilder-som-utloper.md`
+  summary: Delingssiden i live (`LiveDel` i `Del.jsx`) tegnes ikke i noen test, så teksten om destinasjonen kan falle tilbake til «skjult» uten at noe feiler.
+  evidence: Review 2026-12-14 (Verification Gap). `shareDestinationNote` og `loadShareWith` er enhetstestet hver for seg, men nettlesertestene kjører i demo. Bør prøves for hånd: «Vis destinasjon» i Admin, så «Del turen (QR-kode)».

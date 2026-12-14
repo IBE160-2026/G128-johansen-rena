@@ -66,7 +66,7 @@
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — bestem løsning for dobbeltføringer av deltakere som logger ut og blir med igjen (løst 2026-12-09, unike navn per tur og «Fjern» i Admin, `4460e68`)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — før Oslo-testen som fase B i TODO og målingsdokumentet (bare iPhone, protokollen delvis fulgt)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utlogging uten dekning sletter mellomlageret før den feiler (utsatt)
-- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — delingssiden har utdatert merknad om destinasjonen (utsatt)
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — delingssiden har utdatert merknad om destinasjonen (utsatt) (løst 2026-12-14: spec-delingsside-og-bilder-som-utloper)
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — les og kjør migrasjonen `202612090001_deltaker_dubletter.sql` (`db push`), legg ut appen rett etterpå og kjør `npm run test:live` (løst 2026-12-09: migrasjon og live-tester; utlegging av appen står som eget punkt)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — rydd de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: feltfeilen i Welcome og arrangørraden uten «Fjern» er ikke testet i nettleseren, og en fjernet deltaker med appen åpen får ingen egen beskjed
@@ -89,3 +89,8 @@
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — prøv en ny adresse og en anonym deltaker på Vercel etter deploy («Allow new users to sign up» sto alt på i Supabase)
 - [x] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — legg Vercel-adressen inn i SENSOR.md før innlevering (løst 2026-12-14: PR #101 og #102 la den inn)
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — vurder å stenge registreringen etter sensuren, sammen med sletting av Claude-nøkkelen
+- [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — review (bmad-build steg 4) av delingssiden og bilder som utløper (løst 2026-12-14: 20 rader i triageloggen)
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — prøv fornyelsen av bildeadresser etter 50 min i live
+- [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — vinduene med stort bilde beholder gammel adresse etter ny henting (meldingen står til vinduet åpnes på nytt) (løst 2026-12-14: `freshUrl`)
+- [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — Galleri: bilde som ikke lastet har ikke lenger egen «Slett bildet»-knapp i kortet (sletting via vinduet) (lukket 2026-12-14: avvist i review, slettingen er ett trykk unna i vinduet)
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — delingssiden i live (`LiveDel`) tegnes ikke i noen test; prøv «Vis destinasjon» og så «Del turen» for hånd etter merge
