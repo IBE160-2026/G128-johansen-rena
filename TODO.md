@@ -105,7 +105,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 
 ### Fase E: avslutning og levering (begge)
 
-- [ ] Retrospektiv for Epic 6 og 7
+- [x] Retrospektiv for Epic 7 (14. desember, [retrospektiv](implementation-artifacts/epic-7-retro-2026-12-14.md)): accepted-with-open-items, med fire nye tiltak i sprint-status. Epic 6 ble lukket uten retrospektiv (PR #90)
 - [ ] Oppdatere README og SENSOR.md med endelig status og testtall
 - [ ] Kjøre alt fra en ren klon (`npm install`, `npm test`, `npm run build`, `npm run test:e2e`)
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
