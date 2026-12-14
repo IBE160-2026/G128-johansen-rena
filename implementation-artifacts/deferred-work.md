@@ -254,3 +254,6 @@
 - source_spec: `implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md`
   summary: Et forslag som lages, kan ikke avbrytes («Avbryt»), og klienten har ingen egen tidsgrense.
   evidence: «Behold gammel» vises først når forslaget har kommet. To Claude-forsøk kan ta rundt 90 sekunder, og kortet viser «Lager et forslag …» så lenge. Edge Function-en har en egen tidsgrense, så forespørselen ender til slutt med en feil. En «Avbryt»-knapp er et nytt grensesnittvalg.
+- source_spec: `implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md`
+  summary: Epic 6 er lukket 14. desember med bare Story 6.1. Gruppen står ved valget om å utsette 6.2 og 6.3 til etter V1.
+  evidence: Stian og Kevin bekreftet beslutningen fra arbeidsmøtet 2026-12-03 etter at 6.1 var prøvd for hånd. Anslaget for 6.3 var 3–5 timer av gruppens tid, og den slanke varianten (bare «Nytt forslag» på poster som finnes, på en publisert tur) omtrent halvparten. Fase B, C og E i TODO går foran.
