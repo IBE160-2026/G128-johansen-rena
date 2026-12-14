@@ -8,7 +8,7 @@ route: 'dispatch'
 review_loop_iteration: 0
 context:
   - '{project-root}/implementation-artifacts/epic-7-context.md'
-  - '{project-root}/docs/arbeidsmote-2026-12-03.md'
+  - '{project-root}/docs/notater/arbeidsmote-2026-12-03.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

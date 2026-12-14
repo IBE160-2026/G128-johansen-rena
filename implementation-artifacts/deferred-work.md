@@ -176,7 +176,7 @@
 - source_spec: `implementation-artifacts/spec-2-7-live-publisering.md`
   summary: En gammel redigeringsfane (`/utkast/<slug>`) lagrer fortsatt endringer etter at turen er publisert i en annen fane.
   evidence: Review 2026-12-02 (Blind Hunter). `saveDraftChangesWith` filtrerer bare på id, og arrangøren har lov å endre en publisert tur (AD-13, Epic 5). Endringene går rett til deltakerne uten at fanen vet at turen er publisert. Henger sammen med AD-16 (Realtime), som er utsatt.
-- source_spec: `docs/arbeidsmote-2026-12-03.md`
+- source_spec: `docs/notater/arbeidsmote-2026-12-03.md`
   summary: Story 6.2 (regenerere en dag eller en programpost) bygges ikke i V1.
   evidence: Arbeidsmøtet 2026-12-03 (PRD §8 punkt 9) valgte en minimal Epic 6 med bare Story 6.1, bygget etter deploy og test på telefon. Tiden går til live-modus, deploy og målingene.
 - source_spec: `planning-artifacts/epics.md`
@@ -185,7 +185,7 @@
 - source_spec: `planning-artifacts/epics.md`
   summary: Gjennomgangen med skjermleser (VoiceOver på iPhone) i Story 7.2 gjøres ikke.
   evidence: Beslutning Kevin 2026-12-14. Lighthouse gir tilgjengelighet 1,0 på alle sider, og `e2e/tastatur.e2e.js` og `e2e/utseende.e2e.js` prøver tastatur, fokus, trykkflater og overskriftsnivåer. De automatiske kontrollene finner bare en del av feilene, og SENSOR.md sier at appen ikke er prøvd med skjermleser.
-- source_spec: `docs/arbeidsmote-2026-12-03.md`
+- source_spec: `docs/notater/arbeidsmote-2026-12-03.md`
   summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
   evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).
 - source_spec: `implementation-artifacts/spec-personvern-bilder-samtykke-og-sletting.md`
