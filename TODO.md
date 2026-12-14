@@ -12,7 +12,7 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [x] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. Epicen er lukket. Gruppen står ved valget fra arbeidsmøtet 3. desember om å utsette 6.2 (regenerere en dag eller en programpost) og 6.3 (KI-forslag på en publisert tur) til etter V1, så tiden går til fase B, C og E. Retrospektiven gjenstår (fase E)
-- [ ] Epic 7: 7.2, 7.3 og 7.4 er `done` (14. desember), og 7.1 er droppet. Retrospektiven er gjort
+- [x] Epic 7: 7.2, 7.3 og 7.4 er `done`, og 7.1 er droppet. Epicen og retrospektiven er ferdige (14. desember)
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
@@ -35,7 +35,7 @@ Til sammen gjenstår det omtrent 3–4 arbeidsdager for dere to til sammen. Det 
 
 ### Fase A: resten av oppsettet i Supabase og Vercel (ferdig)
 
-Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-03-kveld.md) og i README.
+Detaljene står i [notatet til Stian 3. desember kveld](docs/notater/til-stian-2026-12-03-kveld.md) og i README.
 
 - [x] `generate-trip` er lagt ut på nytt (Stian, versjon 8, identisk med `main`), og loggen har en «generate-trip forsøk»-linje med `"mock":true` (Kevin)
 - [x] Daglig Cron for `purge-media` kl. 03:00 UTC (Stian). Kjørt én gang for hånd av Kevin: svarte `ok: true` med riktig nøkkel fra Vault
@@ -109,8 +109,9 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [x] README og SENSOR.md er gått gjennom mot appen og oppdatert med status og testtall 14. desember
 - [x] Ren klon fra GitHub 14. desember (`3381984`): `npm test` 1097/1097, bygget OK, `npm run test:e2e` 84/84
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
-- [ ] Sette Epic 7 til `done` (7.1 står i backlog, som 6.2 og 6.3 i Epic 6)
-- [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
+- [x] Epic 7 er `done` (14. desember). 7.1 står i backlog, som 6.2 og 6.3 i Epic 6
+- [ ] Holde live-versjonen i gang til **sensuren** er ferdig, ikke bare til eksamen, siden SENSOR.md anbefaler sensor å prøve den: Supabase-prosjektet må ikke settes på pause, og Claude-kreditten må ikke gå tom. Følg med på Usage i Anthropic Console
+- [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, først etter sensuren
 
 ### CAPTCHA (Stian, gjort)
 
@@ -138,7 +139,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 
 - Migrasjonene for grensen, sanntid og lagplassering er lest av Stian og kjørt, og anonym innlogging er slått på ([PR 51](https://github.com/IBE160-2026/G128-johansen-rena/pull/51))
 - Målingen av sanntid i live-testene er rettet, og appen henter turen på nytt etter et brudd ([PR 54](https://github.com/IBE160-2026/G128-johansen-rena/pull/54))
-- Beslutningene fra arbeidsmøtet er tatt og ført inn i PRD §8 ([agendaen](docs/arbeidsmote-2026-12-03.md), PR 53 og 55). 2.1, 2.4 og 3.1 er `done`
+- Beslutningene fra arbeidsmøtet er tatt og ført inn i PRD §8 ([agendaen](docs/notater/arbeidsmote-2026-12-03.md), PR 53 og 55). 2.1, 2.4 og 3.1 er `done`
 - Admin sier at rebusen åpner når destinasjonen vises (PR 56)
 - Story 7.4, oppskriften: invitasjonssperre, sjekk av bygget for nøkler og tilgangstest (Stian, PR 57)
 - Personvern for bilder: samtykke når man blir med, og sletting 30 dager etter turen. `purge-media` er lagt ut, og 55 av 55 live-tester består (PR 58 og 60)
@@ -178,7 +179,7 @@ Ikke kjør to KI-økter i samme mappe samtidig.
 - [Product brief](Leveranser/product-brief.md) og [tilbakemeldingen på den](Leveranser/tilbakemelding-product-brief.md)
 - [PRD](planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md) og [tillegget](planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/addendum.md)
 - [Epics og stories](planning-artifacts/epics.md)
-- [Notat fra Stian, 29. november](docs/til-kevin-2026-11-29.md)
-- [Notat til Stian, 3. desember](docs/til-stian-2026-12-03.md): status, stegene i Supabase og beslutningene vi må ta
-- [Notat til Stian, 3. desember kveld](docs/til-stian-2026-12-03-kveld.md): utlegging av generate-trip, logglinjen for SM-2 og daglig kjøring av purge-media
-- [Agenda for arbeidsmøtet 3. desember](docs/arbeidsmote-2026-12-03.md), med beslutningene
+- [Notat fra Stian, 29. november](docs/notater/til-kevin-2026-11-29.md)
+- [Notat til Stian, 3. desember](docs/notater/til-stian-2026-12-03.md): status, stegene i Supabase og beslutningene vi må ta
+- [Notat til Stian, 3. desember kveld](docs/notater/til-stian-2026-12-03-kveld.md): utlegging av generate-trip, logglinjen for SM-2 og daglig kjøring av purge-media
+- [Agenda for arbeidsmøtet 3. desember](docs/notater/arbeidsmote-2026-12-03.md), med beslutningene

@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-14-2026 17:33
+last_updated: 12-14-2026 17:42
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -88,7 +88,8 @@ development_status:
   epic-6-retrospective: optional
 
   # 2026-12-14: gruppen dropper 7.1 (Kevin). Nettlesertestene dekker kjerneflyten i demo, og appen er prøvd i live i Oslo-testen og felttesten. 7.1 blir stående i backlog (deferred-work.md)
-  epic-7: in-progress
+  # 2026-12-14: Epic 7 lukkes med 7.1 droppet (Kevin), som Epic 6 med 6.2 og 6.3 i backlog
+  epic-7: done
   7-1-kjerneflyten-testes-ende-til-ende: backlog
   # 2026-12-14: 7.2 og 7.4 er done (Kevin). Appen er prøvd i live på telefon i Oslo-testen. VoiceOver er droppet (deferred-work.md)
   7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: done

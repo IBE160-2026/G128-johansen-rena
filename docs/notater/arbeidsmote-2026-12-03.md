@@ -4,7 +4,7 @@
 
 **Mål:** Ta beslutningene som styrer resten av prosjektet, og fordele arbeidet fram mot levering.
 
-**Les før møtet:** [notatet til Stian](til-stian-2026-12-03.md) og [målingen av suksesskriteriene](maalinger/suksesskriterier-2026-12-03.md).
+**Les før møtet:** [notatet til Stian](til-stian-2026-12-03.md) og [målingen av suksesskriteriene](../maalinger/suksesskriterier-2026-12-03.md).
 
 ## 1. Status
 
@@ -43,8 +43,8 @@ Hvis tiden strekker til:
 
 - **Testprotokollen i SENSOR.md** på PC og mobil (Story 7.1). Telefonen kan åpne appen fra PC-en med `npm run dev -- --host`.
 - **VoiceOver** på iPhone gjennom deltakerflyten (Story 7.2).
-- **Testpersoner:** Hvem kan lage en tur uten hjelp (NFR9)? Hvem lager de 2–3 turene til SM-1? Se [protokollen](testprotokoller/testpersoner.md).
-- **Felttest med GPS:** Når og hvor? Den krever live på en https-adresse. Se [protokollen](testprotokoller/felttest-gps.md).
+- **Testpersoner:** Hvem kan lage en tur uten hjelp (NFR9)? Hvem lager de 2–3 turene til SM-1? Se [protokollen](../testprotokoller/testpersoner.md).
+- **Felttest med GPS:** Når og hvor? Den krever live på en https-adresse. Se [protokollen](../testprotokoller/felttest-gps.md).
 
 ## 4. Fordeling fram mot levering
 
@@ -67,7 +67,7 @@ Hvis tiden strekker til:
 
 ## Beslutninger og notater
 
-Stian har svart på alle beslutningene i tabellen over (3. desember). Han fulgte forslaget overalt unntatt i Epic 6, der han ville ha en minimal versjon. Kevin sa ja til det. Beslutningene er ført inn i [PRD §8](../planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md), [TODO.md](../TODO.md) og [sprint-status](../implementation-artifacts/sprint-status.yaml).
+Stian har svart på alle beslutningene i tabellen over (3. desember). Han fulgte forslaget overalt unntatt i Epic 6, der han ville ha en minimal versjon. Kevin sa ja til det. Beslutningene er ført inn i [PRD §8](../../planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md), [TODO.md](../../TODO.md) og [sprint-status](../../implementation-artifacts/sprint-status.yaml).
 
 Avklart etterpå (Kevin, 3. desember):
 - Bilder slettes 30 dager etter turen.

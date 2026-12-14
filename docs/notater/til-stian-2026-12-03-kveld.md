@@ -27,7 +27,7 @@ Fra Kevin. Takk for oppskriften for deploy (Story 7.4) og for `purge-media`. Her
   - KI-en får tekstgrensene per felt: turnavn 2–120, beskrivelse og velkomstbeskjed 500, titler 120, beskrivelser 1000 og lagnavn 80.
   - En for lang tekst gir nytt forsøk. Er den fortsatt for lang, svarer funksjonen `VALIDATION_FAILED`, og teksten kuttes ikke.
   - Hvordan SM-2 regnes ut av loggen, står i README og i `docs/testprotokoller/testpersoner.md`.
-- **Sletting av publiserte turer (PR #59):** [docs/slette-publisert-tur.md](slette-publisert-tur.md) går gjennom fire steg i SQL Editor. Steg 4 sletter ingenting så lenge det ligger filer igjen i mappen. SQL-en er prøvd mot migrasjonene i PGlite, men ikke kjørt mot Supabase.
+- **Sletting av publiserte turer (PR #59):** [docs/slette-publisert-tur.md](../slette-publisert-tur.md) går gjennom fire steg i SQL Editor. Steg 4 sletter ingenting så lenge det ligger filer igjen i mappen. SQL-en er prøvd mot migrasjonene i PGlite, men ikke kjørt mot Supabase.
 - **Teksten om destinasjonen i Admin (PR #56):** Admin sier nå at rebusen åpner når destinasjonen vises. Knappene heter «Vis destinasjon» og «Skjul igjen».
 - **Sanntid (PR #54):** Feilen der en endring ikke kom fram innen 5 s, lå i målingen i live-testen, som telte med tilkoblingen. Appen henter nå også turen på nytt når sanntid kobler seg til igjen etter et brudd.
 

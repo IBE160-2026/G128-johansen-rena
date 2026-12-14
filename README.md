@@ -4,11 +4,11 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
 
-> **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
+> **Sensor:** Start i [SENSOR.md](SENSOR.md). Vi anbefaler å prøve appen live på <https://g128-johansen-rena.vercel.app>. SENSOR.md har en kort veiledning for live, hvordan appen kjøres lokalt uten nøkler i demomodus som reserve, testprotokollene, og hvor grunnlaget for vurderingen ligger.
 
 ## Status (14. desember 2026)
 
-- **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Epic 1–6 er ferdige (av Epic 6 bare 6.1), og i Epic 7 er 7.2–7.4 ferdige og 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Alle sju epics er lukket. Av Epic 6 er bare 6.1 laget, og i Epic 7 er 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo, i testen med personer og i felttesten med GPS: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
@@ -224,70 +224,6 @@ Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementa
 - Stian Knoll Johansen
 - Kevin Renå
 
+## Kurset
 
-  ## Kursbeskrivelse
-
-  Introduksjon:
-
-Hei alle sammen og velkommen til IBE160 :-)
-Mitt navn er Bård-Inge Pettersen, og jeg er faglærer i dette kurset sammen med assistent Istvan Hadhazi.
-
-Programmering med AI er et flunkende nytt, raskt voksende og spennende område innen IT. Programmering er i en raskt skiftende trende, hvor kunsten er å kunne beskrive hva man ønsker å lage, fremfor hvordan. De fleste som kanskje ikke er kjent med systemutvikling forbinder det å lage et dataprogram med det å programmere. Men dette stemmer ikke. Programmereren er kun en av flere nødvendige roller som samarbeider for å skape solid programvare. Et utviklingsteam består ofte av flere "agenter" som alle har en egen rolle i utviklingen av programvaren:
-
-Planleggingsteam:
-
-Kunden (Har en ide om et nyttig program, aka dere)
-Analytiker (Hva skal vi lage)
-Produktutvikler (Hva skal til for å lage det?)
-UI/UX Designer (Hvordan skal det se ut og oppleves)
-Arkitekt (Hvordan skal det implementeres?)
-Produkteier (Stemmer hva med hvordan?)
-Utviklingsteam:
-
-Scrummaster (Hvor er vi - hvor går vi?)
-Programmerer (Skriver koden)
-Kvalitetssikrer (Kvalitetssikrer, tester og forbedrer koden)
-Produkteier  (Overensstemmer det vi har lagd med det kunden ønsker?)
-Kunden (Tester produktet, aka dere)
- 
-
-Så hvordan skal vi kunne lage programvare uten tilgang til alle disse rollene (kostbart)?  Svaret i dette kurset er oppsiktvekkende og litt banebrytende:
-
- 
-
-Vi skal la AI innta alle rollene.
-
-Som "AI agenter". 
-
- 
-
-I tillegg har vi en "supervisor" AI, som dirigerer hele utviklingsprosessen for oss. Denne agenten forteller oss hva vi skal gjøre når vi ikke helt vet neste steg.
-
- 
-
-Men hva skal da vi gjøre?
-
- 
-
-I tillegg til rollen som "kunden", skal vi innta de samme rollene, men som sparringspartner til agentene. Vi kommuniserer gjennom prompter til AI-agentene og holder en dialog med hver av disse, slik at de gjør jobben som ønsket, før vi går til neste rolle.
-
- 
-
-Når du så er ferdig med kurset har du lært inngående om:
-
- 
-
-Hvordan du skal utvikle fungerende programvare ved hjelp av AI
-Hvilke ulike roller som inngår i utviklingsprosessen, hva deres oppgaver er og hvordan de gjør oppgaven.
-Hvordan koblingen mellom følgende fire fundamentale komponenter fungerer:
-LLM (AI-modell som GPT-5, Claude, Gemini - heretter kalt "modell")
-Kontekst (Hvilken informasjon du gir til modellen, for at den best skal kunne løse oppgaven)
-Prompt (Hvordan du formulerer hva du ønsker modellen skal gjøre)
-Verktøy (Hvilke verktøy har agenten tilgang til?)
- 
-
-Men kanskje det aller beste: Den kunnskapen du tar med deg fra dette kurset, kan overføres til MANGE andre fagfelt, ikke bare IT-utvikling.
-
-Så i dette kurset skal vi brette opp ermene og virkerlig bli gode på å bruke KI - slik det KI brukes!!
-
-
+Faglærers kursbeskrivelse står i [docs/kursbeskrivelse.md](docs/kursbeskrivelse.md).

@@ -6,12 +6,59 @@ TripBuilder AI lar en arrangør beskrive en gruppetur, få et utkast til program
 
 **Det viktigste å vite før du starter:**
 
-- Appen kjører i **demomodus uten nøkler, kontoer eller betalte tjenester**.
-- **KI-en i demomodus er simulert** (en mock). Den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. I live-modus lager Claude utkastet. Det ekte kallet ble prøvd 3. desember 2026 (Bergen, gyldig utkast på første forsøk).
-- **Du skal vurdere appen i demomodus.** Live-modus krever gruppens Supabase-prosjekt. Der virker i dag innlogging for arrangører, utkast fra Claude, redigering av utkastet, publisering med turkode og å bli med med turkode. Appen er lagt ut på Vercel i live-modus, med robotsjekk (Cloudflare Turnstile) på innloggingen. Vil du også prøve live-modus, åpner du adressen gruppen oppgir og logger inn med din egen e-postadresse. Du trenger ingen invitasjon, kontoen lages første gang. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Hele flyten er også prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Se del 4.
-- I demomodus lagres alt du gjør, bare i nettleseren din.
+- **Vi anbefaler at du prøver appen live:** <https://g128-johansen-rena.vercel.app>. Der lager Claude utkastet, deltakerne blir med fra mobilen, og postene låses opp med ekte GPS. Du logger inn med din egen e-postadresse, uten invitasjon. Se [Prøv appen live](#prøv-appen-live-anbefalt) rett under.
+- **Demomodus er reserven**, og den kjører lokalt **uten nøkler, kontoer eller betalte tjenester** (del 1 og 2). Der er KI-en simulert (en mock): den bygger utkastet fra prøveturen, så destinasjon og poster er alltid fra Budapest. Bruk demomodus hvis live-adressen ikke svarer, eller hvis du vil prøve alt på én PC uten e-post og GPS. I demomodus lagres alt bare i nettleseren din.
+- Hele flyten er prøvd for hånd i live på iPhone: i en rebus på Grünerløkka i Oslo 9. desember (med GPS) og i en test med tre personer 14. desember. Live-testene for å bli med, sanntid, innsendinger, poeng og bilder består mot gruppens Supabase-prosjekt. Se del 4.
 
-## 1. Start appen
+## Prøv appen live (anbefalt)
+
+Du trenger en PC og en mobiltelefon. PC-en er arrangøren, og mobilen er deltakeren. Det tar omtrent et kvarter.
+
+| # | Hvor | Gjør dette | Forventet resultat |
+|---|---|---|---|
+| 1 | PC | Åpne <https://g128-johansen-rena.vercel.app> og trykk **Lag en tur**. Skriv e-postadressen din, løs robotsjekken og trykk **Send lenke**. Åpne lenken i e-posten i samme nettleser. | Du er logget inn og ser **Mine turer**. Kontoen lages første gang. |
+| 2 | PC | Trykk **Ny tur**. Vi anbefaler en tur i **Molde**, så postene havner der du er og kan låses opp med ekte GPS. Fyll inn feltene og lim inn beskrivelsen fra [Forslag til tur i Molde](#forslag-til-tur-i-molde) under tabellen. Trykk **Lag utkast**. | Claude lager utkastet. Det tar omtrent ett minutt, og så åpnes **Utkast**. Postene ligger ved kjente steder i Molde. |
+| 3 | PC | Se gjennom fanene i **Utkast**. Under **Poster**: skriv en instruksjon, for eksempel `Gjør oppgaven lettere`, og trykk **Nytt forslag**. Fjern avkrysningen **Krever at laget er på stedet** på én post, så du kan løse den uten å gå dit. | Forslaget vises med endrede felt merket **Endret**. **Bruk** endrer bare den posten. |
+| 4 | PC | Trykk **Publiser** og bekreft. | Delingssiden viser turkode, lenke og QR-kode. |
+| 5 | Mobil | Skann QR-koden. Skriv navnet ditt, løs robotsjekken, kryss av for samtykket og trykk **Bli med på turen**. | Du ser **I dag** og er på et lag. **Kart** sier at rebusen ikke er åpnet ennå. |
+| 6 | PC | Åpne turen, gå til **Admin** og trykk **Vis destinasjon**. | Hos deltakeren vises destinasjonen og postene innen noen sekunder, uten ny lasting. |
+| 7 | Mobil | Åpne **Kart** og godta posisjonsdeling. Åpne posten uten stedskrav (eller gå til en annen post), trykk **Send bilde** og send et bilde med et kort notat. | Posten venter på godkjenning. En post med stedskrav forblir låst til du er innenfor radiusen. |
+| 8 | PC | **Admin → Innsendinger**: trykk **Godkjenn** og vent fem sekunder. | Hos deltakeren får laget poengene på **Ledertavle** innen 5 sekunder. |
+| 9 | PC | **Admin → Program**: endre tittelen på en programpost og trykk **Lagre endringer**. | Deltakeren får et banner og ser punktet merket **Endret**. |
+
+### Forslag til tur i Molde
+
+| Felt | Verdi |
+|---|---|
+| Destinasjon | `Molde` |
+| Fra / Til | en fredag og søndagen etter, gjerne denne helgen |
+| Deltakere | `12` |
+| Lag | `3` |
+| Antall poster | `6` |
+
+Beskrivelse:
+
+```
+Helgetur i Molde for tolv kolleger fra fredag ettermiddag til søndag formiddag, delt i tre lag som konkurrerer i en byrebus gjennom helgen.
+
+Fredag: Vi kommer til Molde rundt klokka 16 og sjekker inn på et hotell i sentrum. Felles middag med fisk og sjømat klokka 19, og en rolig kveld etterpå.
+
+Lørdag: Frokost på hotellet. Rebusen starter klokka 10 ved kaia i sentrum og går gjennom sentrum, forbi domkirken og rådhuset med rosehagen på taket, og opp mot utsiktspunktet Varden. Lunsj underveis. Ettermiddagen er fri, med forslag om Romsdalsmuseet eller en tur langs sjøen. Middag og premieutdeling klokka 20.
+
+Søndag: Frokost, en kort tur i Reknesparken, og avreise klokka 12.
+
+Rebusen: Seks poster ved kjente steder i Molde, for eksempel kaia, Molde domkirke, rosehagen på rådhustaket, Romsdalsmuseet, Reknesparken og Varden. Hver post skal ha en konkret oppgave knyttet til stedet: finne noe man bare ser der (et årstall, en statue, en plakett), ta et lagbilde med utsikten mot Moldepanoramaet, eller løse en liten gåte om byens historie. Oppgavene skal ha ulik vanskelighetsgrad, og de vanskeligste skal gi flest poeng. Svaret sendes som bilde.
+
+To av postene skal kunne løses uten å være på stedet, for eksempel en gåte om Molde som rosenes by eller et bilde av en rose, så lag som henger etter kan ta inn poeng. De andre fire krever at laget er på stedet.
+
+Velkomstbeskjeden skal være kort og fortelle at rebusen åpner lørdag morgen.
+```
+
+Er du et annet sted enn i Molde, bytter du ut byen og stedene med ditt eget sted, eller velger en post uten stedskrav i steg 7.
+
+**Kjent for live:** Hver konto kan lage høyst 10 utkast og be om 30 forslag fra KI. KI-kallene betales av gruppens forhåndsbetalte kreditt hos Anthropic. Feiler genereringen flere ganger på rad, kan kreditten være brukt opp. Bruk da demomodus, og si gjerne fra til gruppen. Gruppens egen, lengre protokoll for live står i [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md).
+
+## 1. Start appen lokalt i demomodus (reserve)
 
 Du trenger [Node.js](https://nodejs.org) 22.12 eller nyere.
 
@@ -28,7 +75,7 @@ Appen er laget for mobil. På PC kan du slå på mobilvisning i nettleserens utv
 
 På en ekte telefon: kjør `npm run dev -- --host`, og åpne adressen Vite viser under «Network» på en telefon i samme Wi-Fi. Demodataene lagres i nettleseren på hver enhet, så telefonen og PC-en deler ikke tur. Posisjonen fra GPS virker bare over https, så bruk posisjonssimulatoren.
 
-## 2. Testprotokoll (omtrent hele kjerneflyten)
+## 2. Testprotokoll i demomodus (omtrent hele kjerneflyten)
 
 Du bruker **to faner i samme nettleservindu**: fane A er arrangøren, og fane B er deltakeren. Rollen huskes per fane, mens turen deles mellom fanene.
 
@@ -187,4 +234,15 @@ Del 1 til 3 i dette dokumentet. Oppsett av Supabase står i [docs/app-oppsett.md
 
 ### Ryddighet i repoet
 
-Hemmeligheter skal ligge i `.env` eller `.env.local`, som ikke sjekkes inn (`.gitignore`). [.env.example](.env.example) viser hvilke variabler som finnes. Planer ligger i `planning-artifacts/`, arbeid underveis i `implementation-artifacts/`, og leveranser i `Leveranser/`. `planning-artifacts/briefs/` har en arbeidskopi av briefen. Den gjeldende ligger i `Leveranser/`.
+Hemmeligheter skal ligge i `.env` eller `.env.local`, som ikke sjekkes inn (`.gitignore`). [.env.example](.env.example) viser hvilke variabler som finnes. Mappene i roten:
+
+| Mappe | Innhold |
+|---|---|
+| `Leveranser/` | Prosjektforslaget (`prosjektforslag.md`) og den gjeldende product brief, med faglærers tilbakemelding |
+| `planning-artifacts/` | Planene: PRD, UX, arkitektur, epics og stories. `briefs/` har en arbeidskopi av briefen |
+| `implementation-artifacts/` | Arbeid underveis: spesifikasjoner per story, sprint-status, retrospektiver og utsatt arbeid |
+| `docs/` | Oppsett, målinger (`maalinger/`), testprotokoller (`testprotokoller/`), notater mellom gruppemedlemmene (`notater/`) og kursbeskrivelsen |
+| `OpenAI_QA/` | Den uavhengige kvalitetssikringen av planene, med oppdraget (`oppdrag.md`) |
+| `.logs/` | Sesjonslogger fra arbeidet med KI, én mappe per gruppemedlem |
+| `src/`, `supabase/`, `tests/`, `e2e/` og `scripts/` | Koden og testene |
+| `_bmad/` og `.claude/` | BMAD-metoden og skillene KI-agentene bruker |
