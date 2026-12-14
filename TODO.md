@@ -1,6 +1,6 @@
 # Todo – videre prosess for TripBuilder AI
 
-Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
+Oppdatert 14. desember 2026, etter PR 79–107. Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
 
 ## Status
 
@@ -16,7 +16,7 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**31 av 34 stories er `done`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**31 av 34 stories er `done`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1124) og `npm run test:e2e` (88), målt etter PR 106 kvelden 14. desember. Migrasjonstestene (56) ble målt tidligere samme dag. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -108,10 +108,13 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [x] Retrospektiv for Epic 7 (14. desember, [retrospektiv](implementation-artifacts/epic-7-retro-2026-12-14.md)): accepted-with-open-items, med fire nye tiltak i sprint-status. Epic 6 ble lukket uten retrospektiv (PR #90)
 - [x] README og SENSOR.md er gått gjennom mot appen og oppdatert med status og testtall 14. desember
 - [x] Ren klon fra GitHub 14. desember (`3381984`): `npm test` 1097/1097, bygget OK, `npm run test:e2e` 84/84
-- [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
+- [ ] Øve på eksamensdemoen. Gruppen viser appen **live** ved sensuren, på to telefoner. To faner i demo er reserven, siden demo virker uten Supabase og Claude
+- [ ] Før appen vises live: sjekk at Claude-kreditten holder (Usage i Anthropic Console, alle kan nå lage konto og bruke av de 20 dollarene), åpne appen eller Supabase-dashbordet dagen før så prosjektet ikke står på pause, og be om en innloggingslenke for å se at e-posten fra Gmail kommer fram
+- [ ] Prøv delingssiden i live for hånd: «Vis destinasjon» i Admin, så «Del turen (QR-kode)». Siden skal si at deltakerne ser destinasjonen (PR 106)
 - [x] Epic 7 er `done` (14. desember). 7.1 står i backlog, som 6.2 og 6.3 i Epic 6
 - [ ] Holde live-versjonen i gang til **sensuren** er ferdig, ikke bare til eksamen, siden SENSOR.md anbefaler sensor å prøve den: Supabase-prosjektet må ikke settes på pause, og Claude-kreditten må ikke gå tom. Følg med på Usage i Anthropic Console
 - [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, først etter sensuren
+- [ ] Etter sensuren: stenge registreringen igjen ved å slå av «Allow new users to sign up» i Supabase. Appen viser da «Registrering av nye arrangører er stengt nå.», uten kodeendring (PR 97)
 
 ### CAPTCHA (Stian, gjort)
 
@@ -120,7 +123,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 
 ### Når som helst (Kevin, uten å vente på noen)
 
-- [ ] Avklare om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør, og stenge det hvis det går. Stians `tests/live/anonEmail.live.js` ga ikke svar, fordi Supabase avviser `example.com`. Må prøves for hånd med en ekte e-postadresse (README). Bør gjøres før adressen deles (retrospektiv Epic 2, funn 2)
+- [x] Avklare om en anonym deltaker kan legge til e-post med `updateUser({ email })` og bli arrangør (retrospektiv Epic 2, funn 2). Lukket uten avklaring 14. desember: med åpen registrering (PR 97) kan alle uansett lage en arrangørkonto med e-post, så hullet gir ikke mer enn en vanlig konto. Blir registreringen stengt igjen, gjelder risikoen på nytt
 - [x] Admin-fanene, `draftRows.js` og `draftSync.js` bruker `TEXT_LIMITS` (og `MAX_DESTINATION`) i stedet for innskrevne tall, og en test passer på det (retrospektiv Epic 2, funn 3)
 - [ ] Avgjøre om halve utkast ved nettbrudd skal rettes med en RPC eller godtas (retrospektiv Epic 2, funn 6)
 - [x] Protokoll for live på telefoner er skrevet ([live-telefon.md](docs/testprotokoller/live-telefon.md)), og README punkt 5 under 7.4 lenker dit (retrospektiv Epic 2, funn 1)
@@ -134,6 +137,8 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - Live-test på Grünerløkka, og seks av sju funn er rettet (Stian, PR 81 og 82)
 - SENSOR.md er oppdatert, og avgrensningen om Android er ført inn (Stian, PR 80)
 - Story 6.1 er bygget, lagt ut og merget (Stian, gjennomgått av Kevin, PR 83)
+- Åpen registrering: alle kan lage arrangørkonto i live, så sensor ikke må være invitert (Stian, PR 97)
+- Delingssiden i live viser riktig destinasjonsstatus og har «Til Admin», og bilder med utløpt adresse gir en melding og hentes på nytt (startet av Kevin, fullført av Stian, PR 106)
 
 ## Gjort 3. desember
 
