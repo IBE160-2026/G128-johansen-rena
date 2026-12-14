@@ -16,7 +16,7 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -25,7 +25,7 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
-| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort. Igjen: VoiceOver | Begge | 1–2 t hver | Ingenting |
+| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort, og 7.1 og VoiceOver er droppet. Ferdig (14. desember) | Begge | – | – |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
 | D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
@@ -50,23 +50,21 @@ Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-0
 - [x] Grensen for anonyme innlogginger per IP er hevet (Kevin)
 - [ ] Sette 7.4 til `done` når sjekklista i README er gått gjennom på to mobiler (gjøres i fase B)
 
-### Fase B: prøve live sammen på telefoner (begge)
+### Fase B: prøve live sammen på telefoner (ferdig)
 
 Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen utenfor gruppen til `updateUser`-risikoen er avklart (under «Når som helst»).
 
 Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Chrome), og avgrensningen står i SENSOR.md, «Kjente begrensninger» (PR 80).
 
 - [x] Live-test med en rebus på Grünerløkka 9. desember (bare iPhone, protokollen delvis fulgt). Sju funn, se «Funn fra Oslo-testen» under
-- [ ] Føre Oslo-testen inn som en del av fase B i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
+- [x] Oslo-testen er ført inn under SM-4 i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
 - [x] ~~Story 7.1: følge testprotokollen i SENSOR.md for hånd~~ Droppet 14. desember: nettlesertestene dekker kjerneflyten i demo, og appen er prøvd i live (`deferred-work.md`)
-- [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket og robotsjekken), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
-- [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
-- [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
-- [ ] Prøve en utløpt og en brukt innloggingslenke
-- [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
-- [x] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md). Den gikk bra (meldt av Kevin 14. desember)
-- [ ] Føre resultatet av felttesten inn under SM-4 i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
-- [ ] Notere tilkoblingstiden hvis sanntid bruker mer enn 5 s igjen
+- [x] Deltakerflyten i live, innlogging fra mobil og protokollen for live på telefoner er dekket av Oslo-testen uten problemer (meldt av Kevin 14. desember): fire geolåste poster og én åpen post, ingen opplåsing utenfor sonen, flytte en post fra Admin under turen, godkjenne og avvise innsendinger, innsending fra ulike enheter og bilder
+- [x] Utløpt og brukt innloggingslenke: ingen problemer (meldt av Kevin 14. desember)
+- [x] ~~Story 7.2: VoiceOver på iPhone gjennom deltakerflyten~~ Droppet 14. desember. SENSOR.md sier at appen ikke er prøvd med skjermleser (`deferred-work.md`)
+- [x] Story 7.2, resten: mikroteksten og bruk på en ekte telefon mot den publiserte adressen er dekket av Oslo-testen
+- [x] Felttest med GPS (SM-4). Den gikk bra og er ført inn under SM-4 (antall forsøk er ikke notert)
+- [x] Sanntid ga ingen problemer i Oslo-testen
 
 ### Fase C: ekte KI og test med personer (begge)
 
@@ -116,7 +114,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 ### CAPTCHA (Stian, gjort)
 
 - [x] CAPTCHA (Turnstile) på innlogging og anonym innlogging er bygget og slått på (PR 65 og 66). Live-testene logger inn med admin-lenker, og 4 tester hoppes over når CAPTCHA stopper anonym innlogging
-- [ ] Ingen automatisk test av at tokenet går fra skjemaet til Supabase. Sjekkes for hånd fra mobil (fase B)
+- [x] Ingen automatisk test av at tokenet går fra skjemaet til Supabase, men robotsjekken virket fra mobil i Oslo-testen (fase B)
 
 ### Når som helst (Kevin, uten å vente på noen)
 
