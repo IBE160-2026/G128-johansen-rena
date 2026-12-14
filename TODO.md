@@ -12,7 +12,7 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [x] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. Epicen er lukket. Gruppen står ved valget fra arbeidsmøtet 3. desember om å utsette 6.2 (regenerere en dag eller en programpost) og 6.3 (KI-forslag på en publisert tur) til etter V1, så tiden går til fase B, C og E. Retrospektiven gjenstår (fase E)
-- [ ] Epic 7: 7.2, 7.3 og 7.4 er `done` (14. desember), og 7.1 er droppet. Retrospektiven er gjort
+- [x] Epic 7: 7.2, 7.3 og 7.4 er `done`, og 7.1 er droppet. Epicen og retrospektiven er ferdige (14. desember)
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
@@ -109,7 +109,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [x] README og SENSOR.md er gått gjennom mot appen og oppdatert med status og testtall 14. desember
 - [x] Ren klon fra GitHub 14. desember (`3381984`): `npm test` 1097/1097, bygget OK, `npm run test:e2e` 84/84
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
-- [ ] Sette Epic 7 til `done` (7.1 står i backlog, som 6.2 og 6.3 i Epic 6)
+- [x] Epic 7 er `done` (14. desember). 7.1 står i backlog, som 6.2 og 6.3 i Epic 6
 - [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
 
 ### CAPTCHA (Stian, gjort)

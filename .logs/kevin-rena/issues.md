@@ -186,6 +186,6 @@
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — bekrefte at 5 poster i SM-6 gjelder alle turene i testen med personer, ikke bare én (løst 2026-12-14, Kevin bekreftet det)
 - [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — gå gjennom README og SENSOR.md mot appen (også testprotokollen i del 2), og sett 7.3 til done (løst 2026-12-14, ad5abcd)
 - [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — kjøre alt fra en ren klon før levering (npm install, npm test, npm run build, npm run test:e2e) (løst 2026-12-14, 1097/1097 og e2e 84/84 fra 3381984)
-- [ ] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — avgjøre om Epic 7 settes til done med 7.1 droppet
+- [x] 2026-12-14 [retro-epic-7](923-2026-12-14-17-29-50-retro-epic-7.md) — avgjøre om Epic 7 settes til done med 7.1 droppet (løst 2026-12-14, Epic 7 er done)
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — slette de 95 grenene på GitHub som er merget, når gruppen vil (si fra til Stian)
 - [ ] 2026-12-14 [rydd-struktur](922-2026-12-14-17-38-31-rydd-struktur.md) — avgjøre hva som skal skje med arkiv/todo-fase-b (logg fra 3. desember og utdatert TODO-endring)
