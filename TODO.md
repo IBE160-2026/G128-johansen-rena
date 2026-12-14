@@ -1,6 +1,6 @@
 # Todo – videre prosess for TripBuilder AI
 
-Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
+Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-status](implementation-artifacts/sprint-status.yaml), og sensor starter i [SENSOR.md](SENSOR.md).
 
 ## Status
 
@@ -11,11 +11,12 @@ Oppdatert 3. desember 2026 (kveld). Detaljert status står i [sprint-status](imp
 - [x] Epic 3: geolåst rebus og poeng. Felttesten med GPS og prøving for hånd i live gjenstår ([retrospektiv](implementation-artifacts/epic-3-retro-2026-12-03.md))
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
-- [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). 6.2 og 6.3 er utsatt arbeid
+- [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er bygget, lagt ut i Supabase og merget (PR 83), men står som `review` til den er prøvd for hånd. 6.2 og 6.3 er utsatt arbeid
 - [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
+- [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**27 av 34 stories er `done`, og 7.4 står som `review`. 6.2 og 6.3 bygges ikke.** Live-testene består mot `tripbuilder-ai` (51 bestått, 0 feilet og 5 hoppet over med CAPTCHA på og mock av, hos Stian). Appen kjører i **live-modus** på Vercel fra bygget kl. 21:07 3. desember (Stian, logg 990). Robotsjekken virker på Vercel-adressen, og ekte KI-kall virker. Innlogging fra mobil og hele flyten på telefon er ikke prøvd ennå (fase B).
+**27 av 34 stories er `done`, og 6.1 og 7.4 står som `review`. 7.1 er ikke startet, og 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -24,13 +25,13 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
-| B | Prøve live sammen på telefoner, og felttest med GPS | Begge | 4–6 t hver | Ingenting (SMTP er på plass) |
-| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Klar. Ekte KI og SMTP virker |
-| D | Story 6.1 | Kevin (Stian leser) | 4–8 t | B |
+| B | Prøve live sammen på telefoner, og felttest med GPS. Oslo-testen 9. desember er gjort | Begge | 3–5 t hver | Ingenting |
+| C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
+| D | Story 6.1: bygget og merget (PR 83). Gjenstår å prøve den for hånd | Kevin | 1 t | Ingenting |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
-Til sammen gjenstår det omtrent 4–5 arbeidsdager for dere to til sammen, hvis live fungerer på telefonene. Det usikre er fase B: feil som bare viser seg på en ekte telefon eller i felt.
+Til sammen gjenstår det omtrent 3–4 arbeidsdager for dere to til sammen. Det usikre er felttesten med GPS og testen med personer, som kan avdekke nye feil.
 
 ### Fase A: resten av oppsettet i Supabase og Vercel (ferdig)
 
@@ -53,13 +54,17 @@ Detaljene står i [notatet til Stian 3. desember kveld](docs/til-stian-2026-12-0
 
 Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen utenfor gruppen til `updateUser`-risikoen er avklart (under «Når som helst»).
 
-- [ ] Story 7.1: følge testprotokollen i [SENSOR.md](SENSOR.md) i demo og i live, på PC og to mobiler
+Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Chrome), og avgrensningen står i SENSOR.md, «Kjente begrensninger» (PR 80).
+
+- [x] Live-test med en rebus på Grünerløkka 9. desember (bare iPhone, protokollen delvis fulgt). Sju funn, se «Funn fra Oslo-testen» under
+- [ ] Føre Oslo-testen inn som en del av fase B i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
+- [ ] Story 7.1: følge testprotokollen i [SENSOR.md](SENSOR.md) i demo og i live, på PC og iPhone
 - [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket og robotsjekken), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
 - [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
 - [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
 - [ ] Prøve en utløpt og en brukt innloggingslenke
 - [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
-- [ ] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md): fire steder, to telefoner og 24 forsøk. Avgjør om opplåsingen trenger en margin for GPS-feil
+- [ ] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md): fire steder, iPhone og 24 forsøk. Avgjør om opplåsingen trenger en margin for GPS-feil
 - [ ] Notere tilkoblingstiden hvis sanntid bruker mer enn 5 s igjen
 
 ### Fase C: ekte KI og test med personer (begge)
@@ -74,14 +79,30 @@ Vercel-adressen finnes, og CAPTCHA er på. Vent likevel med å dele adressen ute
 
 Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefonen over lokalnettet. Den trenger bare nøkkelen.
 
-### Fase D: Story 6.1 (Kevin, Stian leser spesifikasjonen)
+### Fase D: Story 6.1 (bygget og merget, PR 83)
 
-- [x] Spesifikasjonen for Story 6.1 er skrevet, gjennomgått av en reviewer (23 funn rettet) og godkjent av Kevin ([spec](implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md), `ready-for-dev`). Den har egen grense på 30 forslag per bruker, og migrasjonen må leses av Stian
-- [x] Bygge Story 6.1 fra spesifikasjonen (branch `story-6-1-regenerer-post`, 9. desember): feltet og «Nytt forslag» i postkortet, mock med faste forslag i demo, `regenerate-part` og egen grense på 30. Enhetstester, `scripts/test-migrasjoner.mjs` og nettlesertestene består
-- [ ] Stian leser migrasjonen `202612090002_story_6_1_post_suggestions.sql`, og så `npx supabase db push` **før** `npm run sync:edge` og `npx supabase functions deploy regenerate-part` (README, «Nytt KI-forslag for én post»)
-- [ ] `npm run test:live` etter utleggingen, så `regenerate.live.js` kjøres (med `GENERATE_TRIP_MOCK=1` i `.env` for mock-testen)
+- [x] Spesifikasjonen for Story 6.1 er skrevet, gjennomgått av en reviewer (23 funn rettet) og godkjent av Kevin ([spec](implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md)). Den har egen grense på 30 forslag per bruker
+- [x] Story 6.1 er bygget (Stian, 9. desember): feltet og «Nytt forslag» i postkortet, mock med faste forslag i demo, `regenerate-part` og egen grense på 30. Gjennomgangen ga 24 funn: 13 rettet, 2 utsatt og 9 avvist
+- [x] Migrasjonen `202612090002_story_6_1_post_suggestions.sql` er lest og kjørt, og `regenerate-part` er lagt ut (Stian, 9. desember)
+- [x] `regenerate.live.js`: 3 bestått, 2 hoppet over (grensetesten og mock-testen krever `GENERATE_TRIP_MOCK=1` i `.env`)
+- [x] Gjennomgått og merget av Kevin 14. desember (PR 83). Merget mot `main` består alle tester og bygget
 - [ ] Se på postkortet med forslaget i nettleseren på 390 px og 1280 px (ingen sidelengs rulling)
-- [ ] Prøve den med ekte KI (fase C)
+- [ ] Prøve den med ekte KI, og sette 6.1 til `done` i sprint-status
+- [ ] Vurdere å oppdatere AD-12 i arkitekturen: der står «validateTrip på hele turen», men kontrollen gjelder bare posten (Kevins beslutning)
+
+### Funn fra Oslo-testen 9. desember (Stian, PR 81 og 82)
+
+Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-oslo-funn.md).
+
+- [x] Funn 1: Ny tur forteller at en grundigere beskrivelse gir et bedre utkast, og utkastet sier at plasseringene kan være unøyaktige
+- [x] Funn 2: arrangøren kan legge til og fjerne poster og programposter i Utkast, i demo og live
+- [ ] Funn 3: tydeligere adminpanel. Utsatt (`deferred-work.md`)
+- [x] Funn 4: «Del turen (QR-kode)» i Admin
+- [x] Funn 5: avataren logget ut med én gang. Nå åpner den et kontovindu, og en anonym deltaker blir advart før utlogging. Unike deltakernavn per tur og «Fjern» i Admin hindrer dobbeltføringer. Migrasjonen `202612090001_deltaker_dubletter.sql` er kjørt
+- [x] Funn 6: bildebevis under Laget, bare for eget lag
+- [x] Funn 7: bildebeviset på en rebuspost åpnes i stort format
+- [ ] Rydde de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
+- [ ] Prøve for hånd på iPhone i live: kontovinduet, QR-lenken, bildebeviset under Laget og å legge til og fjerne i utkastet
 
 ### Fase E: avslutning og levering (begge)
 
@@ -105,6 +126,14 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 - [x] Protokoll for live på telefoner er skrevet ([live-telefon.md](docs/testprotokoller/live-telefon.md)), og README punkt 5 under 7.4 lenker dit (retrospektiv Epic 2, funn 1)
 - [x] En feil hos Supabase (svar med 5xx, for eksempel feil i SMTP-oppsettet) viser ikke lenger «Fikk ikke kontakt. Sjekk nettet …», men «Innloggingen virker ikke akkurat nå. Prøv igjen om litt, og si fra til den som drifter appen hvis det fortsetter.» (`authErrorMessage` i `auth.js`)
 - [ ] Følge med på en blank side eller en fane som ikke svarer i nettlesertestene (se «Kjente forbehold» i [e2e/README.md](e2e/README.md))
+
+## Gjort 6.–14. desember
+
+- Fase A ferdig: Stian har logget inn på Vercel-adressen, og grensen for e-post er 60 i timen (PR 79)
+- Innloggingen sier fra om feil hos Supabase i stedet for å skylde på nettet (Kevin, PR 78)
+- Live-test på Grünerløkka, og seks av sju funn er rettet (Stian, PR 81 og 82)
+- SENSOR.md er oppdatert, og avgrensningen om Android er ført inn (Stian, PR 80)
+- Story 6.1 er bygget, lagt ut og merget (Stian, gjennomgått av Kevin, PR 83)
 
 ## Gjort 3. desember
 
