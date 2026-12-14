@@ -34,8 +34,8 @@ npm run test:e2e   # nettlesertester, se e2e/README.md
 2. Kjør `npx supabase start` for å teste lokalt. Migrasjonene i `supabase/migrations/` kjøres i rekkefølge. De to første oppretter tabeller, RLS, en privat bilde-bucket og krever bildebevis på nye rebusinnsendinger, og de senere legger til regler fra storyene. Gruppen har et eget utviklingsprosjekt, `tripbuilder-ai`, der migrasjonene er kjørt (29. november). Se «Live-modus med Supabase» i [README](../README.md) for innlogging, KI-funksjonen og live-testene. `supabase/seed.sql` lager **kun lokalt** en prøvetur med invitasjonskode `demo-2026`.
 3. Lag `.env.local` fra `.env.example`. Sett `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` til URL og publishable key for utviklingsprosjektet (for lokale nøkler: `npx supabase status`). Start Vite på nytt.
 4. For en hostet Supabase-instans: kjør migrasjonen som en migrasjon via CLI mot **utviklingsinstansen**. Opprett tur/lag og kodehash for denne instansen; **ikke bruk demokoden i produksjon**.
-5. Under **Authentication**: aktiver Anonymous Sign-Ins for deltakerflyten og Email OTP/magic links for arrangøren. Sett riktig Site URL/redirect URL til lokal Vite/Vercel-URL. Anonymous Sign-Ins bør ha bot-beskyttelse (CAPTCHA/Turnstile) før offentlig deploy.
-6. Arrangøren logger inn via e-postlenke. En tur arrangøren selv oppretter i appen, får arrangørraden automatisk (en trigger i databasen). Bare for en tur som er lagt inn på annen måte, for eksempel fra seed, må du knytte brukeren til turen i SQL Editor (under). Når arrangøren publiserer en tur, får den en turkode (se «Publisering i live-modus» i [README](../README.md)). Deltakere bruker koden og velger navn, men flyten for å bli med er ikke gjennomgått som Story 3.1.
+5. Under **Authentication**: aktiver Anonymous Sign-Ins for deltakerflyten og Email OTP/magic links for arrangøren. Sett riktig Site URL/redirect URL til lokal Vite/Vercel-URL. Gruppens prosjekt har robotsjekk (Cloudflare Turnstile) på begge, se «CAPTCHA» i [README](../README.md).
+6. Arrangøren logger inn via e-postlenke. En tur arrangøren selv oppretter i appen, får arrangørraden automatisk (en trigger i databasen). Bare for en tur som er lagt inn på annen måte, for eksempel fra seed, må du knytte brukeren til turen i SQL Editor (under). Når arrangøren publiserer en tur, får den en turkode (se «Publisering i live-modus» i [README](../README.md)). Deltakere bruker koden og velger navn (Story 3.1, se «Bli med og sanntid i live-modus» i [README](../README.md)).
 7. For sanntid må du aktivere Postgres Changes for `trips`, `trip_members`, `teams`, `program_items`, `checkpoints`, `submissions` og `photos` i Supabase Realtime-publication. Uten dette kan deltakerne oppdatere siden manuelt for å se nye data.
 
 Eksempel (kjør etter at arrangøren har logget inn, med **ekte** bruker-UUID):
@@ -68,17 +68,20 @@ For lokal seed er tur-UUID-en som vist. For hostet miljø må du bruke faktisk U
 
 Et gyldig utkast kan publiseres fra **Utkast**. Turen får turkode, lenke og QR-kode (laget lokalt med pakken `qrcode`) og kan spilles på `/t/<slug>` med fiktive deltakere. Den lagres bare i nettleseren den ble publisert i, så lenken og QR-koden virker ikke på andre enheter. **Tilbakestill demo** på en publisert tur setter den tilbake til slik den ble publisert. Avpublisering og sletting finnes ikke ennå.
 
-## Ikke implementert ennå
+## Avgrensninger (14. desember 2026)
 
-- Å bli med med turkode og navn (Story 3.1). Live-publisering finnes, men en publisert tur kan ikke avpubliseres eller slettes.
-- Et ekte kall til språkmodellen er aldri prøvd. Funksjonen kjører med mock til gruppen har en nøkkel. Hver bruker kan be om høyst 10 utkast (se README).
-- Nye KI-forslag for deler av turen (Epic 6).
-- Opplåsing med GPS er laget (Story 3.2), men ikke felttestet. Den skjer i klienten, og posisjonen sendes aldri til serveren (AD-6). Arrangørens godkjenning er kontrollen.
-- Automatisk migrering fra dagens produksjonsdatabase.
-- Sanntid, innsendinger, poeng og bilder er ikke prøvd mot Supabase, og det må gjøres før dette kan kalles produksjonsklart.
+Alt i kjerneflyten er laget og prøvd i live, også ekte KI, å bli med med turkode, sanntid, innsendinger, poeng, bilder og opplåsing med GPS (felttestet, se [felttest-gps.md](testprotokoller/felttest-gps.md)). Dette er bevisst ikke laget:
 
-## Foreslått samarbeid i repoet
+- En publisert tur kan ikke avpubliseres eller slettes av arrangøren i live. En administrator sletter den med SQL ([slette-publisert-tur.md](slette-publisert-tur.md)).
+- Av Epic 6 er bare 6.1 laget (nytt KI-forslag for én post). 6.2 og 6.3 er utsatt til etter V1.
+- Opplåsingen med GPS skjer i klienten, og posisjonen sendes aldri til serveren (AD-6). Arrangørens godkjenning er kontrollen.
+- Ingen automatisk flytting av data fra databasen i den gamle Blåtur-appen.
 
-- Kjør `npm test` og `npm run build` etter endringer.
-- Claude kan arbeide med visuell komponentdesign, mens Codex tar datamodell, sikkerhet og integrasjonstester.
-- Bevar dagens Blåtur-app og database inntil den nye er testet med flere deltakere på to telefoner.
+Resten, med begrunnelse, står i [deferred-work.md](../implementation-artifacts/deferred-work.md).
+
+## Arbeidsmåte i repoet
+
+- Kjør `npm test` og `npm run build` etter endringer, og `npm run test:e2e` før merge. Definisjonen av ferdig står i [AGENTS.md](../AGENTS.md).
+- En story bygges med spesifikasjon først, så implementering og review (`bmad-build`). Spesifikasjonen og triageloggen ligger i `implementation-artifacts/`.
+- Hver økt med KI logges i `.logs/<person>/`, og åpne punkter samles i `issues.md` (se [CLAUDE.md](../CLAUDE.md)).
+- Migrasjoner leses av et menneske før de kjøres mot `tripbuilder-ai`.

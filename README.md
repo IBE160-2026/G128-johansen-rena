@@ -10,11 +10,32 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 - **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Alle sju epics er lukket. Av Epic 6 er bare 6.1 laget, og i Epic 7 er 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
-- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo, i testen med personer og i felttesten med GPS: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
-- **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
-- **Leveranser:** [Leveranser/product-brief.md](Leveranser/product-brief.md) er den gjeldende briefen. Kopien i `planning-artifacts/briefs/` er BMAD-arbeidskopien.
-- **Planleggingsdokumenter:** PRD, UX, arkitektur og epics/stories ligger i [planning-artifacts/](planning-artifacts/).
-- **QA:** Uavhengig QA i [OpenAI_QA/](OpenAI_QA/), og oppfølgingen av den i [planning-artifacts/qa-oppfolging-2026-10-28.md](planning-artifacts/qa-oppfolging-2026-10-28.md).
+- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo, i testen med personer og i felttesten med GPS: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md).
+
+## Hvor finner du hva
+
+| Hva | Hvor |
+|---|---|
+| Veiledning for sensor og testprotokoll | [SENSOR.md](SENSOR.md) |
+| Status og det som gjenstår | [TODO.md](TODO.md) og [sprint-status.yaml](implementation-artifacts/sprint-status.yaml) |
+| Kursbeskrivelsen | [docs/kursbeskrivelse.md](docs/kursbeskrivelse.md) |
+| Prosjektforslag, product brief og faglærers tilbakemelding | [Leveranser/](Leveranser/). [product-brief.md](Leveranser/product-brief.md) er den gjeldende briefen, og kopien i `planning-artifacts/briefs/` er arbeidskopien fra BMAD |
+| PRD | [prd.md](planning-artifacts/prds/prd-G128-johansen-rena-2026-10-11/prd.md), med beslutningene fra arbeidsmøtet 3. desember i §8 |
+| UX | [DESIGN.md](planning-artifacts/ux-designs/ux-G128-johansen-rena-2026-10-28/DESIGN.md) (utseende) og [EXPERIENCE.md](planning-artifacts/ux-designs/ux-G128-johansen-rena-2026-10-28/EXPERIENCE.md) (oppførsel) |
+| Arkitektur | [ARCHITECTURE-SPINE.md](planning-artifacts/architecture/architecture-G128-johansen-rena-2026-10-28/ARCHITECTURE-SPINE.md) (beslutningene), [LOSNINGSBESKRIVELSE.md](planning-artifacts/architecture/architecture-G128-johansen-rena-2026-10-28/LOSNINGSBESKRIVELSE.md) og [technology.md](planning-artifacts/architecture/technology.md) |
+| Epics og stories | [epics.md](planning-artifacts/epics.md) |
+| Den opprinnelige planen (oktober) | [gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md) |
+| Uavhengig QA av planene med en annen KI | [OpenAI_QA/](OpenAI_QA/), og oppfølgingen i [qa-oppfolging-2026-10-28.md](planning-artifacts/qa-oppfolging-2026-10-28.md) |
+| Spesifikasjon, review og triage per story | `implementation-artifacts/spec-*.md` |
+| Retrospektiver | `implementation-artifacts/epic-*-retro-*.md` (Epic 2, 3, 4, 5 og 7) |
+| Utsatt arbeid og avgrensninger, med begrunnelse | [deferred-work.md](implementation-artifacts/deferred-work.md) |
+| Testprotokoller | [docs/testprotokoller/](docs/testprotokoller/) |
+| Målinger av suksesskriteriene, ytelse og tilgang | [docs/maalinger/](docs/maalinger/) |
+| Oppsett av appen og Supabase | [docs/app-oppsett.md](docs/app-oppsett.md) og delene om live-modus under |
+| Arbeidsnotater og arbeidsmøtet 3. desember | [docs/notater/](docs/notater/) |
+| Sesjonslogger fra arbeidet med KI | `.logs/<person>/`, med åpne punkter i `issues.md` |
+| Regler for KI-agentene | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) og `.claude/skills/` |
+| Kode og tester | `src/`, `supabase/` (migrasjoner og Edge Functions), `tests/` og `e2e/` |
 
 ## Live-modus med Supabase (Story 2.1)
 
@@ -218,7 +239,7 @@ Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementa
 - KI-en er simulert i demomodus. I live lager Claude utkastet og forslagene til poster.
 - Live-modus er lagt ut på Vercel og prøvd for hånd på iPhone (Oslo-testen 9. desember og testen med personer 14. desember), i tillegg til live-testene mot Supabase.
 - Av Epic 6 er bare 6.1 laget (nytt KI-forslag for én post i Utkast). 6.2 og 6.3 er utsatt. Story 7.1 (gruppen kjører protokollen i SENSOR.md for hånd) og gjennomgangen med skjermleser i 7.2 er droppet.
-- Det er ikke avklart om en anonym deltaker kan bli arrangør med `updateUser({ email })` (se «CAPTCHA» over).
+- Det er ikke avklart om en anonym deltaker kan bli arrangør med `updateUser({ email })` (se «CAPTCHA» over). Med åpen registrering har det liten betydning, fordi alle kan lage en arrangørkonto. Blir registreringen stengt igjen, gjelder risikoen på nytt.
 - Sletting av bilder 30 dager etter turen kjører i live hver natt (`purge-media`, se «Personvern for bilder»).
 
 ## Medlemmer

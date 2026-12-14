@@ -58,7 +58,7 @@ I en ren klon av koden før mergingen, 26. november: bygget, 825 enhetstester, 4
 - **Ikke ferdig:** bli med med turkode og navn (3.1), nye KI-forslag (Epic 6), og sluttkontroll, måling av suksesskriterier og deploy (Epic 7).
 - **Opprydding før levering:**
   - `product-brief-template.md` ligger i rotmappen.
-  - [START_LOKALT.md](../start-lokalt.md) (nå `start-lokalt.md`) omtaler en gammel database.
+  - `START_LOKALT.md` omtaler en gammel database. (Fila er fjernet 14. desember og erstattet av [SENSOR.md](../../SENSOR.md) og [app-oppsett.md](../app-oppsett.md).)
   - Spesifikasjonen for 4.1 står som `review`, mens sprint-status sier `done`.
 - **Tiltak:** de åpne tiltakene står under `action_items` i [sprint-status](../../implementation-artifacts/sprint-status.yaml).
 
