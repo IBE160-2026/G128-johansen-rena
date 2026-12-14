@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LocationPicker from './LocationPicker.jsx'
 import ChangedChip from './ChangedChip.jsx'
-import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, draftErrors, MAX_PROGRAM_ITEMS, POST_FIELDS, removeElement, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, destinationLeakWarnings, draftErrors, leakLabel, MAX_PROGRAM_ITEMS, named, POST_FIELDS, removeElement, TRIP_TEXT_LIMITS, updateArea, updateElement, updateTheme, updateTripText } from '../lib/draftEdit.js'
 import { APPLY_TEXTS, instructionError, MAX_INSTRUCTION, MIN_INSTRUCTION, regenerateFailureText } from '../lib/aiRegenerate.js'
 import { regenerate } from '../lib/api.js'
 import { distanceMeters } from '../lib/geo.js'
@@ -25,7 +25,6 @@ const ROWS = {
   program_items: { add: 'Legg til programpost', what: 'programposten', max: MAX_PROGRAM_ITEMS, limit: `Du kan ha høyst ${MAX_PROGRAM_ITEMS} programposter. Fjern en for å legge til en ny.` },
   checkpoints: { add: 'Legg til post', what: 'posten', max: MAX_POSTS, limit: `Du kan ha høyst ${MAX_POSTS} poster. Fjern en for å legge til en ny.` },
 }
-const named = (title) => (typeof title === 'string' && title.trim() ? `«${title.trim()}»` : 'uten tittel')
 
 /** Tekstfelt med feil ved feltet (rød kant, aria-invalid, melding). */
 function Field({ id, label, errors = [], children }) {
@@ -230,6 +229,8 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
   const checkpoints = draft.checkpoints
   const teams = draft.teams
   const errors = draftErrors(draft)
+  // Varsel, ikke feil: synlige tekster som nevner den hemmelige destinasjonen. Teller ikke og sperrer ikke Publiser.
+  const leaks = destinationLeakWarnings(draft)
   const heldCount = Object.values(held).reduce((n, list) => n + list.length, 0)
   // Felt som ikke er lagret, vises først, så «Ikke lagret» alltid synes ved feltet
   const errorsFor = (id, ...fields) => [...(held[id] ?? []), ...(errors.byId[id] ?? [])].filter((e) => fields.includes(e.field))
@@ -462,6 +463,7 @@ export default function DraftEditor({ draft, update, held = {}, intro, participa
               : heldCount > 0
                 ? <p className="field-error draft-count">Rett feltene som ikke er lagret</p>
                 : <p className="draft-count draft-ok">{publishAllowed ? 'Utkastet er klart for publisering' : 'Utkastet har ingen feil'}</p>}
+          {leaks.length > 0 && <ul className="draft-general draft-warning" role="status">{leaks.map((l) => <li key={l.path}>{leakLabel(l.path, draft)}: {l.message}</li>)}</ul>}
           {errors.general.length > 0 && <ul className="draft-general">{errors.general.map((g, i) => <li key={`${g.path}-${i}`} className="field-error">{g.message}</li>)}</ul>}
           <div className="draft-actions">
             <button type="button" className="button gold" disabled={!publishAllowed || areaPending} onClick={onPublish}>Publiser</button>

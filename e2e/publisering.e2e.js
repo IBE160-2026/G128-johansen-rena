@@ -26,8 +26,8 @@ describe('publisering av en tur (Story 2.7)', () => {
 
   step('utkastet får egne tekster som kan redigeres', async () => {
     await createDraft(organizer)
-    assert.equal(await organizer.run(() => document.querySelector('#trip-name').value), 'Tur til Budapest')
-    assert.match(await organizer.run(() => document.querySelector('#trip-description').value), /^3 dager i Budapest for 9 deltakere/)
+    assert.equal(await organizer.run(() => document.querySelector('#trip-name').value), 'Blåtur')
+    assert.match(await organizer.run(() => document.querySelector('#trip-description').value), /^3 dager for 9 deltakere/)
     await organizer.fill('#trip-name', '')
     assert.equal(await publishEnabled(organizer), false)
     await organizer.fill('#trip-name', 'Blåtur på Øya')

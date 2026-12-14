@@ -222,6 +222,63 @@ export function draftTextIssues(draft) {
   return issues
 }
 
+/** Tekstene deltakerne ser før arrangøren viser destinasjonen (PRD §8 punkt 12). Postene er skjult og er ikke med. */
+const VISIBLE_TEXTS = {
+  trip: ['name', 'description', 'announcement'],
+  program_items: ['title', 'description'],
+  teams: ['name'],
+}
+
+/** Skiller mellom leddene: `,` `;` `/` `&`, parenteser, tankestrek med mellomrom rundt og ordet «og». */
+const TERM_SEPARATOR = /[,;/()&]|\s[-–—]\s|(?<![\p{L}\p{N}])og(?![\p{L}\p{N}])/iu
+
+/**
+ * Leddene i en destinasjon («Praha, Tsjekkia» og «Praha og Wien» gir begge), NFC-normalisert og med ett mellomrom
+ * mellom ordene. Ledd med færre enn to bokstaver hoppes over.
+ */
+function destinationTerms(destination) {
+  if (typeof destination !== 'string') return []
+  return destination.normalize('NFC').split(new RegExp(TERM_SEPARATOR, 'giu'))
+    .map((part) => part.replace(/\s+/g, ' ').trim())
+    .filter((part) => (part.match(/\p{L}/gu) ?? []).length >= 2)
+}
+
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Ren kontroll av at tekstene deltakerne ser før avsløringen, ikke nevner destinasjonen slik arrangøren skrev den:
+ * turnavnet, beskrivelsen, velkomstbeskjeden, programmet og lagnavnene. Hele ord, uten forskjell på store og små
+ * bokstaver, NFC-normalisert. Andre navneformer («Prague»), bøyde former, aksentvarianter («Malaga» for «Málaga»)
+ * og landemerker fanges ikke her, bare av prompten.
+ * Én feil per felt.
+ * @param {unknown} draft
+ * @param {unknown} destination
+ * @returns {Issue[]} med stier som `trip.name` og `program_items[2].title`
+ */
+export function destinationLeakIssues(draft, destination) {
+  /** @type {Issue[]} */
+  const issues = []
+  if (!isObject(draft)) return issues
+  // mellomrom i leddet treffer alle slags mellomrom i teksten («New  York», hardt mellomrom)
+  const terms = destinationTerms(destination).map((term) => ({ term, pattern: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(term).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}])`, 'iu') }))
+  if (terms.length === 0) return issues
+  const check = (item, fields, at) => {
+    if (!isObject(item)) return
+    for (const field of fields) {
+      const value = item[field]
+      if (typeof value !== 'string') continue
+      const text = value.normalize('NFC')
+      const hit = terms.find(({ pattern }) => pattern.test(text))
+      if (hit) issues.push({ path: `${at}.${field}`, message: `Teksten nevner destinasjonen «${hit.term}», som deltakerne ikke skal se før den vises. Skriv teksten uten destinasjonen.` })
+    }
+  }
+  check(draft.trip, VISIBLE_TEXTS.trip, 'trip')
+  for (const section of ['program_items', 'teams']) {
+    if (Array.isArray(draft[section])) draft[section].forEach((item, i) => check(item, VISIBLE_TEXTS[section], `${section}[${i}]`))
+  }
+  return issues
+}
+
 export const MIN_DESCRIPTION = 30
 export const MAX_DESCRIPTION = 4000
 export const MAX_DESTINATION = 200

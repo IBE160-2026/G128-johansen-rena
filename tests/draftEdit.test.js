@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, draftErrors, MAX_PROGRAM_ITEMS, POST_FIELDS, postSuggestionIssues, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, applyPostSuggestion, areaError, destinationLeakWarnings, draftErrors, leakLabel, MAX_PROGRAM_ITEMS, named, POST_FIELDS, postSuggestionIssues, removeElement, updateArea, updateElement, updateTheme, updateTripText } from '../src/lib/draftEdit.js'
 import { MAX_POSTS, validateTrip } from '../src/lib/validate.js'
 
 const base = () => ({
@@ -271,4 +271,49 @@ test('postSuggestionIssues: bare denne postens feil, også tekstgrensene, tom be
   many.checkpoints[10] = { ...many.checkpoints[10], latitude: 48.5 }
   assert.deepEqual(postSuggestionIssues(many, 1, suggestion()), [])
   assert.equal(POST_FIELDS.length, 7)
+})
+
+// Hemmelig destinasjon (spec-turnavn-skjuler-destinasjon): varsel i Utkast, ikke feil
+const hidden = (name, over = {}) => { const d = base(); d.trip = { ...d.trip, name: 'Helg med venner', destination: 'Praha', destination_revealed: false, ...over }; if (name) d.trip.name = name; return d }
+
+test('destinationLeakWarnings: arrangøren skriver destinasjonen mens den er skjult, gir varsel', () => {
+  const d = hidden('Helg i Praha')
+  assert.deepEqual(destinationLeakWarnings(d).map((w) => w.path), ['trip.name'])
+  assert.deepEqual(destinationLeakWarnings(hidden()), [])
+})
+
+test('destinationLeakWarnings: varselet teller ikke som feil og sperrer ikke publisering', () => {
+  const d = hidden('Helg i Praha')
+  assert.equal(validateTrip(d).ok, true)
+  assert.equal(draftErrors(d).count, 0)
+  assert.equal(destinationLeakWarnings(d).length, 1)
+})
+
+test('destinationLeakWarnings: ingen varsel i demo eller når destinasjonen er vist eller mangler', () => {
+  assert.deepEqual(destinationLeakWarnings(hidden('Helg i Praha', { destination_revealed: undefined })), [])
+  assert.deepEqual(destinationLeakWarnings(hidden('Helg i Praha', { destination_revealed: true })), [])
+  assert.deepEqual(destinationLeakWarnings(hidden('Helg i Praha', { destination: undefined })), [])
+  assert.deepEqual(destinationLeakWarnings(hidden('Helg i Praha', { destination: '  ' })), [])
+  assert.deepEqual(destinationLeakWarnings(null), [])
+})
+
+test('leakLabel: lesbart navn på feltet i varselet', () => {
+  const d = { trip: {}, program_items: [{ title: 'Lunsj' }, { title: '   ' }], teams: [{ name: 'Ulvene' }, { name: ' ' }] }
+  assert.equal(leakLabel('trip.name', d), 'Turnavnet')
+  assert.equal(leakLabel('trip.description', d), 'Beskrivelsen')
+  assert.equal(leakLabel('trip.announcement', d), 'Velkomstbeskjeden')
+  assert.equal(leakLabel('program_items[0].title', d), 'Programmet, «Lunsj»')
+  assert.equal(leakLabel('program_items[0].description', d), 'Programmet, «Lunsj» (beskrivelse)')
+  assert.equal(leakLabel('program_items[1].title', d), 'Programmet, uten tittel')
+  assert.equal(leakLabel('program_items[5].title', d), 'Programmet, uten tittel')
+  assert.equal(leakLabel('teams[0].name', d), 'Laget «Ulvene»')
+  assert.equal(leakLabel('teams[1].name', d), 'Laget uten navn')
+  assert.equal(leakLabel('checkpoints[0].title', d), 'Teksten')
+  assert.equal(leakLabel('teams[0].name', null), 'Laget uten navn')
+})
+
+test('named: anførselstegn, eller reserveteksten når navnet er tomt', () => {
+  assert.equal(named(' Lunsj '), '«Lunsj»')
+  assert.equal(named('  '), 'uten tittel')
+  assert.equal(named(undefined, 'uten navn'), 'uten navn')
 })
