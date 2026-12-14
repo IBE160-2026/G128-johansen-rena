@@ -1,12 +1,12 @@
 # Rapport til Stian: 25.–26. november
 
-> **Historisk.** Rapporten viser status 26. november, før Supabase var satt opp. Status nå står i [SENSOR.md](../SENSOR.md), [TODO.md](../TODO.md) og [notatet fra Stian 29. november](til-kevin-2026-11-29.md).
+> **Historisk.** Rapporten viser status 26. november, før Supabase var satt opp. Status nå står i [SENSOR.md](../../SENSOR.md), [TODO.md](../../TODO.md) og [notatet fra Stian 29. november](til-kevin-2026-11-29.md).
 
 ## Kortversjonen
 
 - Hele kjerneflyten virker nå i **demomodus**: lag en tur, publiser den, spill den og følg opp underveis.
 - Vi har **ikke Supabase ennå**. Ingenting er prøvd i live-modus, og KI-en er simulert.
-- Det finnes nå en **sensorstøtte** ([SENSOR.md](../SENSOR.md)) og **nettlesertester** (`npm run test:e2e`).
+- Det finnes nå en **sensorstøtte** ([SENSOR.md](../../SENSOR.md)) og **nettlesertester** (`npm run test:e2e`).
 - Alt, også sensorstøtten og den siste feilrettingen, ligger i `main` (pull request 31).
 
 ## Det som er gjort
@@ -17,8 +17,8 @@
 | Epic 5 | Endre, legge til og deaktivere under turen, med varsel til deltakerne | I `main`, satt til `done` |
 | Story 2.2, 2.3, 2.5–2.7 | Beskrive tur, utkast fra mock-KI, redigering, tema og publisering med turkode, lenke og QR-kode | I `main`, satt til `done` |
 | Mobilvisning | Rettet ledertavlen, tidslinjen i programmet, trykkflater under 48 px og entall i tekster | I `main` |
-| Retrospektiv | [Epic 4](../implementation-artifacts/epic-4-retro-2026-11-26.md) og [Epic 5](../implementation-artifacts/epic-5-retro-2026-11-26.md), begge «godkjent med åpne punkter» (gjelder demo) | I `main` |
-| Nettlesertester | Mobilflyten, Epic 4 og 5, publisering og utseendet. Se [e2e/README.md](../e2e/README.md) | I `main` (pull request 30 og 31) |
+| Retrospektiv | [Epic 4](../../implementation-artifacts/epic-4-retro-2026-11-26.md) og [Epic 5](../../implementation-artifacts/epic-5-retro-2026-11-26.md), begge «godkjent med åpne punkter» (gjelder demo) | I `main` |
+| Nettlesertester | Mobilflyten, Epic 4 og 5, publisering og utseendet. Se [e2e/README.md](../../e2e/README.md) | I `main` (pull request 30 og 31) |
 | Sensorstøtte | Oppstart uten nøkler, testprotokoll i 16 steg, hva som er laget, og hvor grunnlaget for vurderingen ligger | I `main` (pull request 31) |
 
 Storyene i Epic 4, 5 og 2 ble merget i pull request 15–27. Story 4.1 har ingen dokumentert review. De andre storyene har funn fra review i spesifikasjonen.
@@ -46,7 +46,7 @@ I en ren klon av koden før mergingen, 26. november: bygget, 825 enhetstester, 4
 ## Det jeg trenger fra deg
 
 1. **Kjør testene hos deg:** hent siste `main`, og kjør `npm install`, `npm test` og `npm run test:e2e`. Du trenger Node 22.12 eller nyere og Chrome.
-2. **Les [SENSOR.md](../SENSOR.md), og følg testprotokollen for hånd.** Si fra om noe ikke stemmer, eller om en side blir blank eller ikke oppdateres.
+2. **Les [SENSOR.md](../../SENSOR.md), og følg testprotokollen for hånd.** Si fra om noe ikke stemmer, eller om en side blir blank eller ikke oppdateres.
 3. **Ta stilling sammen med meg:**
    - samtykke, lagringstid og sletting av bilder (skulle vært avklart før Story 4.4)
    - hvordan sanntid skal vises på eksamen
@@ -58,8 +58,8 @@ I en ren klon av koden før mergingen, 26. november: bygget, 825 enhetstester, 4
 - **Ikke ferdig:** bli med med turkode og navn (3.1), nye KI-forslag (Epic 6), og sluttkontroll, måling av suksesskriterier og deploy (Epic 7).
 - **Opprydding før levering:**
   - `product-brief-template.md` ligger i rotmappen.
-  - [START_LOKALT.md](START_LOKALT.md) omtaler en gammel database.
+  - [START_LOKALT.md](../start-lokalt.md) (nå `start-lokalt.md`) omtaler en gammel database.
   - Spesifikasjonen for 4.1 står som `review`, mens sprint-status sier `done`.
-- **Tiltak:** de åpne tiltakene står under `action_items` i [sprint-status](../implementation-artifacts/sprint-status.yaml).
+- **Tiltak:** de åpne tiltakene står under `action_items` i [sprint-status](../../implementation-artifacts/sprint-status.yaml).
 
 **Et tips:** Ikke kjør to KI-økter i samme mappe samtidig. Det skjedde 26. november. Da havnet en commit fra den ene økten på branchen til den andre, og to loggfiler fikk samme nummer.

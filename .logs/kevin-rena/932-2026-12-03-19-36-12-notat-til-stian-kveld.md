@@ -6,7 +6,7 @@
 Sende Stian det han må gjøre etter PR #61 og #60. Kevin valgte et notat i repoet med PR og merge (Slack er ikke autorisert).
 
 ### Plan
-- Skrive `docs/til-stian-2026-12-03-kveld.md` og lenke det fra TODO.md.
+- Skrive `docs/notater/til-stian-2026-12-03-kveld.md` og lenke det fra TODO.md.
 
 ### Resultat
 - **Notatet:**

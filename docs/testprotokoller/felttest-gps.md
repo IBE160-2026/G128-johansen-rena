@@ -5,7 +5,7 @@ Protokoll for den delen av SM-4 som krever ekte GPS: *I en felttest med ekte GPS
 ## Forutsetninger
 
 - **Live-modus på en https-adresse** (Story 7.4). Demo bruker aldri ekte GPS, bare posisjonssimulatoren (`shouldTrackReal` i `src/lib/geo.js`). Over http på lokalnettet gir nettleseren ingen posisjon, fordi posisjon bare gis i en sikker kontekst.
-- Migrasjonene, anonym innlogging og live-testene er kjørt (se [notatet til Stian](../til-stian-2026-12-03.md)).
+- Migrasjonene, anonym innlogging og live-testene er kjørt (se [notatet til Stian](../notater/til-stian-2026-12-03.md)).
 - Godt vær og dagslys, utendørs.
 
 ## Oppsett

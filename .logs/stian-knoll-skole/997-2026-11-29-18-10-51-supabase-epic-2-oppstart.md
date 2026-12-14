@@ -6,13 +6,13 @@
 Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2.4), sette språket i BMAD til norsk og skrive et notat til Kevin.
 
 ### Plan
-- Leste Kevins [rapport til Stian](../../docs/rapport-til-stian-2026-11-26.md) og [loggen til den](../kevin-rena/962-2026-11-26-22-24-47-rapport-til-stian.md), og begge issues-listene.
+- Leste Kevins [rapport til Stian](../../docs/notater/rapport-til-stian-2026-11-26.md) og [loggen til den](../kevin-rena/962-2026-11-26-22-24-47-rapport-til-stian.md), og begge issues-listene.
 - Avklarte oppsettet med Stian: et nytt hostet Supabase-prosjekt (ikke «CharterFeber AI»). Det finnes ingen Anthropic-nøkkel ennå, så Edge Function testes med falske Claude-svar.
 - `bmad-build` stoppet med `missing config value communication_language`. Rettet det før bygging.
 
 ### Resultat
 - `_bmad/custom/config.toml` fikk `[core] communication_language = "Norwegian"`. Verdien sto i `_bmad/core/config.yaml`, men ikke i `_bmad/config.toml`, som skriptene leser. `render_skill.py` for `bmad-build` virker nå.
-- [docs/til-kevin-2026-11-29.md](../../docs/til-kevin-2026-11-29.md) forklarer endringen og sier at Stian har begynt på 2.1 og 2.4.
+- [docs/notater/til-kevin-2026-11-29.md](../../docs/notater/til-kevin-2026-11-29.md) forklarer endringen og sier at Stian har begynt på 2.1 og 2.4.
 - Begge ble committet på branchen `bmad-sprak-norsk` (`0bd8e8a`). Branchen er ikke pushet.
 - Arbeidet med Story 2.1 og 2.4 er ikke startet. Maskinen har verken Supabase CLI eller Docker.
 
@@ -28,13 +28,13 @@ Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2
 Finne hvilke oppgaver Stian har, starte Supabase-delene i Epic 2 (Story 2.1 og 2.4), sette språket i BMAD til norsk og skrive et notat til Kevin.
 
 ### Plan
-- Leste Kevins [rapport til Stian](../../docs/rapport-til-stian-2026-11-26.md), [loggen til den](../kevin-rena/962-2026-11-26-22-24-47-rapport-til-stian.md) og begge issues-listene.
+- Leste Kevins [rapport til Stian](../../docs/notater/rapport-til-stian-2026-11-26.md), [loggen til den](../kevin-rena/962-2026-11-26-22-24-47-rapport-til-stian.md) og begge issues-listene.
 - Rettet BMAD-språket (`bmad-build` stoppet uten `communication_language`) og skrev notat til Kevin.
 - Valg fra Stian: nytt hostet Supabase-prosjekt `tripbuilder-ai` (ikke «CharterFeber AI»), ingen Anthropic-nøkkel ennå, 2.1 før 2.4, ny branch fra main, hjelpeagenter, secret key i `.env` for live-testen, kjør migrasjonene, «Ny tur» skjult i live.
 - Bygget Story 2.1 med `bmad-build`: [spesifikasjonen](../../implementation-artifacts/spec-2-1-arrangoren-logger-inn-med-magisk-lenke.md) (status `done`, med reviewlogg).
 
 ### Resultat
-- Branch `bmad-sprak-norsk` (`0bd8e8a`): `_bmad/custom/config.toml` med `communication_language = "Norwegian"` og [notat til Kevin](../../docs/til-kevin-2026-11-29.md). Ikke pushet.
+- Branch `bmad-sprak-norsk` (`0bd8e8a`): `_bmad/custom/config.toml` med `communication_language = "Norwegian"` og [notat til Kevin](../../docs/notater/til-kevin-2026-11-29.md). Ikke pushet.
 - Branch `story-2-1-magisk-lenke` (`0220b53`, fra main, med språkfiksen i `d87075f`). Ikke pushet.
   - Migrasjoner `202611290001_story_2_1_trips_access.sql` (status, area og theme; innsetting for e-postbrukere; trigger som lager arrangørraden) og `202611290002_service_role_grants.sql` (nye Supabase-prosjekter gir ikke `service_role` tilgang automatisk).
   - Live-modus: startside med «Lag en tur», innlogging med magisk lenke (`/logg-inn`) og Mine turer med «Logg ut». All Supabase-tilgang i `api.js`, rene hjelpere i `src/lib/auth.js`.
@@ -145,7 +145,7 @@ Ingen nye.
 Legge PR-ene og rekkefølgen for merging til i beskjeden til Kevin, og skrive en kort beskrivelse av dagen.
 
 ### Plan
-- Oppdatere `docs/til-kevin-2026-11-29.md` på `bmad-sprak-norsk` (PR #32).
+- Oppdatere `docs/notater/til-kevin-2026-11-29.md` på `bmad-sprak-norsk` (PR #32).
 
 ### Resultat
 - Beskjeden har nå «Kort om i dag» (2.1, 2.4, 2.5 live, rettingen av hvit side, testene), PR-ene #32–#35 i rekkefølge med hva Kevin bør se på, oppsett for Supabase og live-tester, og hva som gjenstår i Epic 2. Commit `f4d9793`, pushet; tittelen på PR #32 er oppdatert.

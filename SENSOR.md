@@ -187,4 +187,15 @@ Del 1 til 3 i dette dokumentet. Oppsett av Supabase står i [docs/app-oppsett.md
 
 ### Ryddighet i repoet
 
-Hemmeligheter skal ligge i `.env` eller `.env.local`, som ikke sjekkes inn (`.gitignore`). [.env.example](.env.example) viser hvilke variabler som finnes. Planer ligger i `planning-artifacts/`, arbeid underveis i `implementation-artifacts/`, og leveranser i `Leveranser/`. `planning-artifacts/briefs/` har en arbeidskopi av briefen. Den gjeldende ligger i `Leveranser/`.
+Hemmeligheter skal ligge i `.env` eller `.env.local`, som ikke sjekkes inn (`.gitignore`). [.env.example](.env.example) viser hvilke variabler som finnes. Mappene i roten:
+
+| Mappe | Innhold |
+|---|---|
+| `Leveranser/` | Prosjektforslaget (`prosjektforslag.md`) og den gjeldende product brief, med faglærers tilbakemelding |
+| `planning-artifacts/` | Planene: PRD, UX, arkitektur, epics og stories. `briefs/` har en arbeidskopi av briefen |
+| `implementation-artifacts/` | Arbeid underveis: spesifikasjoner per story, sprint-status, retrospektiver og utsatt arbeid |
+| `docs/` | Oppsett, målinger (`maalinger/`), testprotokoller (`testprotokoller/`), notater mellom gruppemedlemmene (`notater/`) og kursbeskrivelsen |
+| `OpenAI_QA/` | Den uavhengige kvalitetssikringen av planene, med oppdraget (`oppdrag.md`) |
+| `.logs/` | Sesjonslogger fra arbeidet med KI, én mappe per gruppemedlem |
+| `src/`, `supabase/`, `tests/`, `e2e/` og `scripts/` | Koden og testene |
+| `_bmad/` og `.claude/` | BMAD-metoden og skillene KI-agentene bruker |

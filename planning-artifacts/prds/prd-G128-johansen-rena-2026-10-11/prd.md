@@ -335,7 +335,7 @@ Agentflyten skal kunne kjøres med mock- eller stub-data når eksterne API-er ik
 
 7. *Juks med posisjon:* Gruppen aksepterer at posisjonen bare sjekkes i nettleseren. Arrangørens godkjenning er kontrollen (2026-10-28).
 
-**Besluttet i arbeidsmøtet (2026-12-03),** etter [agendaen](../../../docs/arbeidsmote-2026-12-03.md):
+**Besluttet i arbeidsmøtet (2026-12-03),** etter [agendaen](../../../docs/notater/arbeidsmote-2026-12-03.md):
 
 4. *Sanntid på eksamen:* To faner i demo er den sikre veien. Er deploy klar, vises det også på to telefoner i live.
 6. *Personvern for bilder:* Deltakeren ser en samtykketekst når hen blir med, og bildene slettes automatisk 30 dager etter turen. Bildefunksjonen ble bygget før dette var avklart (Epic 4), og samtykke og sletting må bygges før ekte bilder lastes opp i live.
