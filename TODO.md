@@ -25,7 +25,7 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
-| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort. Igjen: VoiceOver | Begge | 1–2 t hver | Ingenting |
+| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort, og 7.1 og VoiceOver er droppet. Igjen: de åpne punktene under | Begge | 1–2 t hver | Ingenting |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
 | D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
@@ -63,7 +63,8 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 - [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
 - [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
 - [ ] Prøve en utløpt og en brukt innloggingslenke
-- [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
+- [x] ~~Story 7.2: VoiceOver på iPhone gjennom deltakerflyten~~ Droppet 14. desember. SENSOR.md sier at appen ikke er prøvd med skjermleser (`deferred-work.md`)
+- [ ] Story 7.2, resten: lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
 - [x] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md). Den gikk bra (meldt av Kevin 14. desember)
 - [ ] Føre resultatet av felttesten inn under SM-4 i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
 - [ ] Notere tilkoblingstiden hvis sanntid bruker mer enn 5 s igjen

@@ -182,6 +182,9 @@
 - source_spec: `planning-artifacts/epics.md`
   summary: Story 7.1 (gruppen kjører testprotokollen i SENSOR.md for hånd på mobil og PC) gjøres ikke.
   evidence: Beslutning Kevin 2026-12-14. `npm run test:e2e` (84 tester) går gjennom kjerneflyten i demo automatisk, og appen er prøvd i live i Oslo-testen 9. desember og i felttesten med GPS. Risiko: et steg i protokollen i SENSOR.md kan være utdatert uten at noen har sett det.
+- source_spec: `planning-artifacts/epics.md`
+  summary: Gjennomgangen med skjermleser (VoiceOver på iPhone) i Story 7.2 gjøres ikke.
+  evidence: Beslutning Kevin 2026-12-14. Lighthouse gir tilgjengelighet 1,0 på alle sider, og `e2e/tastatur.e2e.js` og `e2e/utseende.e2e.js` prøver tastatur, fokus, trykkflater og overskriftsnivåer. De automatiske kontrollene finner bare en del av feilene, og SENSOR.md sier at appen ikke er prøvd med skjermleser.
 - source_spec: `docs/arbeidsmote-2026-12-03.md`
   summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
   evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).
