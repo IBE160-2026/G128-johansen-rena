@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 ## Status (14. desember 2026)
 
-- **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Epic 1–6 er ferdige (av Epic 6 bare 6.1), og i Epic 7 er 7.2–7.4 ferdige og 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Alle sju epics er lukket. Av Epic 6 er bare 6.1 laget, og i Epic 7 er 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
 - **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo, i testen med personer og i felttesten med GPS: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
