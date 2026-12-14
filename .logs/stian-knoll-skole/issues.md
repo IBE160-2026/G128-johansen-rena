@@ -87,7 +87,7 @@
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — grensetesten og mock-testen i `regenerate.live.js` hoppes over uten `GENERATE_TRIP_MOCK=1` i `.env`; kjør dem med mock, eller la grensetesten kjøre uten (den kaller aldri KI-en)
 - [ ] 2026-12-14 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — retrospektiv for Epic 6 (fase E); epicen er lukket med bare 6.1, og 6.2 og 6.3 er utsatt til etter V1
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — prøv en ny adresse og en anonym deltaker på Vercel etter deploy («Allow new users to sign up» sto alt på i Supabase)
-- [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — legg Vercel-adressen inn i SENSOR.md før innlevering
+- [x] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — legg Vercel-adressen inn i SENSOR.md før innlevering (løst 2026-12-14: PR #101 og #102 la den inn)
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — vurder å stenge registreringen etter sensuren, sammen med sletting av Claude-nøkkelen
 - [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — review (bmad-build steg 4) av delingssiden og bilder som utløper (løst 2026-12-14: 20 rader i triageloggen)
 - [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — prøv fornyelsen av bildeadresser etter 50 min i live

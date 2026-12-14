@@ -20,7 +20,7 @@ Fullføre spesifikasjonen [spec-delingsside-og-bilder-som-utloper.md](../../impl
   - to nye nettlesersteg: bildet kommer tilbake uten ny lasting, også i et åpent vindu, og meldingen vises i Rebus og i køen
 - Det nye steget for bildevinduet er prøvd ved å fjerne rettelsen midlertidig: steget feilet.
 - `npm test` 1124/1124, `npm run build && npm run check:dist` OK, `npm run test:e2e` 88/88, `publish.live.js` 10/10 mot `tripbuilder-ai`, `sync:edge` uten endringer.
-- Spesifikasjonen har status `done`. Endringene er ikke committet, og PR #106 er fortsatt et utkast.
+- Spesifikasjonen har status `done`. Commit `24d264b` på `delingsside-og-bilder`, og PR #106 merget til `main` (`62d8a2e`) 14. desember 2026.
 
 ### Åpne punkter
 - Prøv i live etter merge: «Vis destinasjon» i Admin, så «Del turen (QR-kode)». Siden skal si at deltakerne ser destinasjonen. Fornyelsen av bildeadresser etter 50 minutter er ikke prøvd i live, og koblingen i TripContext er ikke testet.
