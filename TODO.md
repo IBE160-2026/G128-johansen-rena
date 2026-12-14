@@ -8,7 +8,7 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] UX og arkitekturen er gjennomgått og godkjent av begge (3. desember)
 - [x] Epic 1: demomodus, prøvetur, rollevalg, program og kart
 - [x] Epic 2: arrangørflyten. Det ekte KI-kallet er prøvd 3. desember, se fase C ([retrospektiv](implementation-artifacts/epic-2-retro-2026-12-03.md))
-- [x] Epic 3: geolåst rebus og poeng. Felttesten med GPS og prøving for hånd i live gjenstår ([retrospektiv](implementation-artifacts/epic-3-retro-2026-12-03.md))
+- [x] Epic 3: geolåst rebus og poeng. Felttesten med GPS er gjort og gikk bra, og appen er prøvd i live i Oslo-testen ([retrospektiv](implementation-artifacts/epic-3-retro-2026-12-03.md))
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. 6.2 og 6.3 er utsatt arbeid, og retrospektiven gjenstår (fase E)
@@ -25,13 +25,13 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
-| B | Prøve live sammen på telefoner, og felttest med GPS. Oslo-testen 9. desember er gjort | Begge | 3–5 t hver | Ingenting |
+| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort. Igjen: 7.1 og VoiceOver | Begge | 1–2 t hver | Ingenting |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
 | D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
-Til sammen gjenstår det omtrent 3–4 arbeidsdager for dere to til sammen. Det usikre er felttesten med GPS og testen med personer, som kan avdekke nye feil.
+Til sammen gjenstår det omtrent 3–4 arbeidsdager for dere to til sammen. Det usikre er testen med personer, som kan avdekke nye feil.
 
 ### Fase A: resten av oppsettet i Supabase og Vercel (ferdig)
 
@@ -64,7 +64,8 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 - [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
 - [ ] Prøve en utløpt og en brukt innloggingslenke
 - [ ] Story 7.2, resten: VoiceOver på iPhone gjennom deltakerflyten, lese mikroteksten selv, og måle på en ekte telefon mot den publiserte adressen
-- [ ] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md): fire steder, iPhone og 24 forsøk. Avgjør om opplåsingen trenger en margin for GPS-feil
+- [x] Felttest med GPS (SM-4) etter [protokollen](docs/testprotokoller/felttest-gps.md). Den gikk bra (meldt av Kevin 14. desember)
+- [ ] Føre resultatet av felttesten inn under SM-4 i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
 - [ ] Notere tilkoblingstiden hvis sanntid bruker mer enn 5 s igjen
 
 ### Fase C: ekte KI og test med personer (begge)
