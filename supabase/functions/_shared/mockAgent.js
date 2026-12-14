@@ -18,13 +18,16 @@ const EXTRA_TEAMS = [
   { name: 'Delfinene', emoji: '🐬' }, { name: 'Hjortene', emoji: '🦌' }, { name: 'Pantrene', emoji: '🐆' },
 ]
 
-/** Navn, beskrivelse og velkomstbeskjed som passer forespørselen, ikke prøveturens. */
-function tripTexts(destination, dayCount, participants) {
+/**
+ * Navn, beskrivelse og velkomstbeskjed som passer forespørselen, ikke prøveturens. Nevner ikke destinasjonen,
+ * som er hemmelig for deltakerne til arrangøren viser den (`destinationLeakIssues`).
+ */
+function tripTexts(dayCount, participants) {
   const days = dayCount === 1 ? 'En dag' : `${dayCount} dager`
   const group = participants > 0 ? ` for ${participants} ${participants === 1 ? 'deltaker' : 'deltakere'}` : ''
   return {
-    name: `Tur til ${destination}`,
-    description: `${days} i ${destination}${group}, med program og rebus gjennom byen.`,
+    name: 'Blåtur',
+    description: `${days}${group}, med program og rebus.`,
     announcement: 'Velkommen til turen! 🎉',
   }
 }
@@ -52,7 +55,7 @@ export function buildMockDraft(req, seed) {
   const trip = { ...structuredClone(seed.trip), start_date: req.start_date, end_date: req.end_date }
   trip.id = id('trip', 0)
   const dates = datesBetween(req.start_date, req.end_date)
-  Object.assign(trip, tripTexts(seed.trip.destination, dates.length, req.participant_count))
+  Object.assign(trip, tripTexts(dates.length, req.participant_count))
 
   // Programmet: seed-dagene i rekkefølge, om igjen når de er brukt opp.
   const seedDates = [...new Set(seed.program_items.map((item) => item.event_date))].sort()

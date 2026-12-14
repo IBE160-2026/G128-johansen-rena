@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { buildMockDraft, buildMockPost } from '../src/lib/mockAgent.js'
 import { applyPostSuggestion, postChanged } from '../src/lib/draftEdit.js'
 import { distanceMeters } from '../src/lib/geo.js'
-import { validateTrip } from '../src/lib/validate.js'
+import { destinationLeakIssues, validateTrip } from '../src/lib/validate.js'
 import { seedDraft } from '../src/data/demo.js'
 
 const req = (over = {}) => ({ destination: 'Bergen', start_date: '2026-06-01', end_date: '2026-06-03', participant_count: 12, description: 'Tre dager i Bergen med rebus, middag og felles program.', ...over })
@@ -84,14 +84,14 @@ test('deaktiverte poster teller ikke som aktive', () => {
 
 test('turens tekster passer forespørselen og nevner ikke prøveturen', () => {
   const d = buildMockDraft(req({ participant_count: 9 }), seedDraft)
-  assert.equal(d.trip.name, `Tur til ${seedDraft.trip.destination}`)
-  assert.equal(d.trip.description, `3 dager i ${seedDraft.trip.destination} for 9 deltakere, med program og rebus gjennom byen.`)
+  assert.equal(d.trip.name, 'Blåtur')
+  assert.equal(d.trip.description, '3 dager for 9 deltakere, med program og rebus.')
   assert.doesNotMatch(`${d.trip.name} ${d.trip.description} ${d.trip.announcement}`, /prøvetur|åtte venner/i)
 })
 
 test('en dag og en deltaker skrives i entall', () => {
   const d = buildMockDraft(req({ end_date: '2026-06-01', participant_count: 1 }), seedDraft)
-  assert.match(d.trip.description, /^En dag i .+ for 1 deltaker,/)
+  assert.match(d.trip.description, /^En dag for 1 deltaker,/)
 })
 
 // Story 6.1: faste forslag til én post
@@ -135,4 +135,13 @@ test('buildMockPost: en flytting som ville havnet utenfor området, gjøres ikke
   assert.deepEqual([v.latitude, v.longitude], [post.latitude, post.longitude])
   const moved = buildMockPost(d, post.id, seedDraft, 2)
   assert.notDeepEqual([moved.latitude, moved.longitude], [post.latitude, post.longitude])
+})
+
+test('mock-utkastet nevner ikke destinasjonen i tekstene deltakerne ser', () => {
+  // Tekstene kommer fra seed-turen (buildMockDraft bruker ikke req.destination), så bare seed-destinasjonen
+  // prøver noe her. «Bergen» og «Praha, Tsjekkia» står med for å vise at forespørselen ikke lekker inn.
+  for (const destination of ['Bergen', seedDraft.trip.destination, 'Praha, Tsjekkia']) {
+    const d = buildMockDraft(req({ destination }), seedDraft)
+    assert.deepEqual(destinationLeakIssues(d, destination), [], destination)
+  }
 })
