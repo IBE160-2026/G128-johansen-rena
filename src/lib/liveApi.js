@@ -235,7 +235,7 @@ export async function publishTripWith(client, tripId) {
 /**
  * Henter det delingssiden trenger (Story 2.7 live): en publisert tur der brukeren er arrangør, og turkoden fra
  * `get_join_code`. Ikke innlogget, ikke arrangør, ikke publisert eller uten kode gir NOT_FOUND. Andre feil gir LOAD_FAILED.
- * @returns {Promise<{ ok: true, data: { trip: { id: string, slug: string, name: string }, code: string } } | { ok: false, error: { code: 'NOT_FOUND' | 'LOAD_FAILED' } }>}
+ * @returns {Promise<{ ok: true, data: { trip: { id: string, slug: string, name: string, destination_revealed: boolean }, code: string } } | { ok: false, error: { code: 'NOT_FOUND' | 'LOAD_FAILED' } }>}
  */
 export async function loadShareWith(client, slug) {
   try {
@@ -243,7 +243,7 @@ export async function loadShareWith(client, slug) {
     if (authError) throw authError
     const user = auth?.session?.user
     if (!user?.id || user.is_anonymous) return { ok: false, error: { code: 'NOT_FOUND' } }
-    const tripRes = await client.from('trips').select('id,slug,name').eq('slug', slug).eq('status', 'published').maybeSingle()
+    const tripRes = await client.from('trips').select('id,slug,name,destination_revealed').eq('slug', slug).eq('status', 'published').maybeSingle()
     if (tripRes.error) throw tripRes.error
     const trip = tripRes.data
     if (!trip) return { ok: false, error: { code: 'NOT_FOUND' } }
@@ -256,7 +256,7 @@ export async function loadShareWith(client, slug) {
       throw error
     }
     if (typeof code !== 'string' || !code) return { ok: false, error: { code: 'NOT_FOUND' } }
-    return { ok: true, data: { trip: { id: trip.id, slug: trip.slug, name: trip.name }, code } }
+    return { ok: true, data: { trip: { id: trip.id, slug: trip.slug, name: trip.name, destination_revealed: trip.destination_revealed === true }, code } }
   } catch (error) {
     console.warn('Henting av delingssiden feilet', error)
     return { ok: false, error: { code: 'LOAD_FAILED' } }

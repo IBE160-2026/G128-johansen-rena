@@ -326,7 +326,7 @@ test('publishTripWith: nettfeil, ukjent feil og svar uten kode gir PUBLISH_FAILE
 })
 
 const shareTables = () => ({
-  trips: [{ id: 't1', slug: 'tur-abc', name: 'Tur', status: 'published' }, { id: 't2', slug: 'utkast', name: 'Utkast', status: 'draft' }],
+  trips: [{ id: 't1', slug: 'tur-abc', name: 'Tur', status: 'published', destination_revealed: false }, { id: 't2', slug: 'utkast', name: 'Utkast', status: 'draft' }],
   trip_members: [{ id: 'm1', trip_id: 't1', user_id: 'u1', role: 'organizer' }, { id: 'm2', trip_id: 't1', user_id: 'u3', role: 'participant' }, { id: 'm3', trip_id: 't2', user_id: 'u1', role: 'organizer' }],
 })
 const shareClient = (options, rpc = async () => ({ data: 'ABC234', error: null })) => {
@@ -339,8 +339,18 @@ const shareClient = (options, rpc = async () => ({ data: 'ABC234', error: null }
 
 test('loadShareWith gir turen og koden til arrangøren', async () => {
   const client = shareClient({})
-  assert.deepEqual(await loadShareWith(client, 'tur-abc'), { ok: true, data: { trip: { id: 't1', slug: 'tur-abc', name: 'Tur' }, code: 'ABC234' } })
+  assert.deepEqual(await loadShareWith(client, 'tur-abc'), { ok: true, data: { trip: { id: 't1', slug: 'tur-abc', name: 'Tur', destination_revealed: false }, code: 'ABC234' } })
   assert.deepEqual(client.rpcCalls, [['get_join_code', { p_trip: 't1' }]])
+})
+
+test('loadShareWith: destination_revealed følger med, så delingssiden viser riktig tilstand', async () => {
+  const tables = shareTables()
+  tables.trips[0].destination_revealed = true
+  const client = loadClient({ tables })
+  client.rpc = async () => ({ data: 'ABC234', error: null })
+  const result = await loadShareWith(client, 'tur-abc')
+  assert.equal(result.ok, true)
+  assert.equal(result.data.trip.destination_revealed, true)
 })
 
 test('loadShareWith: utkast, ukjent tur, deltaker, utlogget, anonym og manglende kode gir NOT_FOUND', async () => {

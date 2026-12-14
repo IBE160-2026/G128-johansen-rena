@@ -272,3 +272,6 @@
 - source_spec: `implementation-artifacts/spec-turnavn-skjuler-destinasjon.md`
   summary: Etter publisering, før «Vis destinasjon», kan arrangøren skrive destinasjonen i turnavnet, beskrivelsen, velkomstbeskjeden eller programmet i Admin uten varsel.
   evidence: Review 2026-12-14 (Blind Hunter). Varselet finnes bare i Utkast (`destinationLeakWarnings` i `DraftEditor.jsx`). Admin-fanene (`OverviewTab.jsx`, `ProgramTab.jsx`) bruker det ikke. Kan rettes ved å vise samme varsel der når `destination_revealed === false`.
+- source_spec: `implementation-artifacts/spec-delingsside-og-bilder-som-utloper.md`
+  summary: Løst 14. desember. Oppføringene om delingssiden i live (alltid «skjult», ingen lenke til Admin) og om signerte bilde-URL-er som utløper (ødelagte bilder uten melding) er rettet av denne spesifikasjonen. De gamle oppføringene står urørt.
+  evidence: Delingssiden henter `destination_revealed` og bruker `shareDestinationNote`, og har «Til Admin». Bildene vises med `SignedImage`, som gir «Bildet kunne ikke lastes.» og henter turen på nytt én gang når den sist ble hentet for minst 50 minutter siden (`mediaNeedsRefresh`). Levetiden på 3600 sekunder er uendret. Selve fornyelsen etter en time er ikke prøvd i live, bare enhetstestet og dekket av nettlesertesten i demo (meldingen).

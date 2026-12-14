@@ -193,3 +193,4 @@
 - [x] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — legge ut generate-trip på nytt (sync:edge + functions deploy generate-trip) og prøve en tur til en ekte by i live (lagt ut 2026-12-14, versjon 17. Prøven med en ekte by står i nytt punkt)
 - [ ] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — egen spesifikasjon for delingssiden (feil tekst om destinasjonen) og bilder som utløper etter en time
 - [ ] 2026-12-14 [turnavn-skjuler-destinasjon](919-2026-12-14-20-15-25-turnavn-skjuler-destinasjon.md) — prøve en tur til en ekte by i live etter ny generate-trip (versjon 17)
+- [ ] 2026-12-14 [delingsside-og-bilder](918-2026-12-14-20-30-08-delingsside-og-bilder.md) — uferdig: gjennomgang, e2e, sync:edge og review før merge (draft-PR til Stian)

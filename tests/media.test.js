@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applySignedUrls, pathsToSign } from '../src/lib/media.js'
+import { MEDIA_REFRESH_AFTER_MS, applySignedUrls, mediaNeedsRefresh, pathsToSign } from '../src/lib/media.js'
 
 const T = 'trip1'
 
@@ -46,4 +46,17 @@ test('ugyldig input krasjer ikke', () => {
 
 test('sti med .. signeres ikke', () => {
   assert.deepEqual(pathsToSign([{ storage_path: 'trip1/../trip2/a.jpg' }], T), [])
+})
+
+test('mediaNeedsRefresh: ny henting bare når signeringen er minst 50 minutter gammel', () => {
+  const now = 10_000_000
+  assert.equal(MEDIA_REFRESH_AFTER_MS, 50 * 60 * 1000)
+  assert.equal(mediaNeedsRefresh(now - MEDIA_REFRESH_AFTER_MS + 1, now), false) // under grensen
+  assert.equal(mediaNeedsRefresh(now - MEDIA_REFRESH_AFTER_MS, now), true) // på grensen
+  assert.equal(mediaNeedsRefresh(now - MEDIA_REFRESH_AFTER_MS - 60_000, now), true) // over grensen
+  assert.equal(mediaNeedsRefresh(now, now), false) // nettopp hentet
+})
+
+test('mediaNeedsRefresh: uten tidspunkt hentes ingenting', () => {
+  for (const signedAt of [null, undefined, '123', Number.NaN]) assert.equal(mediaNeedsRefresh(signedAt, 10_000_000), false)
 })

@@ -157,6 +157,20 @@ describe('mobilflyten i demo (390 px)', () => {
     await participant.waitFor(() => document.querySelector('.photo-card img'), [])
   })
 
+  step('et bilde som ikke kan lastes, gir en melding i Galleri i stedet for et ødelagt bilde', async () => {
+    const id = await participant.run(() => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      data.photos[0].url = 'data:image/png;base64,AAAA' // som en utløpt signert adresse: bildet kan ikke lastes
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+      return data.photos[0].id
+    })
+    assert.ok(id, 'galleriet skal ha et bilde')
+    await participant.goto('/t/provetur/bilder')
+    await participant.waitFor(() => document.querySelector('.photo-card .image-error')?.textContent === 'Bildet kunne ikke lastes.', [], { message: 'meldingen om bildet' })
+    const broken = await participant.run(() => [...document.querySelectorAll('.photo-card img')].filter((img) => img.complete && img.naturalWidth === 0).length)
+    assert.equal(broken, 0, 'ingen ødelagte bilder i galleriet')
+  })
+
   step('ingen konsollfeil og ingen uventede forespørsler ut', () => {
     assert.deepEqual(session.errors, [])
     assert.deepEqual(session.unexpectedHosts(), [])

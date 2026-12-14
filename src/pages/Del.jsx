@@ -5,7 +5,7 @@ import { useTrip } from '../context/TripContext.jsx'
 import DemoBanner from '../components/DemoBanner.jsx'
 import useSession from '../hooks/useSession.js'
 import { loadPublished, loadShare } from '../lib/api.js'
-import { tripPath } from '../lib/core.js'
+import { shareDestinationNote, tripPath } from '../lib/core.js'
 
 const storage = (() => { try { return window.localStorage } catch { return null } })()
 
@@ -57,7 +57,7 @@ export function LiveDel() {
   }
   const { trip, code } = result.data
   return <ShareView name={trip.name} slug={trip.slug} code={code}
-    note="Destinasjonen og rebusen er skjult for deltakerne til du trykker «Vis destinasjon» i Admin." />
+    note={shareDestinationNote(trip.destination_revealed)} />
 }
 
 function ShareMessage({ title, text }) {
@@ -114,6 +114,7 @@ function ShareView({ name, slug, code, note }) {
         </section>
         <p className="muted">{note}</p>
         <Link className="button gold role-button" to={tripPath(slug)}>Åpne turen</Link>
+        <Link className="button outline role-button" to={tripPath(slug, 'admin')}>Til Admin</Link>
         <Link className="text-link" to="/mine-turer">Til Mine turer</Link>
       </div>
     </main>

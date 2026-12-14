@@ -28,3 +28,15 @@ export function applySignedUrls(items, signed) {
     return { ...item, url: urls.get(item.storage_path) ?? null }
   })
 }
+
+/** Signerte bildeadresser varer en time (api.js). Etter 50 minutter regnes de som snart utløpt. */
+export const MEDIA_REFRESH_AFTER_MS = 50 * 60 * 1000
+
+/**
+ * Om turen skal hentes på nytt fordi et bilde ikke lastet. Bare når turen ble signert for minst 50 minutter siden,
+ * så et bilde som er slettet for godt ikke gir ny henting igjen og igjen. Uten tidspunkt: nei.
+ */
+export function mediaNeedsRefresh(signedAt, now) {
+  if (typeof signedAt !== 'number' || !Number.isFinite(signedAt) || typeof now !== 'number' || !Number.isFinite(now)) return false
+  return now - signedAt >= MEDIA_REFRESH_AFTER_MS
+}
