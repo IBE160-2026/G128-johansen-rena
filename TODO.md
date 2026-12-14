@@ -11,12 +11,12 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 3: geolåst rebus og poeng. Felttesten med GPS og prøving for hånd i live gjenstår ([retrospektiv](implementation-artifacts/epic-3-retro-2026-12-03.md))
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
-- [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er bygget, lagt ut i Supabase og merget (PR 83), men står som `review` til den er prøvd for hånd. 6.2 og 6.3 er utsatt arbeid
+- [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. 6.2 og 6.3 er utsatt arbeid, og retrospektiven gjenstår (fase E)
 - [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**27 av 34 stories er `done`, og 6.1 og 7.4 står som `review`. 7.1 er ikke startet, og 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1 er ikke startet, og 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -27,8 +27,8 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | A | Ferdig (6. desember) | Stian | – | – |
 | B | Prøve live sammen på telefoner, og felttest med GPS. Oslo-testen 9. desember er gjort | Begge | 3–5 t hver | Ingenting |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
-| D | Story 6.1: bygget og merget (PR 83). Gjenstår å prøve den for hånd | Kevin | 1 t | Ingenting |
-| E | Avslutning og levering | Begge | 6–8 t til sammen | B, C og D |
+| D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
+| E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
 | – | Når som helst | Kevin | 3–6 t | Ingenting |
 
 Til sammen gjenstår det omtrent 3–4 arbeidsdager for dere to til sammen. Det usikre er felttesten med GPS og testen med personer, som kan avdekke nye feil.
@@ -79,15 +79,14 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 
 Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefonen over lokalnettet. Den trenger bare nøkkelen.
 
-### Fase D: Story 6.1 (bygget og merget, PR 83)
+### Fase D: Story 6.1 (ferdig)
 
 - [x] Spesifikasjonen for Story 6.1 er skrevet, gjennomgått av en reviewer (23 funn rettet) og godkjent av Kevin ([spec](implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md)). Den har egen grense på 30 forslag per bruker
 - [x] Story 6.1 er bygget (Stian, 9. desember): feltet og «Nytt forslag» i postkortet, mock med faste forslag i demo, `regenerate-part` og egen grense på 30. Gjennomgangen ga 24 funn: 13 rettet, 2 utsatt og 9 avvist
 - [x] Migrasjonen `202612090002_story_6_1_post_suggestions.sql` er lest og kjørt, og `regenerate-part` er lagt ut (Stian, 9. desember)
 - [x] `regenerate.live.js`: 3 bestått, 2 hoppet over (grensetesten og mock-testen krever `GENERATE_TRIP_MOCK=1` i `.env`)
 - [x] Gjennomgått og merget av Kevin 14. desember (PR 83). Merget mot `main` består alle tester og bygget
-- [ ] Se på postkortet med forslaget i nettleseren på 390 px og 1280 px (ingen sidelengs rulling)
-- [ ] Prøve den med ekte KI, og sette 6.1 til `done` i sprint-status
+- [x] Prøvd for hånd av Kevin 14. desember i live-modus med ekte KI, også på 390 px og 1280 px. 6.1 er `done` i sprint-status
 - [ ] Vurdere å oppdatere AD-12 i arkitekturen: der står «validateTrip på hele turen», men kontrollen gjelder bare posten (Kevins beslutning)
 
 ### Funn fra Oslo-testen 9. desember (Stian, PR 81 og 82)
