@@ -17,7 +17,7 @@ Du trenger en PC og en mobiltelefon. PC-en er arrangøren, og mobilen er deltake
 | # | Hvor | Gjør dette | Forventet resultat |
 |---|---|---|---|
 | 1 | PC | Åpne <https://g128-johansen-rena.vercel.app> og trykk **Lag en tur**. Skriv e-postadressen din, løs robotsjekken og trykk **Send lenke**. Åpne lenken i e-posten i samme nettleser. | Du er logget inn og ser **Mine turer**. Kontoen lages første gang. |
-| 2 | PC | Trykk **Ny tur**. Velg **byen du er i** som destinasjon, så postene havner i nærheten. Fyll inn datoer fra i dag, antall deltakere, lag og poster, og skriv noen setninger om turen. Trykk **Lag utkast**. | Claude lager utkastet. Det tar omtrent ett minutt, og så åpnes **Utkast**. |
+| 2 | PC | Trykk **Ny tur**. Vi anbefaler en tur i **Molde**, så postene havner der du er og kan låses opp med ekte GPS. Fyll inn feltene og lim inn beskrivelsen fra [Forslag til tur i Molde](#forslag-til-tur-i-molde) under tabellen. Trykk **Lag utkast**. | Claude lager utkastet. Det tar omtrent ett minutt, og så åpnes **Utkast**. Postene ligger ved kjente steder i Molde. |
 | 3 | PC | Se gjennom fanene i **Utkast**. Under **Poster**: skriv en instruksjon, for eksempel `Gjør oppgaven lettere`, og trykk **Nytt forslag**. Fjern avkrysningen **Krever at laget er på stedet** på én post, så du kan løse den uten å gå dit. | Forslaget vises med endrede felt merket **Endret**. **Bruk** endrer bare den posten. |
 | 4 | PC | Trykk **Publiser** og bekreft. | Delingssiden viser turkode, lenke og QR-kode. |
 | 5 | Mobil | Skann QR-koden. Skriv navnet ditt, løs robotsjekken, kryss av for samtykket og trykk **Bli med på turen**. | Du ser **I dag** og er på et lag. **Kart** sier at rebusen ikke er åpnet ennå. |
@@ -25,6 +25,36 @@ Du trenger en PC og en mobiltelefon. PC-en er arrangøren, og mobilen er deltake
 | 7 | Mobil | Åpne **Kart** og godta posisjonsdeling. Åpne posten uten stedskrav (eller gå til en annen post), trykk **Send bilde** og send et bilde med et kort notat. | Posten venter på godkjenning. En post med stedskrav forblir låst til du er innenfor radiusen. |
 | 8 | PC | **Admin → Innsendinger**: trykk **Godkjenn** og vent fem sekunder. | Hos deltakeren får laget poengene på **Ledertavle** innen 5 sekunder. |
 | 9 | PC | **Admin → Program**: endre tittelen på en programpost og trykk **Lagre endringer**. | Deltakeren får et banner og ser punktet merket **Endret**. |
+
+### Forslag til tur i Molde
+
+| Felt | Verdi |
+|---|---|
+| Destinasjon | `Molde` |
+| Fra / Til | en fredag og søndagen etter, gjerne denne helgen |
+| Deltakere | `12` |
+| Lag | `3` |
+| Antall poster | `6` |
+
+Beskrivelse:
+
+```
+Helgetur i Molde for tolv kolleger fra fredag ettermiddag til søndag formiddag, delt i tre lag som konkurrerer i en byrebus gjennom helgen.
+
+Fredag: Vi kommer til Molde rundt klokka 16 og sjekker inn på et hotell i sentrum. Felles middag med fisk og sjømat klokka 19, og en rolig kveld etterpå.
+
+Lørdag: Frokost på hotellet. Rebusen starter klokka 10 ved kaia i sentrum og går gjennom sentrum, forbi domkirken og rådhuset med rosehagen på taket, og opp mot utsiktspunktet Varden. Lunsj underveis. Ettermiddagen er fri, med forslag om Romsdalsmuseet eller en tur langs sjøen. Middag og premieutdeling klokka 20.
+
+Søndag: Frokost, en kort tur i Reknesparken, og avreise klokka 12.
+
+Rebusen: Seks poster ved kjente steder i Molde, for eksempel kaia, Molde domkirke, rosehagen på rådhustaket, Romsdalsmuseet, Reknesparken og Varden. Hver post skal ha en konkret oppgave knyttet til stedet: finne noe man bare ser der (et årstall, en statue, en plakett), ta et lagbilde med utsikten mot Moldepanoramaet, eller løse en liten gåte om byens historie. Oppgavene skal ha ulik vanskelighetsgrad, og de vanskeligste skal gi flest poeng. Svaret sendes som bilde.
+
+To av postene skal kunne løses uten å være på stedet, for eksempel en gåte om Molde som rosenes by eller et bilde av en rose, så lag som henger etter kan ta inn poeng. De andre fire krever at laget er på stedet.
+
+Velkomstbeskjeden skal være kort og fortelle at rebusen åpner lørdag morgen.
+```
+
+Er du et annet sted enn i Molde, bytter du ut byen og stedene med ditt eget sted, eller velger en post uten stedskrav i steg 7.
 
 **Kjent for live:** Hver konto kan lage høyst 10 utkast og be om 30 forslag fra KI. KI-kallene betales av gruppens forhåndsbetalte kreditt hos Anthropic. Feiler genereringen flere ganger på rad, kan kreditten være brukt opp. Bruk da demomodus, og si gjerne fra til gruppen. Gruppens egen, lengre protokoll for live står i [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md).
 
