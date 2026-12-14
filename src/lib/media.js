@@ -29,6 +29,16 @@ export function applySignedUrls(items, signed) {
   })
 }
 
+/**
+ * Adressen et åpent bildevindu skal vise: den som står på bildet eller innsendingen i turen nå, så en ny henting
+ * (nye signerte adresser) også når vinduet. Finnes ikke elementet lenger, eller mangler det adresse, brukes adressen
+ * vinduet ble åpnet med.
+ */
+export function freshUrl(items, id, fallback) {
+  const item = Array.isArray(items) ? items.find((entry) => entry?.id === id) : null
+  return item?.url ?? fallback ?? null
+}
+
 /** Signerte bildeadresser varer en time (api.js). Etter 50 minutter regnes de som snart utløpt. */
 export const MEDIA_REFRESH_AFTER_MS = 50 * 60 * 1000
 
@@ -39,4 +49,24 @@ export const MEDIA_REFRESH_AFTER_MS = 50 * 60 * 1000
 export function mediaNeedsRefresh(signedAt, now) {
   if (typeof signedAt !== 'number' || !Number.isFinite(signedAt) || typeof now !== 'number' || !Number.isFinite(now)) return false
   return now - signedAt >= MEDIA_REFRESH_AFTER_MS
+}
+
+/**
+ * Porten for ny henting når et bilde ikke lastet. `signed(at)` kalles hver gang turen er hentet (og adressene signert).
+ * `claim(now)` sier ja bare når `mediaNeedsRefresh` gjør det og ingen henting pågår, så mange bilder som feiler samtidig
+ * gir én henting, og et bilde som er slettet for godt ikke gir ny henting igjen og igjen. `settle()` kalles når hentingen
+ * er ferdig. Feilet den, er tidspunktet uendret, så neste bilde som feiler, kan prøve igjen.
+ */
+export function createMediaRefreshGate() {
+  let signedAt = null
+  let pending = false
+  return {
+    signed(at) { signedAt = at; pending = false },
+    claim(now) {
+      if (pending || !mediaNeedsRefresh(signedAt, now)) return false
+      pending = true
+      return true
+    },
+    settle() { pending = false },
+  }
 }

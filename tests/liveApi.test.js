@@ -346,11 +346,14 @@ test('loadShareWith gir turen og koden til arrangøren', async () => {
 test('loadShareWith: destination_revealed følger med, så delingssiden viser riktig tilstand', async () => {
   const tables = shareTables()
   tables.trips[0].destination_revealed = true
-  const client = loadClient({ tables })
-  client.rpc = async () => ({ data: 'ABC234', error: null })
-  const result = await loadShareWith(client, 'tur-abc')
+  const result = await loadShareWith(shareClient({ tables }), 'tur-abc')
   assert.equal(result.ok, true)
   assert.equal(result.data.trip.destination_revealed, true)
+  for (const value of [null, undefined, 'true']) {
+    const other = shareTables()
+    other.trips[0].destination_revealed = value
+    assert.equal((await loadShareWith(shareClient({ tables: other }), 'tur-abc')).data.trip.destination_revealed, false, `${value} gir skjult`)
+  }
 })
 
 test('loadShareWith: utkast, ukjent tur, deltaker, utlogget, anonym og manglende kode gir NOT_FOUND', async () => {

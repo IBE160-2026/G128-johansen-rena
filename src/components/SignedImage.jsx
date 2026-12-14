@@ -10,7 +10,8 @@ export default function SignedImage({ src, onError, ...props }) {
   const { refreshExpiredMedia } = useTrip()
   const [failedSrc, setFailedSrc] = useState(null)
 
-  if (src && failedSrc === src) return <p className="image-error">Bildet kunne ikke lastes.</p>
+  // <span>, ikke <p>: bildet står ofte inne i en <button>, der bare tekstinnhold er gyldig.
+  if (src && failedSrc === src) return <span className="image-error">Bildet kunne ikke lastes.</span>
 
   return <img {...props} src={src} onError={(event) => {
     setFailedSrc(src)

@@ -4,6 +4,7 @@ import { countText, formatDate, uploaderName } from '../lib/core.js'
 import { osloDate, purgeDate } from '../lib/mediaRetention.js'
 import Dialog from '../components/Dialog.jsx'
 import SignedImage from '../components/SignedImage.jsx'
+import { freshUrl } from '../lib/media.js'
 
 export default function Gallery() {
   const { data, userId, isOrganizer, addPhoto, deletePhoto, setError } = useTrip()
@@ -34,6 +35,6 @@ export default function Gallery() {
 
   return <div className="page-stack"><div className="page-heading row-heading"><div><span className="eyebrow">MINNENE</span><h1>Bilder<span className="copper-dot">.</span></h1><p>{countText(data.photos.length, 'bilde', 'bilder')} fra turen</p><p className="retention-note">{retention}</p></div><label className={`button primary upload-button ${busy ? 'disabled' : ''}`}><input type="file" accept="image/*" disabled={busy} onChange={upload}/>{busy ? 'Laster opp …' : '+ Del bilde'}</label></div>
     {data.photos.length ? <div className="gallery-grid">{data.photos.map((photo) => { const who = uploaderName(data.members, photo.uploaded_by); const canDelete = photo.uploaded_by === userId || isOrganizer; return photo.url ? <button className="photo-card" key={photo.id} onClick={() => setFocused(photo)}><SignedImage src={photo.url} alt={`Bilde fra ${data.trip.name}, lastet opp av ${who}`} loading="lazy"/><span>{who}</span></button> : <div className="photo-card photo-missing" key={photo.id} role="img" aria-label={`Bildet fra ${who} kan ikke vises nå`}><b aria-hidden="true">🖼️</b><p>Bildet kan ikke vises nå</p><span>{who}</span>{canDelete && <button className="button small outline" onClick={() => remove(photo)}>Slett bildet</button>}</div> })}</div> : <div className="empty-state tall"><span>📷</span><h2 className="h3">Ingen bilder ennå</h2><p>Del det første minnet fra turen med gjengen.</p></div>}
-    {focused?.url && <Dialog className="photo-modal" aria-label="Vis bilde" onClose={() => setFocused(null)}><button className="modal-close" onClick={() => setFocused(null)} aria-label="Lukk">×</button><SignedImage src={focused.url} alt={`Stort bilde fra ${data.trip.name}, lastet opp av ${uploaderName(data.members, focused.uploaded_by)}`}/>{(focused.uploaded_by === userId || isOrganizer) && <button className="button danger-button" onClick={() => remove(focused)}>Slett bildet</button>}</Dialog>}
+    {focused?.url && <Dialog className="photo-modal" aria-label="Vis bilde" onClose={() => setFocused(null)}><button className="modal-close" onClick={() => setFocused(null)} aria-label="Lukk">×</button><SignedImage src={freshUrl(data.photos, focused.id, focused.url)} alt={`Stort bilde fra ${data.trip.name}, lastet opp av ${uploaderName(data.members, focused.uploaded_by)}`}/>{(focused.uploaded_by === userId || isOrganizer) && <button className="button danger-button" onClick={() => remove(focused)}>Slett bildet</button>}</Dialog>}
   </div>
 }

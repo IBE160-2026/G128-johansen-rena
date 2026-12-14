@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import ReviewQueue from '../components/ReviewQueue.jsx'
 import Dialog from '../components/Dialog.jsx'
 import SignedImage from '../components/SignedImage.jsx'
+import { freshUrl } from '../lib/media.js'
 import OverviewTab from '../components/admin/OverviewTab.jsx'
 import ProgramTab from '../components/admin/ProgramTab.jsx'
 import CheckpointsTab from '../components/admin/CheckpointsTab.jsx'
@@ -83,7 +84,7 @@ export default function Admin() {
     </section>
     {focusedSubmission?.url && <Dialog className="photo-modal" aria-label="Bildebevis i stort format" onClose={() => setFocusedSubmission(null)}>
       <button className="modal-close" aria-label="Lukk bilde" onClick={() => setFocusedSubmission(null)}>×</button>
-      <SignedImage src={focusedSubmission.url} alt="Innsendt bildebevis fra laget" />
+      <SignedImage src={freshUrl(data.submissions, focusedSubmission.id, focusedSubmission.url)} alt="Innsendt bildebevis fra laget" />
     </Dialog>}
   </div>
 }
