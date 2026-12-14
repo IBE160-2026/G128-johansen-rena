@@ -58,9 +58,9 @@
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — egen SMTP i Supabase (for eksempel Resend) før eksamen: innebygd e-post gir `over_email_send_rate_limit` etter noen få lenker i timen (løst 2026-12-03, Gmail med app-passord)
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — fjern hemmelige nøkler fra Vercel (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*`) lagt inn av Supabase-integrasjonen (løst 2026-12-03, bare de tre `VITE_`-variablene er igjen)
 - [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — Supabase-integrasjonen i Vercel kunne ikke kobles fra og kan legge hemmelige nøkler inn igjen; se over Environment Variables av og til
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP
-- [ ] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)  (løst 2026-12-06, 60 i timen)
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP (løst 2026-12-06)
+- [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil (løst av Kevin i PR #78)
 - [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv kontovinduet, QR-lenken i Admin og bildebeviset for hånd på iPhone i live
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 2 (legge til og fjerne poster i utkastet) og funn 6 (bilder under Laget) gjenstår, deretter Story 6.1 (funn 2 bygget 2026-12-09; funn 6 og Story 6.1 står i nytt punkt)
 - [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — bestem løsning for dobbeltføringer av deltakere som logger ut og blir med igjen (løst 2026-12-09, unike navn per tur og «Fjern» i Admin, `4460e68`)
