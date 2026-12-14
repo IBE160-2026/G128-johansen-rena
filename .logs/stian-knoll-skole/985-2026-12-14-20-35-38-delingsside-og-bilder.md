@@ -10,14 +10,17 @@ Fullføre spesifikasjonen [spec-delingsside-og-bilder-som-utloper.md](../../impl
 - Kjøre `sync:edge`, `npm test`, `build`, `check:dist` og `test:e2e`, og rette det som mangler.
 
 ### Resultat
-- WIP-commiten dekket alle oppgavene i spesifikasjonen (liveApi, `shareDestinationNote`, «Til Admin», `mediaNeedsRefresh`, `refreshExpiredMedia`, `SignedImage` i alle fem filer, CSS, enhetstester, e2e i `mobilflyt.e2e.js`, deferred-work).
-- Lagt til: et steg i `e2e/publisering.e2e.js` som trykker «Til Admin» på delingssiden og sjekker at Admin åpnes (akseptkriterium 1, i demo).
-- Oppgavene i spesifikasjonen er krysset av. `status` i frontmatter står fortsatt `in-progress` (review er ikke kjørt).
-- `npm run sync:edge`: ingen endring. `npm test` 1119/1119. `npm run build` og `check:dist` OK. `npm run test:e2e` 86/86 (pluss `publisering.e2e.js` på nytt etter det nye steget, 12/12).
-- Endringene her er ukommittert.
+- WIP-commiten `9dc487c` dekket alle oppgavene i spesifikasjonen. Implementeringsagenten la til et steg i `e2e/publisering.e2e.js`: «Til Admin» på delingssiden åpner Admin.
+- Hovedøkten:
+  - Porten for ny henting er flyttet til `createMediaRefreshGate()` i `src/lib/media.js`, med tester. Mange bilder som feiler, gir én henting, og en henting som feiler, kan prøves igjen.
+  - Bildevinduene i Galleri, Rebus, Laget og Admin henter adressen fra turen (`freshUrl`), så de får den nye adressen etter en ny henting.
+- Review med tre lag ga 20 rader i triageloggen. 8 ble rettet, 10 avvist og 2 utsatt til `deferred-work.md` (koblingen i TripContext og `LiveDel` er ikke testet). Rettet blant annet:
+  - feilmeldingen er `<span>` i stedet for `<p>` inne i `<button>`
+  - `tests/live/publish.live.js` forventet ikke `destination_revealed`
+  - to nye nettlesersteg: bildet kommer tilbake uten ny lasting, også i et åpent vindu, og meldingen vises i Rebus og i køen
+- Det nye steget for bildevinduet er prøvd ved å fjerne rettelsen midlertidig: steget feilet.
+- `npm test` 1124/1124, `npm run build && npm run check:dist` OK, `npm run test:e2e` 88/88, `publish.live.js` 10/10 mot `tripbuilder-ai`, `sync:edge` uten endringer.
+- Spesifikasjonen har status `done`. Endringene er ikke committet, og PR #106 er fortsatt et utkast.
 
 ### Åpne punkter
-- Review (steg 4 i `bmad-build`) er ikke kjørt på endringene.
-- Fornyelsen etter 50 min er ikke prøvd i live, bare enhetstestet og dekket av e2e i demo (meldingen).
-- Vinduene med bilde i stort format (Galleri, Rebus, Laget, Admin) holder en kopi av adressen. Hentes turen på nytt mens vinduet er åpent, står meldingen til vinduet lukkes og åpnes igjen.
-- Galleri: et bilde som ikke lastet, ga før et eget kort med «Slett bildet». Nå vises meldingen i kortet, og sletting skjer via vinduet.
+- Prøv i live etter merge: «Vis destinasjon» i Admin, så «Del turen (QR-kode)». Siden skal si at deltakerne ser destinasjonen. Fornyelsen av bildeadresser etter 50 minutter er ikke prøvd i live, og koblingen i TripContext er ikke testet.
