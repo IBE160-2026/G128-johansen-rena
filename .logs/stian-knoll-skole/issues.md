@@ -89,3 +89,7 @@
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — prøv en ny adresse og en anonym deltaker på Vercel etter deploy («Allow new users to sign up» sto alt på i Supabase)
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — legg Vercel-adressen inn i SENSOR.md før innlevering
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — vurder å stenge registreringen etter sensuren, sammen med sletting av Claude-nøkkelen
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — review (bmad-build steg 4) av delingssiden og bilder som utløper
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — prøv fornyelsen av bildeadresser etter 50 min i live
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — vinduene med stort bilde beholder gammel adresse etter ny henting (meldingen står til vinduet åpnes på nytt)
+- [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — Galleri: bilde som ikke lastet har ikke lenger egen «Slett bildet»-knapp i kortet (sletting via vinduet)
