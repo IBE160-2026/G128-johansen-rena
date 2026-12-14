@@ -183,4 +183,4 @@
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — avgjøre om 7.2 og 7.4 kan settes til done etter Oslo-testen (løst 2026-12-14, begge er done)
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatene fra testen med personer inn under SM-1, SM-2 og SM-6 i målingen av suksesskriteriene (Story 7.3) (løst 2026-12-14, SM-1 og SM-6 ført inn. SM-2 står i nytt punkt)
 - [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — SM-2: telle opp linjene «generate-trip forsøk» fra testdagen i loggen i Supabase
-- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — bekrefte at 5 poster i SM-6 gjelder alle turene i testen med personer, ikke bare én
+- [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — bekrefte at 5 poster i SM-6 gjelder alle turene i testen med personer, ikke bare én (løst 2026-12-14, Kevin bekreftet det)

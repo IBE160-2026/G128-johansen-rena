@@ -47,7 +47,7 @@ Mock-KI-en venter med vilje 0,5 s per steg, så utkastet tar 1,6 s.
 
 ## SM-6: KI-poster som beholdes uten redigering
 
-Talt opp i testen med personer 14. desember (meldt av Kevin). En post er beholdt når tittel, oppgave, poeng og plassering er uendret fra utkast til publisering.
+Talt opp for alle tre turene samlet i testen med personer 14. desember (meldt av Kevin). En post er beholdt når tittel, oppgave, poeng og plassering er uendret fra utkast til publisering.
 
 | Poster | Beholdt | Endret plassering | Endret oppgave |
 |---|---|---|---|
