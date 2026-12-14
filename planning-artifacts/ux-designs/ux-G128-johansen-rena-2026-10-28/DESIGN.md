@@ -1,6 +1,6 @@
 ---
 title: "DESIGN: TripBuilder AI"
-status: draft
+status: final
 created: 2026-10-28
 updated: 2026-11-24
 name: TripBuilder AI

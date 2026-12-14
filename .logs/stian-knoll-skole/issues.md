@@ -94,3 +94,4 @@
 - [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — vinduene med stort bilde beholder gammel adresse etter ny henting (meldingen står til vinduet åpnes på nytt) (løst 2026-12-14: `freshUrl`)
 - [x] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — Galleri: bilde som ikke lastet har ikke lenger egen «Slett bildet»-knapp i kortet (sletting via vinduet) (lukket 2026-12-14: avvist i review, slettingen er ett trykk unna i vinduet)
 - [ ] 2026-12-14 [delingsside-og-bilder](985-2026-12-14-20-35-38-delingsside-og-bilder.md) — delingssiden i live (`LiveDel`) tegnes ikke i noen test; prøv «Vis destinasjon» og så «Del turen» for hånd etter merge
+- [ ] 2026-12-14 [rydd-dokumenter](983-2026-12-14-21-02-58-rydd-dokumenter.md) — valgfritt: flytte de tekniske delene av README til et eget driftsdokument (nivå B), valgt bort før sensuren

@@ -1,6 +1,6 @@
 ---
 title: "Gjennomføringsplan: TripBuilder AI"
-status: utkast
+status: fullført
 created: 2026-10-28
 kilder:
   - Leveranser/product-brief.md
@@ -9,6 +9,8 @@ kilder:
 ---
 
 # Gjennomføringsplan: TripBuilder AI
+
+> **Historisk plan fra 28. oktober 2026.** Trinnene er gjennomført. Status og det som gjenstår, står i [TODO.md](../TODO.md) og [sprint-status.yaml](../implementation-artifacts/sprint-status.yaml).
 
 Planen bryter product brief og PRD ned i små steg som kan tas ett om gangen. Hvert steg har et tydelig **ferdig når**-kriterium. Vi går ikke videre før det er oppfylt. Etter hvert trinn (A–E) har vi en app som fungerer og kan vises fram, selv om de senere trinnene ikke blir ferdige.
 
