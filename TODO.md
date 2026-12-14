@@ -12,11 +12,11 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [ ] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. 6.2 og 6.3 er utsatt arbeid, og retrospektiven gjenstår (fase E)
-- [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er ikke startet
+- [ ] Epic 7: 7.2 og 7.3 er delvis gjort, 7.4 står som `review` (appen er lagt ut, men sjekklista på mobil gjenstår), og 7.1 er droppet (14. desember)
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1 er ikke startet, og 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**28 av 34 stories er `done`, og 7.4 står som `review`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen, men testprotokollen ble bare delvis fulgt. Protokollene i fase B er ikke gjennomført ennå. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -25,7 +25,7 @@ Gruppen har ikke satt noen frist ennå. Derfor er planen ordnet etter rekkefølg
 | Fase | Hva | Hvem | Anslag | Venter på |
 |---|---|---|---|---|
 | A | Ferdig (6. desember) | Stian | – | – |
-| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort. Igjen: 7.1 og VoiceOver | Begge | 1–2 t hver | Ingenting |
+| B | Prøve live sammen på telefoner. Oslo-testen og felttesten med GPS er gjort. Igjen: VoiceOver | Begge | 1–2 t hver | Ingenting |
 | C | Ekte KI og test med personer | Begge | 6–8 t til sammen | Ingenting |
 | D | Ferdig (14. desember). Story 6.1 er merget og prøvd for hånd | Kevin | – | – |
 | E | Avslutning og levering | Begge | 6–8 t til sammen | B og C |
@@ -58,7 +58,7 @@ Gruppen har ingen Android-telefon. Testene gjøres med iPhone (Safari) og PC (Ch
 
 - [x] Live-test med en rebus på Grünerløkka 9. desember (bare iPhone, protokollen delvis fulgt). Sju funn, se «Funn fra Oslo-testen» under
 - [ ] Føre Oslo-testen inn som en del av fase B i [målingen av suksesskriteriene](docs/maalinger/suksesskriterier-2026-12-03.md)
-- [ ] Story 7.1: følge testprotokollen i [SENSOR.md](SENSOR.md) i demo og i live, på PC og iPhone
+- [x] ~~Story 7.1: følge testprotokollen i SENSOR.md for hånd~~ Droppet 14. desember: nettlesertestene dekker kjerneflyten i demo, og appen er prøvd i live (`deferred-work.md`)
 - [ ] Deltakerflyten i live: publisere, bli med i et privat vindu (med samtykket og robotsjekken), sjekke lag, og at en ny beskjed fra Admin kommer uten ny lasting
 - [ ] Innlogging fra mobil: en invitert arrangør får lenken og kommer inn, og en deltaker kommer gjennom robotsjekken
 - [ ] Følge [protokollen for live på telefoner](docs/testprotokoller/live-telefon.md) (22 steg). Den dekker skjermbildene som bare finnes i live: innlogging, Ny tur, Utkast, Publiser, Del, robotsjekken og å bli med
@@ -110,7 +110,7 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 - [ ] Oppdatere README og SENSOR.md med endelig status og testtall
 - [ ] Kjøre alt fra en ren klon (`npm install`, `npm test`, `npm run build`, `npm run test:e2e`)
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
-- [ ] Sette Epic 7 til `done`
+- [ ] Sette Epic 7 til `done` (7.1 står i backlog, som 6.2 og 6.3 i Epic 6)
 - [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
 
 ### CAPTCHA (Stian, gjort)
