@@ -15,6 +15,7 @@ import { demoImageDataUrl } from '../lib/demoImage.js'
 import { joinLive } from '../lib/joinTrip.js'
 import { isChangesReady } from '../lib/liveChannel.js'
 import { isAnonymousUser } from '../lib/account.js'
+import { createMediaRefreshGate } from '../lib/media.js'
 
 const Context = createContext(null)
 // Turdata ligger i localStorage (delt mellom faner), men rollen ligger per fane i sessionStorage.
@@ -45,6 +46,9 @@ export function TripProvider({ slug, children }) {
   const channelRef = useRef(null)
   const senderRef = useRef(null)
   const lastFetchRef = useRef(null)
+  // Live: når turen sist ble hentet, og bildeadressene dermed signert (de varer en time). Brukes av refreshExpiredMedia.
+  const mediaGateRef = useRef(null)
+  if (!mediaGateRef.current) mediaGateRef.current = createMediaRefreshGate()
   // Data som alt står i lagringen (første innlasting, lest på nytt etter signal, eller nettopp skrevet): lagres ikke igjen.
   const storedRef = useRef(null)
   if (!storedRef.current) { storedRef.current = createStoredMarks(); storedRef.current.add(data) }
@@ -72,6 +76,7 @@ export function TripProvider({ slug, children }) {
     try {
       const next = await loadTrip(userId, slug)
       if (request !== requestRef.current) return
+      mediaGateRef.current.signed(Date.now())
       setData(next)
       setOffline(false)
       setCachedAt(null)
@@ -415,6 +420,17 @@ export function TripProvider({ slug, children }) {
     await refresh(userId)
   }
 
+  /**
+   * Et bilde lastet ikke (SignedImage). Er adressene trolig utløpt, hentes turen på nytt én gang, så de signeres på nytt.
+   * Porten slipper gjennom én henting om gangen, så mange bilder som feiler samtidig gir én henting. Demo har data-URL-er og gjør ingenting.
+   */
+  function refreshExpiredMedia() {
+    if (demoMode || !userId) return
+    const gate = mediaGateRef.current
+    if (!gate.claim(Date.now())) return
+    refresh(userId).finally(() => gate.settle())
+  }
+
   function resetDemo() {
     if (!demoMode) return
     setData(resetDemoStore(storage, initialDemoData, userStorage, slug))
@@ -425,7 +441,7 @@ export function TripProvider({ slug, children }) {
   const value = {
     demoMode, slug, path, notFound, notMember, offline, cachedAt, data, own, userId, isAnonymous, isOrganizer, loading, error, setError, leaderboard, changes,
     moveMember, removeMember, demoLogin, chooseRole, switchRole, signOut, join, organizerEmail, write, destroy, updateTrip, submit, review,
-    addPhoto, deletePhoto, resetDemo, refreshScores,
+    addPhoto, deletePhoto, resetDemo, refreshScores, refreshExpiredMedia,
   }
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DEMO_ORGANIZER_ID, currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText, destinationTexts, uploaderName } from '../src/lib/core.js'
+import { DEMO_ORGANIZER_ID, currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText, destinationTexts, shareDestinationNote, uploaderName } from '../src/lib/core.js'
 
 test('viser første dag før avreise og siste dag etter hjemkomst', () => {
   assert.equal(currentTripDay('2026-04-24', '2026-04-27', new Date('2026-04-20T12:00:00Z')), '2026-04-24')
@@ -52,6 +52,13 @@ test('destinationTexts sier at rebusen åpner når destinasjonen vises, og at kn
   assert.equal(shown.button, 'Skjul igjen')
   assert.match(shown.description, /rebusen er åpen/)
   assert.match(shown.description, /stenges rebusen/)
+})
+
+test('shareDestinationNote sier hvordan destinasjonen er nå, med samme ord som Admin', () => {
+  assert.equal(shareDestinationNote(false), 'Destinasjonen og rebusen er skjult for deltakerne til du trykker «Vis destinasjon» i Admin.')
+  assert.equal(shareDestinationNote(true), 'Deltakerne ser destinasjonen, og rebusen er åpen.')
+  assert.match(shareDestinationNote(true), /rebusen er åpen/) // som destinationTexts(true)
+  assert.match(shareDestinationNote(false), new RegExp(destinationTexts(false).button))
 })
 
 test('opplasteren i galleriet: medlemmets navn, demoarrangøren og en fjernet deltaker', () => {

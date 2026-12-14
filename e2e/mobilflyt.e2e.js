@@ -15,6 +15,7 @@ describe('mobilflyten i demo (390 px)', () => {
   let first // geolåst post
   let second
   let boardAfterApproval
+  let brokenPhoto // { id, url }: bildet i galleriet som får en ødelagt adresse, og den gode adressen
   const step = stepWith(it, () => session)
   const nav = (page, label) => page.tap('.bottom-nav a', label)
 
@@ -155,6 +156,63 @@ describe('mobilflyten i demo (390 px)', () => {
     await waitForPostCard(participant, first.title, 'Godkjent')
     await participant.goto('/t/provetur/bilder')
     await participant.waitFor(() => document.querySelector('.photo-card img'), [])
+  })
+
+  step('et bilde som ikke kan lastes, gir en melding i Galleri i stedet for et ødelagt bilde', async () => {
+    brokenPhoto = await participant.run(() => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      const photo = data.photos?.[0]
+      if (!photo) return null
+      const good = { id: photo.id, url: photo.url }
+      photo.url = 'data:image/png;base64,AAAA' // som en utløpt signert adresse: bildet kan ikke lastes
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+      return good
+    })
+    assert.ok(brokenPhoto, 'galleriet skal ha et bilde')
+    await participant.goto('/t/provetur/bilder')
+    await participant.waitFor(() => document.querySelector('.photo-card .image-error')?.textContent === 'Bildet kunne ikke lastes.', [], { message: 'meldingen om bildet' })
+    const broken = await participant.run(() => [...document.querySelectorAll('.photo-card img')].filter((img) => img.complete && img.naturalWidth === 0).length)
+    assert.equal(broken, 0, 'ingen ødelagte bilder i galleriet')
+  })
+
+  step('med en ny adresse vises bildet igjen uten ny lasting, også i et åpent bildevindu', async () => {
+    await participant.tap('.photo-card', 'Bildet kunne ikke lastes.')
+    await participant.waitFor(() => document.querySelector('.photo-modal .image-error'), [], { message: 'meldingen i bildevinduet' })
+    // Ny adresse skrives fra arrangørens fane, så deltakerens fane leser lagringen på nytt uten å laste siden (som etter en ny henting i live).
+    await organizer.run((id, url) => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      data.photos.find((p) => p.id === id).url = url
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+    }, brokenPhoto.id, brokenPhoto.url)
+    await participant.front()
+    await participant.waitFor(() => document.querySelector('.photo-modal img')?.naturalWidth > 0, [], { message: 'bildet i det åpne vinduet' })
+    await participant.tap('.photo-modal button.modal-close')
+    await participant.waitFor(() => !document.querySelector('.image-error') && [...document.querySelectorAll('.photo-card img')].every((img) => img.naturalWidth > 0), [], { message: 'bildene i galleriet' })
+  })
+
+  step('et bildebevis som ikke kan lastes, gir meldingen på posten og i godkjenningskøen', async () => {
+    const broken = 'data:image/png;base64,AAAA'
+    const good = await organizer.run((url) => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      const saved = {}
+      for (const s of data.submissions) if (s.note === 'Vi klarte det!' || s.note === 'Tredje forsøk') { saved[s.id] = s.url; s.url = url }
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+      return saved
+    }, broken)
+    assert.equal(Object.keys(good).length, 2, 'to innsendinger med bilde')
+    await participant.goto('/t/provetur/kart')
+    await participant.waitFor((title) => [...document.querySelectorAll('.checkpoint-card')].find((c) => c.innerText.includes(title))?.querySelector('.checkpoint-proof-button .image-error'), [first.title], { message: 'meldingen på posten' })
+    await organizer.front()
+    await organizer.goto('/t/provetur')
+    await organizer.tap('a', 'Åpne køen')
+    await organizer.waitFor(() => [...document.querySelectorAll('.submission-card')].some((c) => c.innerText.includes('Tredje forsøk') && c.querySelector('.image-error')), [], { message: 'meldingen i køen' })
+    // Fra deltakerens fane: endringen i lagringen når bare de andre fanene, så arrangørens kø leser den uten ny lasting.
+    await participant.run((saved) => {
+      const data = JSON.parse(localStorage.getItem('tripbuilder-demo-v2'))
+      for (const s of data.submissions) if (saved[s.id]) s.url = saved[s.id]
+      localStorage.setItem('tripbuilder-demo-v2', JSON.stringify(data))
+    }, good)
+    await organizer.waitFor(() => !document.querySelector('.submission-card .image-error') && [...document.querySelectorAll('.submission-card img')].some((img) => img.naturalWidth > 0), [], { message: 'bildet tilbake i køen' })
   })
 
   step('ingen konsollfeil og ingen uventede forespørsler ut', () => {
