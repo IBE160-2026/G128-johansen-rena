@@ -23,3 +23,20 @@ Kevin hadde tid igjen før levering og valgte tre rettelser. Først tas den han 
 ### Åpne punkter
 - `generate-trip` må legges ut på nytt i Supabase (`npm run sync:edge` og `npx supabase functions deploy generate-trip`) før endringen gjelder i live, og så må en tur til en ekte by prøves.
 - Neste spesifikasjon: delingssiden som sier feil om destinasjonen, og bilder som utløper etter en time.
+
+## 2026-12-14 kl. 20:22 — Kevin Renå
+
+### Oppgave
+Legge ut `generate-trip` på nytt, så den nye regelen om hemmelig destinasjon gjelder i live.
+
+### Plan
+- `npm run sync:edge`, og så legge ut funksjonen til «tripbuilder-ai» etter Kevins bekreftelse. Supabase CLI krever egen bekreftelse for produksjon.
+
+### Resultat
+- `npm run sync:edge` ga ingen endringer, fordi `_shared/` alt var i takt med `main` (PR #104).
+- Supabase CLI var ikke koblet til prosjektet på Kevins maskin. Referansen til «tripbuilder-ai» ble kontrollert mot `VITE_SUPABASE_URL` i `.env` før utleggingen, og prosjektet «CharterFeber AI» ble ikke rørt.
+- `npx supabase functions deploy generate-trip --remote=<ref> --yes`: «Deployed Functions». `generate-trip` er `ACTIVE` i versjon 17.
+- Røyktest: et kall uten innlogging gir `401 UNAUTHORIZED`, og ingen KI-kreditt ble brukt.
+
+### Åpne punkter
+- Prøve en tur til en ekte by i live og sjekke at turnavnet, beskrivelsen og programmet ikke nevner byen.
