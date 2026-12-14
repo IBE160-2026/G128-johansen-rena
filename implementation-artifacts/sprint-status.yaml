@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-14-2026 17:16
+last_updated: 12-14-2026 17:29
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -94,7 +94,7 @@ development_status:
   7-2-tilgjengelighet-tekst-og-feltkvalitet-er-kontrollert: done
   7-3-readme-og-måling-av-suksesskriterier: in-progress
   7-4-live-oppsett-og-deploy: done
-  epic-7-retrospective: optional
+  epic-7-retrospective: done
 
 # Readiness-funn fra sprint planning (CONCERNS), ikke fra en retrospektiv
 action_items:
@@ -173,20 +173,20 @@ action_items:
     action: "Prøve om en anonym deltaker kan legge til e-post med updateUser({ email
       }) og bli arrangør, og stenge det hvis det går (funn 2)"
     owner: "Stian"
-    status: open
+    status: in-progress
     ref: "implementation-artifacts/epic-2-retro-2026-12-03.md"
   - id: "epic-2-retro-item-13-prøve-det-ekte-claude-kallet-og-en-stor"
     epic: 2
     action: "Prøve det ekte Claude-kallet og en stor bestilling når nøkkelen er på
       plass, og sjekke at loggen for SM-2 skriver én linje (funn 4)"
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-2-retro-2026-12-03.md"
   - id: "epic-2-retro-item-14-prøve-en-utløpt-og-en-brukt-innloggingsl"
     epic: 2
     action: "Prøve en utløpt og en brukt innloggingslenke for hånd (2.1)"
     owner: "Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-2-retro-2026-12-03.md"
   - id: "epic-2-retro-item-15-avgjøre-om-halve-utkast-ved-nettbrudd-sk"
     epic: 2
@@ -200,40 +200,69 @@ action_items:
     action: "Bruke TEXT_LIMITS i Admin-fanene, draftRows.js og draftSync.js i stedet
       for innskrevne tall (funn 3)"
     owner: "Kevin"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-2-retro-2026-12-03.md"
   - id: "epic-2-retro-item-17-legge-sjekk-for-hånd-av-live-skjermbilde"
     epic: 2
     action: "Legge sjekk for hånd av live-skjermbildene (Ny tur, Utkast, Publiser,
       Del) inn i testprotokollen før levering (funn 1)"
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-2-retro-2026-12-03.md"
   - id: "epic-3-retro-item-18-prøve-deltakerflyten-for-hånd-i-live-bli"
     epic: 3
     action: "Prøve deltakerflyten for hånd i live: bli med i et privat vindu, sjekke
       lag og at en ny beskjed fra Admin kommer uten ny lasting (3.1)"
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-19-heve-grensen-for-anonyme-innlogginger-pe"
     epic: 3
     action: "Heve grensen for anonyme innlogginger per time i Supabase før eksamen
       (funn 4)"
     owner: "Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-20-gjøre-felttesten-med-gps-etter-protokoll"
     epic: 3
     action: "Gjøre felttesten med GPS etter protokollen, og avgjøre om opplåsingen
       trenger margin for GPS-feil (funn 5)"
     owner: "Kevin og Stian"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-21-alle-stories-går-gjennom-bmad-build-med"
     epic: 3
     action: "Alle stories går gjennom bmad-build med spesifikasjon og review, også
       når de tas sent (funn 1)"
     owner: "Kevin"
-    status: open
+    status: done
     ref: "implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-7-retro-item-22-gå-gjennom-readme-og-sensor-md-mot-appen"
+    epic: 7
+    action: "Gå gjennom README og SENSOR.md mot appen, også testprotokollen i SENSOR.md
+      del 2, og sett 7.3 til done (funn F5 og F12)"
+    owner: "Kevin og Stian"
+    status: open
+    ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-23-sm-2-telle-opp-linjene-generate-trip-for"
+    epic: 7
+    action: "SM-2: telle opp linjene «generate-trip forsøk» fra testen med personer
+      og føre første forsøk og nytt forsøk inn hver for seg, ellers skrive at kriteriet
+      ikke er målt (funn F1)"
+    owner: "Kevin"
+    status: open
+    ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-24-kjøre-alt-fra-en-ren-klon-før-levering-n"
+    epic: 7
+    action: "Kjøre alt fra en ren klon før levering (npm install, npm test, npm run
+      build, npm run test:e2e)"
+    owner: "Kevin"
+    status: open
+    ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-25-merge-eller-si-fra-om-en-pr-samme-dag-de"
+    epic: 7
+    action: "Merge eller si fra om en PR samme dag den er klar, og oppdatere SENSOR.md
+      i samme PR som en statusendring (funn F11 og F12)"
+    owner: "Kevin og Stian"
+    status: open
+    ref: "implementation-artifacts/epic-7-retro-2026-12-14.md"
