@@ -6,11 +6,11 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 > **Sensor:** Start i [SENSOR.md](SENSOR.md). Der står hvordan appen kjøres uten nøkler, en testprotokoll, og hvor grunnlaget for vurderingen ligger.
 
-## Status (3. desember 2026)
+## Status (14. desember 2026)
 
-- **Fase:** Utvikling. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. I live-modus med Supabase virker innlogging, utkast fra KI-funksjonen, redigering av utkastet og publisering med turkode. Å bli med med kode (Story 3.1), sanntid, innsendinger og bilder består live-testene mot Supabase (51 av 51, 3. desember), men er ikke prøvd for hånd i live. KI-en er fortsatt simulert (det ekte kallet er ikke prøvd). Se [sprint-status](implementation-artifacts/sprint-status.yaml).
+- **Fase:** Avslutning. Kjerneflyten virker i demomodus: lag og publiser en tur, spill den og følg opp underveis. Appen er lagt ut på Vercel i live-modus med Supabase, Claude og robotsjekk, og hele flyten er prøvd for hånd på iPhone i en rebus i Oslo 9. desember og i en test med tre personer 14. desember. Epic 1–6 er ferdige (av Epic 6 bare 6.1), og i Epic 7 er 7.2–7.4 ferdige og 7.1 droppet. Se [sprint-status](implementation-artifacts/sprint-status.yaml).
 - **Kjør lokalt uten nøkler:** `npm install && npm run dev`, og åpne adressen Vite viser (Node.js 22.12 eller nyere).
-- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
+- **Tester:** `npm test`, `npm run build` og `npm run test:e2e` ([om nettlesertestene](e2e/README.md)). Suksesskriteriene er målt i demo, i testen med personer og i felttesten med GPS: [docs/maalinger/suksesskriterier-2026-12-03.md](docs/maalinger/suksesskriterier-2026-12-03.md). Oppsett av Supabase står i [docs/app-oppsett.md](docs/app-oppsett.md).
 - **Plan:** [planning-artifacts/gjennomforingsplan.md](planning-artifacts/gjennomforingsplan.md)
 - **Leveranser:** [Leveranser/product-brief.md](Leveranser/product-brief.md) er den gjeldende briefen. Kopien i `planning-artifacts/briefs/` er BMAD-arbeidskopien.
 - **Planleggingsdokumenter:** PRD, UX, arkitektur og epics/stories ligger i [planning-artifacts/](planning-artifacts/).
@@ -180,7 +180,7 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 2. `npm run test:live` mot `tripbuilder-ai`. Resultatet og koblingen til tilgangskravene står i [docs/maalinger/tilgangstest-live-2026-12-03.md](docs/maalinger/tilgangstest-live-2026-12-03.md).
 3. Første innlogging: en ny adresse ber om lenke på `/logg-inn`, åpner lenken i e-posten, havner på Vercel-adressen og er logget inn med en ny konto.
 4. På Vercel-adressen: en arrangør logger inn og kommer tilbake til adressen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
-5. Flyten i live gjøres for hånd på to mobiler etter [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md), som er live-utgaven av testprotokollen i [SENSOR.md](SENSOR.md).
+5. Flyten i live gjøres for hånd etter [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md), som er live-utgaven av testprotokollen i [SENSOR.md](SENSOR.md). Gruppen har ingen Android-telefon, så den er gjort med iPhone og PC (se «Kjente begrensninger» i SENSOR.md).
 
 ## CAPTCHA (Turnstile) på innlogging i live
 
@@ -213,10 +213,11 @@ Anonym innlogging er åpen for alle som har den publiserte nøkkelen, og et skri
 
 Det som er bevisst utsatt eller ikke laget, med begrunnelse, står i [implementation-artifacts/deferred-work.md](implementation-artifacts/deferred-work.md). Oversikten over hva som er laget og ikke, og kjente begrensninger, står i del 4 av [SENSOR.md](SENSOR.md). Det viktigste:
 
-- KI-en er simulert i demomodus, og det ekte Claude-kallet er ikke prøvd.
-- Live-modus er prøvd for hånd mot Supabase av Stian (innlogging, KI-utkast, redigering og publisering). Å bli med, sanntid, innsendinger, poeng og bilder er testet automatisk med live-testene (51 av 51, 3. desember), men ikke prøvd for hånd.
-- Av Epic 6 er bare 6.1 laget (nytt KI-forslag for én post i Utkast). I live krever den at migrasjonen `202612090002` kjøres og `regenerate-part` legges ut (se «Nytt KI-forslag for én post»). 6.2 og 6.3 er utsatt. Sluttkontroll og deploy (Epic 7) er ikke ferdig.
-- Sletting av bilder 30 dager etter turen er bygget, men i live krever den at Stian legger ut `purge-media` og setter opp daglig kjøring (se «Personvern for bilder»).
+- KI-en er simulert i demomodus. I live lager Claude utkastet og forslagene til poster.
+- Live-modus er lagt ut på Vercel og prøvd for hånd på iPhone (Oslo-testen 9. desember og testen med personer 14. desember), i tillegg til live-testene mot Supabase.
+- Av Epic 6 er bare 6.1 laget (nytt KI-forslag for én post i Utkast). 6.2 og 6.3 er utsatt. Story 7.1 (gruppen kjører protokollen i SENSOR.md for hånd) og gjennomgangen med skjermleser i 7.2 er droppet.
+- Det er ikke avklart om en anonym deltaker kan bli arrangør med `updateUser({ email })` (se «CAPTCHA» over).
+- Sletting av bilder 30 dager etter turen kjører i live hver natt (`purge-media`, se «Personvern for bilder»).
 
 ## Medlemmer
 

@@ -12,11 +12,11 @@ Oppdatert 14. desember 2026, etter PR 79–83. Detaljert status står i [sprint-
 - [x] Epic 4: lag, ledertavle og bilder
 - [x] Epic 5: endringer underveis
 - [x] Epic 6: bare 6.1 (nytt KI-forslag for én post i Utkast). Den er `done`: merget (PR 83) og prøvd for hånd 14. desember. Epicen er lukket. Gruppen står ved valget fra arbeidsmøtet 3. desember om å utsette 6.2 (regenerere en dag eller en programpost) og 6.3 (KI-forslag på en publisert tur) til etter V1, så tiden går til fase B, C og E. Retrospektiven gjenstår (fase E)
-- [ ] Epic 7: 7.2 og 7.4 er `done` (14. desember). 7.3 (README og måling av suksesskriteriene) gjenstår, og 7.1 er droppet
+- [ ] Epic 7: 7.2, 7.3 og 7.4 er `done` (14. desember), og 7.1 er droppet. Retrospektiven er gjort
 - [x] Alle beslutningene fra arbeidsmøtet 3. desember er tatt og ført inn i PRD §8
 - [x] Gruppen testet appen live på Grünerløkka 9. desember. Seks av sju funn er rettet (PR 81 og 82), og funn 3 er utsatt
 
-**30 av 34 stories er `done`, og 7.3 står som `in-progress`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
+**31 av 34 stories er `done`. 7.1, 6.2 og 6.3 bygges ikke.** Appen kjører i **live-modus** på Vercel med robotsjekk, ekte KI og egen SMTP. Gruppen har prøvd hele appen på iPhone i Oslo-testen 9. desember, med felttest med GPS, og fant ingen problemer etter rettelsene i PR 81 og 82. Fase B er ferdig. `main` består `npm test` (1097), migrasjonstestene (56) og `npm run test:e2e` (84), målt 14. desember. Ved PR 83 besto live-testene for 6.1 (`regenerate.live.js` 3 bestått, 2 hoppet over).
 
 ## Plan videre
 
@@ -106,8 +106,8 @@ Detaljene står i [Stians logg](.logs/stian-knoll-skole/988-2026-12-09-21-01-12-
 ### Fase E: avslutning og levering (begge)
 
 - [x] Retrospektiv for Epic 7 (14. desember, [retrospektiv](implementation-artifacts/epic-7-retro-2026-12-14.md)): accepted-with-open-items, med fire nye tiltak i sprint-status. Epic 6 ble lukket uten retrospektiv (PR #90)
-- [ ] Oppdatere README og SENSOR.md med endelig status og testtall
-- [ ] Kjøre alt fra en ren klon (`npm install`, `npm test`, `npm run build`, `npm run test:e2e`)
+- [x] README og SENSOR.md er gått gjennom mot appen og oppdatert med status og testtall 14. desember
+- [x] Ren klon fra GitHub 14. desember (`3381984`): `npm test` 1097/1097, bygget OK, `npm run test:e2e` 84/84
 - [ ] Øve på eksamensdemoen: live på to telefoner, med to faner i demo som reserve
 - [ ] Sette Epic 7 til `done` (7.1 står i backlog, som 6.2 og 6.3 i Epic 6)
 - [ ] Slette Claude-nøkkelen i Anthropic Console, eller la den utløpe, etter eksamen
