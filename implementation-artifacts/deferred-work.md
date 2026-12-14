@@ -179,6 +179,9 @@
 - source_spec: `docs/arbeidsmote-2026-12-03.md`
   summary: Story 6.2 (regenerere en dag eller en programpost) bygges ikke i V1.
   evidence: Arbeidsmøtet 2026-12-03 (PRD §8 punkt 9) valgte en minimal Epic 6 med bare Story 6.1, bygget etter deploy og test på telefon. Tiden går til live-modus, deploy og målingene.
+- source_spec: `planning-artifacts/epics.md`
+  summary: Story 7.1 (gruppen kjører testprotokollen i SENSOR.md for hånd på mobil og PC) gjøres ikke.
+  evidence: Beslutning Kevin 2026-12-14. `npm run test:e2e` (84 tester) går gjennom kjerneflyten i demo automatisk, og appen er prøvd i live i Oslo-testen 9. desember og i felttesten med GPS. Risiko: et steg i protokollen i SENSOR.md kan være utdatert uten at noen har sett det.
 - source_spec: `docs/arbeidsmote-2026-12-03.md`
   summary: Story 6.3 (KI-forslag på en publisert tur) bygges ikke i V1.
   evidence: Samme beslutning som for 6.2. Arrangøren kan fortsatt endre og legge til poster i en publisert tur for hånd (Epic 5).
