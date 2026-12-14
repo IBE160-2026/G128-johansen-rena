@@ -181,4 +181,6 @@
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatet av felttesten med GPS inn under SM-4 i målingen av suksesskriteriene (tall og om opplåsingen trengte margin) (løst 2026-12-14, ført inn uten tall per forsøk)
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — avklare de åpne punktene i fase B i TODO.md (deltakerflyten i live, innlogging fra mobil, protokollen for live på telefoner, utløpt lenke, mikroteksten og måling på telefon), og om 7.2 kan settes til done (løst 2026-12-14, alt var dekket av Oslo-testen. 7.2 står i nytt punkt)
 - [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — avgjøre om 7.2 og 7.4 kan settes til done etter Oslo-testen (løst 2026-12-14, begge er done)
-- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatene fra testen med personer inn under SM-1, SM-2 og SM-6 i målingen av suksesskriteriene (Story 7.3)
+- [x] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — føre resultatene fra testen med personer inn under SM-1, SM-2 og SM-6 i målingen av suksesskriteriene (Story 7.3) (løst 2026-12-14, SM-1 og SM-6 ført inn. SM-2 står i nytt punkt)
+- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — SM-2: telle opp linjene «generate-trip forsøk» fra testdagen i loggen i Supabase
+- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — bekrefte at 5 poster i SM-6 gjelder alle turene i testen med personer, ikke bare én
