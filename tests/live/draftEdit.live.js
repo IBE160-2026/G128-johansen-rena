@@ -13,7 +13,7 @@ import { draftRows } from '../../src/lib/draftRows.js'
 import { saveDraftRows } from '../../src/lib/draftSave.js'
 import { loadDraftTripWith, publishTripWith, saveDraftChangesWith } from '../../src/lib/liveApi.js'
 import { draftChanges } from '../../src/lib/draftSync.js'
-import { updateArea, updateElement } from '../../src/lib/draftEdit.js'
+import { addCheckpoint, addProgramItem, removeElement, updateArea, updateElement } from '../../src/lib/draftEdit.js'
 import { seedDraft } from '../../src/data/demo.js'
 import { createEmailUser } from './emailUser.js'
 
@@ -131,6 +131,64 @@ describe('redigering av utkast i live', { skip }, () => {
     const trip = await admin.from('trips').select('name').eq('id', draftRowsA.trip.id).single()
     assert.ifError(trip.error)
     assert.notEqual(trip.data.name, 'Kapret')
+  })
+
+  // Funn 2 fra Oslo-testen: legge til og fjerne i utkastet
+  test('ny post og programpost settes inn, er der etter ny lasting (posten sist), og nytt forsøk går bra', async () => {
+    const before = (await loadDraftTripWith(organizerA, draftRowsA.trip.slug)).data
+    const postId = randomUUID()
+    const itemId = randomUUID()
+    let next = addCheckpoint(before, postId)
+    next = updateElement(next, 'checkpoints', postId, { title: `Ny post ${run}`, description: 'Ta et bilde av laget.' })
+    next = addProgramItem(next, itemId)
+    next = updateElement(next, 'program_items', itemId, { title: `Ny programpost ${run}` })
+    const { patches, held } = draftChanges(before, next)
+    assert.deepEqual(held, [])
+    assert.deepEqual(patches.map((p) => [p.op, p.id]), [['insert', itemId], ['insert', postId]])
+    assert.equal((await saveDraftChangesWith(organizerA, patches)).ok, true)
+    assert.deepEqual(await saveDraftChangesWith(organizerA, patches), { ok: true, saved: patches }) // «Prøv igjen» etter tapt svar
+    const after = (await loadDraftTripWith(organizerA, draftRowsA.trip.slug)).data
+    assert.deepEqual(after.checkpoints.at(-1), next.checkpoints.at(-1))
+    assert.equal(after.checkpoints.length, before.checkpoints.length + 1)
+    assert.deepEqual(after.program_items.find((p) => p.id === itemId), next.program_items.at(-1))
+  })
+
+  test('fjernet post 2 gir delete og nye nummer, også etter ny lasting', async () => {
+    const before = (await loadDraftTripWith(organizerA, draftRowsA.trip.slug)).data
+    const removed = before.checkpoints[1]
+    const next = removeElement(before, 'checkpoints', removed.id)
+    const { patches } = draftChanges(before, next)
+    assert.ok(patches.some((p) => p.op === 'delete' && p.id === removed.id))
+    assert.equal((await saveDraftChangesWith(organizerA, patches)).ok, true)
+    assert.equal((await saveDraftChangesWith(organizerA, patches.filter((p) => p.op === 'delete'))).ok, true) // delete uten rad er lagret
+    const after = (await loadDraftTripWith(organizerA, draftRowsA.trip.slug)).data
+    assert.deepEqual(after.checkpoints.map((cp) => cp.id), next.checkpoints.map((cp) => cp.id))
+    assert.deepEqual(after.checkpoints.map((cp) => cp.position), next.checkpoints.map((_, i) => i + 1))
+    const program = before.program_items.at(-1)
+    const { patches: programPatches } = draftChanges(after, removeElement(after, 'program_items', program.id))
+    assert.equal((await saveDraftChangesWith(organizerA, programPatches)).ok, true)
+    assert.equal((await loadDraftTripWith(organizerA, draftRowsA.trip.slug)).data.program_items.some((p) => p.id === program.id), false)
+  })
+
+  test('en annen arrangør får ikke sette inn eller slette i utkastet', async (t) => {
+    t.mock.method(console, 'warn', () => {})
+    const id = randomUUID()
+    const row = { trip_id: draftRowsA.trip.id, title: 'Kapret', description: 'Kapret', points: 10, radius_m: 50, latitude: 47.5, longitude: 19.04, requires_location: false, position: 99, status: 'active' }
+    const inserted = await saveDraftChangesWith(organizerB, [{ op: 'insert', table: 'checkpoints', id, row }])
+    assert.equal(inserted.ok, false)
+    const target = draftRowsA.checkpoints[0].id
+    const overwrite = await saveDraftChangesWith(organizerB, [{ op: 'insert', table: 'checkpoints', id: target, row }])
+    assert.equal(overwrite.ok, false)
+    await saveDraftChangesWith(organizerB, [{ op: 'delete', table: 'checkpoints', id: target }, { op: 'delete', table: 'program_items', id: draftRowsA.program_items[0].id }])
+    const added = await admin.from('checkpoints').select('id').eq('id', id)
+    assert.ifError(added.error)
+    assert.deepEqual(added.data, [])
+    const kept = await admin.from('checkpoints').select('title').eq('id', target).single()
+    assert.ifError(kept.error)
+    assert.notEqual(kept.data.title, 'Kapret')
+    const program = await admin.from('program_items').select('id').eq('id', draftRowsA.program_items[0].id)
+    assert.ifError(program.error)
+    assert.equal(program.data.length, 1)
   })
 
   test('en publisert tur hentes ikke som utkast', async () => {

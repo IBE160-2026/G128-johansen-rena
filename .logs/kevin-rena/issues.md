@@ -159,7 +159,7 @@
 - [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Admin skal si tydelig at rebusen åpner når destinasjonen vises (løst 2026-12-03, [admin-destinasjon-tekst](936-2026-12-03-18-30-28-admin-destinasjon-tekst.md))
 - [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — dokumentere SQL for å slette en publisert tur (løst 2026-12-03, [sql-sletting-av-tur](934-2026-12-03-19-04-00-sql-sletting-av-tur.md))
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — bare inviterte arrangører (slå av åpen registrering) og CAPTCHA på anonym innlogging før offentlig adresse
-- [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Story 6.1 (nytt KI-forslag for én post i Utkast) etter deploy og test på telefon
+- [x] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — Story 6.1 (nytt KI-forslag for én post i Utkast) etter deploy og test på telefon (løst 2026-12-14, PR #83 merget, [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md))
 - [ ] 2026-12-03 [beslutninger-inn](937-2026-12-03-18-22-16-beslutninger-inn.md) — ikke avklart: om UX og arkitektur er godkjent av begge (30 dager for bilder, nøkkelen ordner gruppen selv, og Stian eier Vercel, avklart samme dag)
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — Stian: sette secret-en PURGE_MEDIA_TOKEN, legge ut purge-media og sette opp daglig Cron i Supabase (README «Personvern for bilder»), og kjøre `npm run test:live` med nøkkelen før ekte bilder lastes opp
 - [ ] 2026-12-03 [personvern-bilder](935-2026-12-03-18-54-42-personvern-bilder.md) — purge-media er aldri kjørt: `SUPABASE_SERVICE_ROLE_KEY` i funksjonsmiljøet og Cron-SQL-en med pg_net og Vault er ikke prøvd
@@ -174,5 +174,7 @@
 - [ ] 2026-12-03 [plan-videre](930-2026-12-03-20-02-46-plan-videre.md) — sette en frist for levering, så planen i TODO.md kan få datoer
 - [x] 2026-12-03 [fase-a](929-2026-12-03-21-00-45-fase-a.md) — Vercel kjører i demomodus: Stian må legge inn VITE_SUPABASE_URL og VITE_SUPABASE_PUBLISHABLE_KEY for Production og bygge på nytt, og så må live, robotsjekken og innloggingen prøves på adressen (løst 2026-12-03, Stian la inn variablene, [vercel-live](926-2026-12-03-21-30-30-vercel-live.md))
 - [ ] 2026-12-03 [fase-a](929-2026-12-03-21-00-45-fase-a.md) — kommentere ut GENERATE_TRIP_MOCK=1 i .env, ellers kaller test:live Claude og koster penger
-- [ ] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — egen SMTP i Supabase før testen med personer og eksamen (den innebygde e-posten har en lav grense per time)
+- [x] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — egen SMTP i Supabase før testen med personer og eksamen (den innebygde e-posten har en lav grense per time) (løst 2026-12-14, Stian satte opp Gmail-SMTP, PR #77)
 - [x] 2026-12-03 [vercel-live](926-2026-12-03-21-30-30-vercel-live.md) — fjerne hemmelige Supabase-nøkler fra miljøvariablene i Vercel (beholde bare VITE_-variablene) (løst 2026-12-03, Stian slettet dem, PR #74)
+- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — prøve Story 6.1 for hånd på 390 px og 1280 px og med ekte KI, og sette 6.1 til done i sprint-status
+- [ ] 2026-12-14 [pr83-story-6-1](924-2026-12-14-16-45-46-pr83-story-6-1.md) — sjekke at migrasjonen 202612090001_deltaker_dubletter.sql (PR #81) er kjørt i Supabase

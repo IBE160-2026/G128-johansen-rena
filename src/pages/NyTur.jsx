@@ -13,6 +13,8 @@ const safe = storage ?? { getItem: () => null, setItem: () => { throw new Error(
 
 const STEP_LABELS = { plan: 'Planlegger turen', content: 'Lager innhold', check: 'Kontrollerer utkastet' }
 const STEPS = Object.keys(STEP_LABELS)
+// Fast tekst under beskrivelsen (funn 1 fra Oslo-testen): KI-en plasserer postene, og plasseringene kan være unøyaktige
+const DESCRIPTION_HELP = 'Jo mer du forteller om området, stedene dere vil innom og hva dere liker å gjøre, desto bedre blir utkastet. Plasseringene til postene er forslag, og du kan flytte dem i utkastet.'
 
 // Story 2.2: skjema for en ny tur. Story 2.3: generering med mock-agenten (demo, lagres i nettleseren).
 export default function NyTur() {
@@ -240,9 +242,10 @@ function NyTurFlow({ save, note }) {
               </div>
             </div>
             <label htmlFor="nytur-description">Beskrivelse *</label>
-            <textarea rows={8} {...props('description')} {...(hint && !errors.description ? { 'aria-describedby': 'nytur-description-hint' } : {})} />
+            <textarea rows={8} {...props('description')} aria-describedby={[errors.description ? 'nytur-description-error' : hint ? 'nytur-description-hint' : '', 'nytur-description-help'].filter(Boolean).join(' ')} />
             {Err({ field: 'description' })}
             {hint && !errors.description && <p className="field-hint" id="nytur-description-hint" role="status">{hint}</p>}
+            <p className="field-help" id="nytur-description-help">{DESCRIPTION_HELP}</p>
             <button type="submit" className="button gold role-button" disabled={phase !== 'form'}>Lag utkast</button>
           </form>
           <Link className="text-link" to="/mine-turer">Til Mine turer</Link>

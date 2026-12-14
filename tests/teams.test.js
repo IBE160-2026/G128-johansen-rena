@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { TEAM_COLORS, memberCounts, moveMember, teamColorToken } from '../src/lib/teams.js'
+import { REMOVE_TEXTS, TEAM_COLORS, memberCounts, memberDetails, moveMember, removeMember, removeQuestion, teamColorToken } from '../src/lib/teams.js'
 import { standings } from '../src/lib/scoring.js'
 
 const teams = [{ id: 'a', name: 'A', color: 'team-1' }, { id: 'b', name: 'B', color: 'team-2' }, { id: 'c', name: 'C' }]
@@ -79,4 +79,52 @@ test('lagfarge: flere enn seks lag gir alltid en gyldig farge', () => {
   const many = Array.from({ length: 9 }, (_, i) => ({ id: String(i) }))
   assert.ok(many.every((team) => TEAM_COLORS.includes(teamColorToken(team, many))))
   assert.ok(TEAM_COLORS.includes(teamColorToken(undefined)))
+})
+
+test('fjern deltaker: bare den deltakeren forsvinner, og originalen endres ikke', () => {
+  const list = [{ id: 'm1', role: 'participant' }, { id: 'm2', role: 'participant' }, { id: 'o', role: 'organizer' }]
+  const result = removeMember(list, 'm1')
+  assert.deepEqual([result.changed, result.error, result.members.map((m) => m.id)], [true, undefined, ['m2', 'o']])
+  assert.equal(list.length, 3)
+  assert.deepEqual(removeMember([{ id: 'x' }], 'x').members, []) // uten rolle regnes som deltaker (demo)
+})
+
+test('fjern deltaker: arrangøren og ukjent id avvises uten endring', () => {
+  const list = [{ id: 'm1', role: 'participant' }, { id: 'o', role: 'organizer' }]
+  const organizer = removeMember(list, 'o')
+  assert.deepEqual([organizer.changed, organizer.error, organizer.members], [false, REMOVE_TEXTS.ORGANIZER, list])
+  const unknown = removeMember(list, 'zzz')
+  assert.deepEqual([unknown.changed, unknown.error, unknown.members], [false, 'Fant ikke deltakeren. Den kan alt være fjernet.', list])
+  assert.equal(removeMember(undefined, 'm1').error, REMOVE_TEXTS.GONE)
+})
+
+test('detaljer: klokkeslett i dag og antall innsendinger fra deltakeren', () => {
+  const now = new Date(2026, 11, 9, 18, 30)
+  const member = { id: 'm1', user_id: 'u1', joined_at: new Date(2026, 11, 9, 14, 2).toISOString() }
+  const submissions = [{ submitted_by: 'u1' }, { submitted_by: 'u2' }, { submitted_by: 'u1' }, null]
+  assert.equal(memberDetails(member, submissions, now), 'ble med kl. 14.02 · 2 innsendinger')
+  assert.equal(memberDetails(member, [{ submitted_by: 'u1' }], now), 'ble med kl. 14.02 · 1 innsending')
+  assert.equal(memberDetails(member, [], now), 'ble med kl. 14.02 · 0 innsendinger')
+})
+
+test('detaljer: dato når det ikke er i dag, og år når det ikke er i år', () => {
+  const now = new Date(2026, 11, 9, 8, 0)
+  assert.equal(memberDetails({ user_id: 'u1', joined_at: new Date(2026, 11, 8, 9, 5).toISOString() }, [], now), 'ble med 8. desember kl. 09.05 · 0 innsendinger')
+  assert.equal(memberDetails({ user_id: 'u1', joined_at: new Date(2025, 0, 31, 23, 59).toISOString() }, [], now), 'ble med 31. januar 2025 kl. 23.59 · 0 innsendinger')
+})
+
+test('detaljer: uten gyldig tidspunkt (demo) vises bare antallet', () => {
+  assert.equal(memberDetails({ user_id: 'u1' }, [{ submitted_by: 'u1' }]), '1 innsending')
+  assert.equal(memberDetails({ user_id: 'u1', joined_at: 'ikke en dato' }, undefined), '0 innsendinger')
+  assert.equal(memberDetails(undefined, [{ submitted_by: undefined }]), '0 innsendinger')
+})
+
+test('spørsmålet før fjerning har navn, detaljer og laget', () => {
+  const details = 'ble med kl. 14.02 · 2 innsendinger'
+  assert.equal(removeQuestion({ name: 'Kevin', details, team: 'Løvene' }), 'Fjerne Kevin (ble med kl. 14.02 · 2 innsendinger) fra turen? Laget Løvene beholder poengene og innsendingene. Kevin kan bli med igjen med turkoden.')
+  assert.equal(removeQuestion({ name: 'Kevin', details }), 'Fjerne Kevin (ble med kl. 14.02 · 2 innsendinger) fra turen? Lagene beholder poengene og innsendingene. Kevin kan bli med igjen med turkoden.')
+})
+
+test('spørsmålet før fjerning i demo: ingen turkode, deltakeren kommer tilbake når demoen nullstilles', () => {
+  assert.equal(removeQuestion({ name: 'Mari', details: '0 innsendinger', team: 'Tigrene', demo: true }), 'Fjerne Mari (0 innsendinger) fra turen? Laget Tigrene beholder poengene og innsendingene. I demoen kommer Mari tilbake når demoen nullstilles (Nullstill under Oversikt).')
 })

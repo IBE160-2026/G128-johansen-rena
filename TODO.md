@@ -77,7 +77,10 @@ Testen med personer kan gjøres før fase B, i live-modus på PC-en med telefone
 ### Fase D: Story 6.1 (Kevin, Stian leser spesifikasjonen)
 
 - [x] Spesifikasjonen for Story 6.1 er skrevet, gjennomgått av en reviewer (23 funn rettet) og godkjent av Kevin ([spec](implementation-artifacts/spec-6-1-arrangoren-regenererer-en-post.md), `ready-for-dev`). Den har egen grense på 30 forslag per bruker, og migrasjonen må leses av Stian
-- [ ] Bygge Story 6.1 med `bmad-build` fra spesifikasjonen, etter at appen er prøvd på telefon (beslutning i arbeidsmøtet)
+- [x] Bygge Story 6.1 fra spesifikasjonen (branch `story-6-1-regenerer-post`, 9. desember): feltet og «Nytt forslag» i postkortet, mock med faste forslag i demo, `regenerate-part` og egen grense på 30. Enhetstester, `scripts/test-migrasjoner.mjs` og nettlesertestene består
+- [ ] Stian leser migrasjonen `202612090002_story_6_1_post_suggestions.sql`, og så `npx supabase db push` **før** `npm run sync:edge` og `npx supabase functions deploy regenerate-part` (README, «Nytt KI-forslag for én post»)
+- [ ] `npm run test:live` etter utleggingen, så `regenerate.live.js` kjøres (med `GENERATE_TRIP_MOCK=1` i `.env` for mock-testen)
+- [ ] Se på postkortet med forslaget i nettleseren på 390 px og 1280 px (ingen sidelengs rulling)
 - [ ] Prøve den med ekte KI (fase C)
 
 ### Fase E: avslutning og levering (begge)

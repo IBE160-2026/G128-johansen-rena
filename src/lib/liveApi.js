@@ -1,11 +1,22 @@
 import { validateTrip } from './validate.js'
 import { draftRows } from './draftRows.js'
 import { saveDraftRows } from './draftSave.js'
+import { REMOVE_TEXTS } from './teams.js'
 
 /**
  * Live-delen av generering og lagring (Story 2.4). Klienten sendes inn, så funksjonene kan testes med falske
  * klienter. Bare api.js bruker dem og vet om appen er i demo eller live (AD-4).
  */
+
+/**
+ * Arrangøren fjerner en deltaker fra turen (members_delete: bare turens arrangør, bare role = 'participant').
+ * RLS gir ingen feil når raden ikke kan slettes, bare 0 rader, så `.select('id')` viser om noe ble slettet.
+ */
+export async function removeTripMemberWith(client, memberId) {
+  const { data, error } = await client.from('trip_members').delete().eq('id', memberId).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error(REMOVE_TEXTS.GONE)
+}
 
 /**
  * Sender en magisk lenke (Story 2.1). Lager aldri nye brukere: bare inviterte arrangører får lenke (Story 7.4).
@@ -47,6 +58,37 @@ export async function generateLiveWith(client, req, { signal, onStep, contentSte
   if (!data?.ok) return { ok: false, error: data?.error?.code ? data.error : { code: 'AI_FAILED' } }
   onStep?.('check')
   return { ok: true, draft: data.draft }
+}
+
+const regenerateAbort = () => new DOMException('Forslaget ble avbrutt.', 'AbortError')
+
+/**
+ * Kaller Edge Function `regenerate-part` for et nytt forslag til én post (Story 6.1, AD-12). Sender bare
+ * `{ kind, id, instruction, draft }`. Gir `{ ok: true, post }` eller `{ ok: false, error: { code, issues? } }`.
+ * Feilstatus leses fra svaret (`error.context.json()`), og et kall som ikke kommer fram, gir NETWORK_ERROR.
+ * Avbrutt `signal` gir en AbortError.
+ */
+export async function regenerateLiveWith(client, { kind, id, instruction, draft, signal } = {}) {
+  if (signal?.aborted) throw regenerateAbort()
+  let response
+  try {
+    response = await client.functions.invoke('regenerate-part', { body: { kind, id, instruction, draft }, signal })
+  } catch (error) {
+    if (signal?.aborted) throw regenerateAbort()
+    console.warn('regenerate-part feilet', error)
+    return { ok: false, error: { code: 'NETWORK_ERROR' } }
+  }
+  if (signal?.aborted) throw regenerateAbort()
+  const { data, error } = response
+  if (error) {
+    let body = null
+    try { body = await error.context?.json?.() } catch { body = null }
+    if (body?.error?.code) return { ok: false, error: body.error }
+    console.warn('regenerate-part feilet', error)
+    return { ok: false, error: { code: error.name === 'FunctionsFetchError' ? 'NETWORK_ERROR' : 'AI_FAILED' } }
+  }
+  if (!data?.ok || data.post === null || typeof data.post !== 'object') return { ok: false, error: data?.error?.code ? data.error : { code: 'AI_FAILED' } }
+  return { ok: true, post: data.post }
 }
 
 const SLUG_ATTEMPTS = 3
@@ -122,21 +164,41 @@ export async function loadDraftTripWith(client, slug) {
   }
 }
 
+const OP_ORDER = { delete: 0, insert: 1 } // oppdateringer sist
+const GONE_CODES = ['42501', '23503']
+
+/** Ett kall per patch. Gir `{ data, error }` fra Supabase. */
+function sendPatch(client, p) {
+  const table = client.from(p.table)
+  if (p.op === 'delete') return table.delete().eq('id', p.id).select('id')
+  // Upsert på id: kom svaret på en innsetting aldri fram, lager «Prøv igjen» ikke en feil, og raden får de nyeste verdiene
+  if (p.op === 'insert') return table.upsert({ ...p.row, id: p.id }, { onConflict: 'id' }).select('id')
+  return table.update(p.patch).eq('id', p.id).select('id')
+}
+
 /**
- * Lagrer patcher fra `draftChanges` (én oppdatering per rad, AD-17, siste skriving vinner). Hver oppdatering må
- * treffe nøyaktig én rad: RLS gir null rader uten feil når brukeren ikke er arrangør. Radene lagres etter tur, så et
- * lagnavn som byttes, er ledig når neste rad lagres. NOT_FOUND går foran SAVE_FAILED (utkastet er borte eller utilgjengelig).
- * @param {Array<{ table: string, id: string, patch: object }>} patches
+ * Lagrer patcher fra `draftChanges` (én skriving per rad, AD-17, siste skriving vinner), i rekkefølgen delete, insert,
+ * oppdatering. Insert og oppdatering må treffe nøyaktig én rad: RLS gir null rader uten feil når brukeren ikke er
+ * arrangør. En insert som avvises av RLS (42501) eller fremmednøkkelen til turen (23503), gir NOT_FOUND. En delete som
+ * treffer null rader, regnes som lagret (raden er allerede borte, eller et nytt forsøk).
+ * Radene lagres etter tur, så et lagnavn som byttes, er ledig når neste rad lagres. NOT_FOUND går foran SAVE_FAILED
+ * (utkastet er borte eller utilgjengelig).
+ * @param {Array<{ op?: 'insert' | 'delete', table: string, id: string, patch?: object, row?: object }>} patches
  * @returns {Promise<{ ok: true, saved: object[] } | { ok: false, saved: object[], error: { code: 'SAVE_FAILED' | 'NOT_FOUND' } }>}
  */
 export async function saveDraftChangesWith(client, patches) {
   const saved = []
   const failures = new Set()
-  for (const p of patches) {
+  const ordered = [...patches].sort((a, b) => (OP_ORDER[a.op] ?? 2) - (OP_ORDER[b.op] ?? 2))
+  for (const p of ordered) {
     try {
-      const { data, error } = await client.from(p.table).update(p.patch).eq('id', p.id).select('id')
-      if (error) { console.warn('Lagring feilet', p.table, error); failures.add('SAVE_FAILED') }
-      else if (Array.isArray(data) && data.length === 1) saved.push(p)
+      const { data, error } = await sendPatch(client, p)
+      if (error) {
+        console.warn('Lagring feilet', p.table, error)
+        // en insert som RLS (42501) eller fremmednøkkelen til turen (23503) avviser: utkastet er borte eller utilgjengelig
+        failures.add(p.op === 'insert' && GONE_CODES.includes(error.code) ? 'NOT_FOUND' : 'SAVE_FAILED')
+      }
+      else if (p.op === 'delete' || (Array.isArray(data) && data.length === 1)) saved.push(p)
       else failures.add('NOT_FOUND')
     } catch (error) {
       console.warn('Lagring feilet', p.table, error)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { applyPatches, draftChanges, heldById } from '../lib/draftSync.js'
+import { applyPatches, draftChanges, heldById, trackUnconfirmed } from '../lib/draftSync.js'
 import { isSettled } from '../lib/livePublish.js'
 
 const DELAY_MS = 700
@@ -7,7 +7,8 @@ const DELAY_MS = 700
 /**
  * Autolagring av et utkast i live (Story 2.5). `initial` er utkastet slik det ligger i databasen. Endringer vises
  * med en gang, og etter en kort pause uten nye endringer sendes det som er endret (én patch per rad) med `save`.
- * Raske endringer i samme felt blir derfor ett kall. Felt databasen ville avvist, holdes tilbake (`held`).
+ * Raske endringer i samme felt blir derfor ett kall. Felt databasen ville avvist, holdes tilbake (`held`). Nye rader
+ * (programposter og poster) sendes som insert når alle feltene er gyldige, og fjernede rader som delete.
  *
  * @param {object} initial
  * @param {(patches: object[]) => Promise<{ ok: boolean, saved: object[], error?: { code: string } }>} save
@@ -28,6 +29,9 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
   const failed = useRef(false)
   const saveRef = useRef(save)
   saveRef.current = save
+  // Nye rader som er sendt uten at svaret kom fram (id → tabell). Fjernes de før de er bekreftet, sendes en delete.
+  const unconfirmed = useRef(new Map())
+  const changes = useCallback(() => draftChanges(baseRef.current, draftRef.current, unconfirmed.current), [])
 
   const running = useRef(Promise.resolve()) // lagringen som pågår, med eventuelle nye runder etter den
 
@@ -38,7 +42,7 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
     if (mounted.current) setPending(false)
     if (gone.current) return Promise.resolve()
     if (saving.current) { again.current = true; return running.current }
-    const { patches, held: kept } = draftChanges(baseRef.current, draftRef.current)
+    const { patches, held: kept } = changes()
     if (mounted.current) setHeld(heldById(kept))
     if (!patches.length) {
       // alt er som i databasen (for eksempel en endring som ble angret etter en feilet lagring)
@@ -50,11 +54,13 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
     running.current = (async () => {
       let result
       try { result = await saveRef.current(patches) } catch { result = { ok: false, saved: [], error: { code: 'SAVE_FAILED' } } }
-      baseRef.current = applyPatches(baseRef.current, result.saved ?? [])
+      const savedList = result.saved ?? []
+      baseRef.current = applyPatches(baseRef.current, savedList)
+      unconfirmed.current = trackUnconfirmed(unconfirmed.current, patches, savedList)
       saving.current = false
       failed.current = !result.ok
       if (result.error?.code === 'NOT_FOUND') { gone.current = true; again.current = false }
-      const rest = draftChanges(baseRef.current, draftRef.current)
+      const rest = changes()
       // et lagnavn kan bli ledig først når et annet lag er lagret med nytt navn
       if (result.ok && rest.patches.length) again.current = true
       if (mounted.current) {
@@ -64,7 +70,7 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
       if (again.current && !gone.current) { again.current = false; await flush() }
     })()
     return running.current
-  }, [])
+  }, [changes])
 
   /**
    * Sender ventende endringer med en gang og venter til lagringen er ferdig (Story 2.7, før publisering).
@@ -73,10 +79,10 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
    */
   const settle = useCallback(async () => {
     await flush()
-    const { patches, held: kept } = draftChanges(baseRef.current, draftRef.current)
+    const { patches, held: kept } = changes()
     const clean = isSettled({ gone: gone.current, failed: failed.current, saving: saving.current, waiting: !!timer.current, patches, held: kept })
     return { clean, draft: draftRef.current }
-  }, [flush])
+  }, [flush, changes])
 
   const update = useCallback((fn) => {
     if (gone.current) return // siden er skrivebeskyttet etter NOT_FOUND
@@ -84,7 +90,7 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
     if (next === draftRef.current) return
     draftRef.current = next
     setDraft(next)
-    setHeld(heldById(draftChanges(baseRef.current, next).held)) // «Ikke lagret» vises med en gang
+    setHeld(heldById(changes().held)) // «Ikke lagret» vises med en gang
     clearTimeout(timer.current)
     timer.current = setTimeout(flush, delay)
     setPending(true)
@@ -95,7 +101,7 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
     // Advarer når siden lukkes med endringer som ikke er lagret (venter, lagres, feilet eller holdt tilbake)
     const unsent = () => {
       if (timer.current || saving.current || failed.current) return true
-      const { patches, held: kept } = draftChanges(baseRef.current, draftRef.current)
+      const { patches, held: kept } = changes()
       return patches.length > 0 || kept.length > 0
     }
     const warn = (e) => { if (unsent()) { e.preventDefault(); e.returnValue = '' } }
@@ -105,7 +111,7 @@ export default function useDraftAutosave(initial, save, delay = DELAY_MS) {
       mounted.current = false
       if (timer.current && !gone.current) flush() // sender det som venter, når arrangøren går videre i appen
     }
-  }, [flush])
+  }, [flush, changes])
 
   return { draft, update, held, status, pending, retry: flush, settle }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { TRIP_DRAFT_SCHEMA, aiError, attemptLogEntry, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse, claimGeneration, MAX_AI_DRAFTS_PER_USER } from '../src/lib/aiDraft.js'
+import { TRIP_DRAFT_SCHEMA, aiError, attemptLogEntry, buildPrompt, defaultTeamCount, generateWithRetry, normalizeDraft, readClaudeResponse, claimGeneration, MAX_AI_DRAFTS_PER_USER, MAX_AI_POST_SUGGESTIONS } from '../src/lib/aiDraft.js'
 import { canRetryGenerate, generateFailureText } from '../src/lib/generate.js'
 import { readFileSync } from 'node:fs'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
@@ -246,7 +246,7 @@ test('for lang destinasjon eller beskrivelse avvises før modellen kalles', asyn
 })
 
 test('claimGeneration: bare et tydelig ja gir lov til å kalle KI-en', async () => {
-  const client = (answer) => ({ rpc: async (name) => { assert.equal(name, 'claim_ai_generation'); if (answer instanceof Error) throw answer; return answer } })
+  const client = (answer) => ({ rpc: async (name, ...args) => { assert.equal(name, 'claim_ai_generation'); assert.deepEqual(args, []); if (answer instanceof Error) throw answer; return answer } })
   assert.deepEqual(await claimGeneration(client({ data: true, error: null })), { ok: true })
   for (const data of [false, null, undefined, 'true', 1]) {
     assert.deepEqual(await claimGeneration(client({ data, error: null })), { ok: false, code: 'LIMIT_REACHED' }, String(data))
@@ -259,10 +259,26 @@ test('claimGeneration: bare et tydelig ja gir lov til å kalle KI-en', async () 
   }
 })
 
-test('grensen i migrasjonen er den samme som i appen, og teksten sier ikke «prøv igjen»', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/202612030001_ai_generation_limit.sql', import.meta.url), 'utf8')
-  assert.equal(Number(/v_max constant integer := (\d+);/.exec(sql)?.[1]), MAX_AI_DRAFTS_PER_USER)
+test('claimGeneration: forslag til en post sender p_kind, utkast sender ingen argumenter (Story 6.1)', async () => {
+  const calls = []
+  const client = { rpc: async (...args) => { calls.push(args); return { data: true, error: null } } }
+  assert.deepEqual(await claimGeneration(client), { ok: true })
+  assert.deepEqual(await claimGeneration(client, 'draft'), { ok: true })
+  assert.deepEqual(await claimGeneration(client, 'post'), { ok: true })
+  assert.deepEqual(calls, [['claim_ai_generation'], ['claim_ai_generation'], ['claim_ai_generation', { p_kind: 'post' }]])
+  const full = { rpc: async () => ({ data: false, error: null }) }
+  assert.deepEqual(await claimGeneration(full, 'post'), { ok: false, code: 'LIMIT_REACHED' })
+})
+
+test('grensene i migrasjonen er de samme som i appen, og teksten sier ikke «prøv igjen»', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/202612090002_story_6_1_post_suggestions.sql', import.meta.url), 'utf8')
+  assert.equal(Number(/when 'draft' then (\d+)/.exec(sql)?.[1]), MAX_AI_DRAFTS_PER_USER)
+  assert.equal(Number(/when 'post' then (\d+)/.exec(sql)?.[1]), MAX_AI_POST_SUGGESTIONS)
   assert.equal(MAX_AI_DRAFTS_PER_USER, 10)
+  assert.equal(MAX_AI_POST_SUGGESTIONS, 30)
+  // den gamle migrasjonen hadde samme tall for utkast
+  const old = readFileSync(new URL('../supabase/migrations/202612030001_ai_generation_limit.sql', import.meta.url), 'utf8')
+  assert.equal(Number(/v_max constant integer := (\d+);/.exec(old)?.[1]), MAX_AI_DRAFTS_PER_USER)
   assert.match(generateFailureText('LIMIT_REACHED'), /10 utkast/)
   assert.equal(canRetryGenerate('LIMIT_REACHED'), false)
 })

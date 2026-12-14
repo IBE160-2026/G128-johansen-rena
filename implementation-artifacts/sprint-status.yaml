@@ -30,7 +30,7 @@
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 
 generated: 10-28-2026 21:03
-last_updated: 12-03-2026 19:46
+last_updated: 12-09-2026 22:37
 project: G128-johansen-rena
 project_key: NOKEY
 tracking_system: file-system
@@ -81,7 +81,7 @@ development_status:
 
   # Arbeidsmøtet 2026-12-03: bare 6.1 bygges, etter deploy og test på telefon. 6.2 og 6.3 er utsatt arbeid (deferred-work.md) og blir stående i backlog
   epic-6: in-progress
-  6-1-arrangøren-regenererer-én-post: ready-for-dev
+  6-1-arrangøren-regenererer-én-post: review
   6-2-arrangøren-regenererer-en-dag-eller-en-programpost: backlog
   6-3-ki-forslag-på-en-publisert-tur: backlog
   epic-6-retrospective: optional

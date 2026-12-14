@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildMockDraft } from '../src/lib/mockAgent.js'
+import { buildMockDraft, buildMockPost } from '../src/lib/mockAgent.js'
+import { applyPostSuggestion, postChanged } from '../src/lib/draftEdit.js'
+import { distanceMeters } from '../src/lib/geo.js'
 import { validateTrip } from '../src/lib/validate.js'
 import { seedDraft } from '../src/data/demo.js'
 
@@ -90,4 +92,47 @@ test('turens tekster passer forespørselen og nevner ikke prøveturen', () => {
 test('en dag og en deltaker skrives i entall', () => {
   const d = buildMockDraft(req({ end_date: '2026-06-01', participant_count: 1 }), seedDraft)
   assert.match(d.trip.description, /^En dag i .+ for 1 deltaker,/)
+})
+
+// Story 6.1: faste forslag til én post
+test('buildMockPost: hver post i prøveturen har 2–3 ulike, gyldige forslag med samme id', () => {
+  const r = req(); const d = buildMockDraft(r, seedDraft)
+  for (const post of d.checkpoints) {
+    const variants = [0, 1, 2, 3].map((n) => buildMockPost(d, post.id, seedDraft, n))
+    for (const v of variants) {
+      assert.equal(v.id, post.id)
+      assert.deepEqual(Object.keys(v).sort(), ['description', 'id', 'latitude', 'longitude', 'points', 'radius_m', 'requires_location', 'title'])
+      const applied = applyPostSuggestion(d, post.id, v, post)
+      assert.equal(applied.ok, true, `${post.title}: ${JSON.stringify(applied.issues)}`)
+      assert.ok(validateTrip(applied.draft, r).ok)
+      assert.ok(distanceMeters(d.trip.area.center.lat, d.trip.area.center.lng, v.latitude, v.longitude) <= d.trip.area.radius_m)
+      assert.ok(postChanged(v, post), `${post.title}: forslaget er likt posten`)
+    }
+    assert.notDeepEqual(variants[0], variants[1], post.title) // neste klikk gir neste forslag
+    const distinct = new Set(variants.map((v) => JSON.stringify(v))).size
+    assert.ok(distinct >= 2 && distinct <= 3, `${post.title}: ${distinct} forslag`)
+    assert.deepEqual(buildMockPost(d, post.id, seedDraft, 1), variants[1]) // deterministisk
+  }
+})
+
+test('buildMockPost: ukjent post gir null, og en ny post uten tittel får et gyldig forslag', () => {
+  const d = buildMockDraft(req(), seedDraft)
+  assert.equal(buildMockPost(d, 'finnes-ikke', seedDraft, 0), null)
+  assert.equal(buildMockPost(null, 'x', seedDraft, 0), null)
+  const blank = { id: 'ny', title: '', description: '', points: 10, latitude: d.trip.area.center.lat, longitude: d.trip.area.center.lng, radius_m: 50, requires_location: false, status: 'active', position: 7 }
+  const withBlank = { ...d, checkpoints: [...d.checkpoints, blank] }
+  for (const n of [0, 1, 2]) {
+    const v = buildMockPost(withBlank, 'ny', seedDraft, n)
+    assert.equal(applyPostSuggestion(withBlank, 'ny', v, blank).ok, true, String(n))
+  }
+})
+
+test('buildMockPost: en flytting som ville havnet utenfor området, gjøres ikke', () => {
+  const d = buildMockDraft(req(), seedDraft)
+  const post = d.checkpoints[0] // Palasset, forslag 3 flytter posten
+  const tight = { ...d, trip: { ...d.trip, area: { center: { lat: post.latitude, lng: post.longitude }, radius_m: 20 } } }
+  const v = buildMockPost(tight, post.id, seedDraft, 2)
+  assert.deepEqual([v.latitude, v.longitude], [post.latitude, post.longitude])
+  const moved = buildMockPost(d, post.id, seedDraft, 2)
+  assert.notDeepEqual([moved.latitude, moved.longitude], [post.latitude, post.longitude])
 })

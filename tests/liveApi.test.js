@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateLiveWith, loadDraftTripWith, loadShareWith, publishTripWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
+import { generateLiveWith, loadDraftTripWith, regenerateLiveWith, loadShareWith, publishTripWith, removeTripMemberWith, saveDraftChangesWith, saveDraftTripWith, sendMagicLinkWith } from '../src/lib/liveApi.js'
+import { REMOVE_TEXTS } from '../src/lib/teams.js'
 import { draftErrors } from '../src/lib/draftEdit.js'
 import { authErrorMessage } from '../src/lib/auth.js'
 import { buildMockDraft } from '../src/lib/mockAgent.js'
@@ -232,6 +233,71 @@ test('saveDraftChangesWith: NOT_FOUND går foran SAVE_FAILED uansett rekkefølge
   assert.deepEqual(await saveDraftChangesWith(updateClient(outcome), patches), { ok: false, saved: [patches[2]], error: { code: 'NOT_FOUND' } })
 })
 
+/** Falsk klient for insert (upsert), delete og update: `outcome(op, table, id)` gir antall rader eller en feil. */
+function rowClient(outcome = () => 1) {
+  const calls = []
+  const answer = (op, table, id) => {
+    const r = outcome(op, table, id)
+    return typeof r === 'number' ? { data: Array.from({ length: r }, () => ({ id })), error: null } : { data: null, error: r }
+  }
+  return {
+    calls,
+    from: (table) => ({
+      update: (patch) => ({ eq: (_col, id) => ({ select: async () => { calls.push(['update', table, id, patch]); return answer('update', table, id) } }) }),
+      delete: () => ({ eq: (_col, id) => ({ select: async () => { calls.push(['delete', table, id]); return answer('delete', table, id) } }) }),
+      upsert: (row, options) => ({ select: async () => { calls.push(['upsert', table, row.id, row, options]); return answer('insert', table, row.id) } }),
+    }),
+  }
+}
+
+test('saveDraftChangesWith: delete først, så insert (upsert på id), så oppdateringer', async () => {
+  const client = rowClient()
+  const patches = [
+    { table: 'checkpoints', id: 'c2', patch: { position: 1 } },
+    { op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'Ny' } },
+    { op: 'delete', table: 'checkpoints', id: 'c1' },
+  ]
+  const result = await saveDraftChangesWith(client, patches)
+  assert.deepEqual(result, { ok: true, saved: [patches[2], patches[1], patches[0]] })
+  assert.deepEqual(client.calls, [
+    ['delete', 'checkpoints', 'c1'],
+    ['upsert', 'checkpoints', 'c3', { trip_id: 'trip-1', title: 'Ny', id: 'c3' }, { onConflict: 'id' }],
+    ['update', 'checkpoints', 'c2', { position: 1 }],
+  ])
+})
+
+test('saveDraftChangesWith: delete som treffer null rader, er lagret. Insert uten rad gir NOT_FOUND', async (t) => {
+  quiet(t)
+  const del = { op: 'delete', table: 'program_items', id: 'p1' }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => 0), [del]), { ok: true, saved: [del] })
+  const ins = { op: 'insert', table: 'program_items', id: 'p3', row: { trip_id: 'trip-1', title: 'A' } }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => 0), [ins]), { ok: false, saved: [], error: { code: 'NOT_FOUND' } })
+  const denied = await saveDraftChangesWith(rowClient(() => ({ code: '23514' })), [ins, del])
+  assert.deepEqual(denied, { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+})
+
+test('saveDraftChangesWith: insert avvist av RLS (42501) eller fremmednøkkelen (23503) gir NOT_FOUND, update med feil gir SAVE_FAILED', async (t) => {
+  quiet(t)
+  const ins = { op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'A' } }
+  for (const code of ['42501', '23503']) {
+    assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code })), [ins]), { ok: false, saved: [], error: { code: 'NOT_FOUND' } })
+  }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code: '23514' })), [ins]), { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+  const upd = { table: 'checkpoints', id: 'c1', patch: { title: 'B' } }
+  assert.deepEqual(await saveDraftChangesWith(rowClient(() => ({ code: '42501' })), [upd]), { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+})
+
+test('saveDraftChangesWith: «Prøv igjen» etter tapt svar sender det samme, og det går bra', async (t) => {
+  quiet(t)
+  const patches = [{ op: 'insert', table: 'checkpoints', id: 'c3', row: { trip_id: 'trip-1', title: 'Ny' } }, { op: 'delete', table: 'checkpoints', id: 'c1' }]
+  const lost = await saveDraftChangesWith({ from: () => { throw new TypeError('Failed to fetch') } }, patches)
+  assert.deepEqual(lost, { ok: false, saved: [], error: { code: 'SAVE_FAILED' } })
+  // raden ble likevel satt inn og den andre slettet: upsert gir raden, delete gir null rader
+  const client = rowClient((op) => (op === 'delete' ? 0 : 1))
+  assert.deepEqual(await saveDraftChangesWith(client, patches), { ok: true, saved: [patches[1], patches[0]] })
+  assert.deepEqual(client.calls.map((c) => c[0]), ['delete', 'upsert'])
+})
+
 /** Falsk klient for RPC: `answer(name, args)` gir `{ data, error }` eller kaster. */
 const rpcClient = (answer) => {
   const calls = []
@@ -329,4 +395,70 @@ test('sendMagicLinkWith kaster captcha_failed videre, og meldingen blir norsk (C
   const client = { auth: { signInWithOtp: async () => ({ error }) } }
   await assert.rejects(sendMagicLinkWith(client, 'kari@eksempel.no', 'https://tur.vercel.app/mine-turer'), (err) => err === error)
   assert.equal(authErrorMessage(error), 'Bekreft at du ikke er en robot, og prøv igjen.')
+})
+
+/** Falsk klient for `from('trip_members').delete().eq('id', …).select('id')`. Husker kallene. */
+function deleteClient(result) {
+  const calls = []
+  const chain = {
+    delete: () => { calls.push(['delete']); return chain },
+    eq: (column, value) => { calls.push(['eq', column, value]); return chain },
+    select: async (columns) => { calls.push(['select', columns]); return result },
+  }
+  return { calls, from: (table) => { calls.push(['from', table]); return chain } }
+}
+
+test('fjern deltaker: én rad slettet går gjennom, og slettingen gjelder bare den raden', async () => {
+  const client = deleteClient({ data: [{ id: 'm1' }], error: null })
+  await removeTripMemberWith(client, 'm1')
+  assert.deepEqual(client.calls, [['from', 'trip_members'], ['delete'], ['eq', 'id', 'm1'], ['select', 'id']])
+})
+
+test('fjern deltaker: 0 rader (RLS eller alt fjernet) gir «Fant ikke deltakeren. Den kan alt være fjernet.»', async () => {
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: [], error: null }), 'm1'), { message: REMOVE_TEXTS.GONE })
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: null, error: null }), 'm1'), { message: 'Fant ikke deltakeren. Den kan alt være fjernet.' })
+})
+
+test('fjern deltaker: feil fra databasen kastes videre', async () => {
+  const error = { code: '42501', message: 'permission denied for table trip_members' }
+  await assert.rejects(removeTripMemberWith(deleteClient({ data: null, error }), 'm1'), (thrown) => thrown === error)
+})
+
+// Story 6.1: regenerate-part
+const regenReq = () => { const d = draft(); return { kind: 'post', id: d.checkpoints[0].id, instruction: 'Gjør posten vanskeligere', draft: d } }
+
+test('regenerateLiveWith sender bare kind, id, instruksjon og utkast, og gir forslaget', async () => {
+  const sent = []
+  const r = regenReq()
+  const post = { id: r.id, title: 'Palasset', description: 'Ny oppgave', points: 20, radius_m: 60, requires_location: true, latitude: 47.4969, longitude: 19.0398 }
+  const client = invokeClient(async (name, options) => { sent.push([name, options.body]); return { data: { ok: true, post }, error: null } })
+  const result = await regenerateLiveWith(client, { ...r, signal: undefined, extra: 'nei' })
+  assert.deepEqual(result, { ok: true, post })
+  assert.deepEqual(sent, [['regenerate-part', { kind: 'post', id: r.id, instruction: r.instruction, draft: r.draft }]])
+})
+
+test('regenerateLiveWith: koden fra feilsvaret brukes, ellers NETWORK_ERROR eller AI_FAILED', async (t) => {
+  quiet(t)
+  for (const code of ['LIMIT_REACHED', 'NOT_FOUND', 'INVALID_REQUEST', 'UNAUTHORIZED', 'AI_NOT_CONFIGURED']) {
+    const error = { name: 'FunctionsHttpError', context: { json: async () => ({ ok: false, error: { code } }) } }
+    assert.deepEqual(await regenerateLiveWith(invokeClient(async () => ({ data: null, error })), regenReq()), { ok: false, error: { code } })
+  }
+  const body = { ok: false, error: { code: 'VALIDATION_FAILED', issues: [{ path: 'checkpoints[0]', message: 'x' }] } }
+  const withIssues = { name: 'FunctionsHttpError', context: { json: async () => body } }
+  assert.deepEqual(await regenerateLiveWith(invokeClient(async () => ({ data: null, error: withIssues })), regenReq()), body)
+  const fetchError = { name: 'FunctionsFetchError', context: {} }
+  assert.deepEqual(await regenerateLiveWith(invokeClient(async () => ({ data: null, error: fetchError })), regenReq()), { ok: false, error: { code: 'NETWORK_ERROR' } })
+  const relay = { name: 'FunctionsRelayError', context: { json: async () => { throw new Error('ikke json') } } }
+  assert.deepEqual(await regenerateLiveWith(invokeClient(async () => ({ data: null, error: relay })), regenReq()), { ok: false, error: { code: 'AI_FAILED' } })
+  assert.deepEqual(await regenerateLiveWith(invokeClient(async () => { throw new TypeError('Failed to fetch') }), regenReq()), { ok: false, error: { code: 'NETWORK_ERROR' } })
+  assert.deepEqual(await regenerateLiveWith(invokeClient(async () => ({ data: { ok: true }, error: null })), regenReq()), { ok: false, error: { code: 'AI_FAILED' } })
+})
+
+test('regenerateLiveWith: avbrutt signal gir AbortError', async () => {
+  let called = false
+  await assert.rejects(regenerateLiveWith(invokeClient(async () => { called = true }), { ...regenReq(), signal: AbortSignal.abort() }), { name: 'AbortError' })
+  assert.equal(called, false)
+  const controller = new AbortController()
+  const client = invokeClient(async () => { controller.abort(); throw new DOMException('avbrutt', 'AbortError') })
+  await assert.rejects(regenerateLiveWith(client, { ...regenReq(), signal: controller.signal }), { name: 'AbortError' })
 })

@@ -61,3 +61,27 @@
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — hev grensen for e-post under Authentication → Rate Limits (for eksempel 30 i timen)  (løst 2026-12-06, 60 i timen)
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — bytt passordet på Gmail-kontoen som brukes til SMTP (løst 2026-12-06)
 - [x] 2026-12-03 [claude-nokkel](990-2026-12-03-20-52-19-claude-nokkel.md) — appen sier «Fikk ikke kontakt. Sjekk nettet» også når Supabase svarer 500 (for eksempel feil i SMTP); vurder en egen melding for serverfeil (løst av Kevin i PR #78)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv kontovinduet, QR-lenken i Admin og bildebeviset for hånd på iPhone i live
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 2 (legge til og fjerne poster i utkastet) og funn 6 (bilder under Laget) gjenstår, deretter Story 6.1 (funn 2 bygget 2026-12-09; funn 6 og Story 6.1 står i nytt punkt)
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — bestem løsning for dobbeltføringer av deltakere som logger ut og blir med igjen (løst 2026-12-09, unike navn per tur og «Fjern» i Admin, `4460e68`)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — før Oslo-testen som fase B i TODO og målingsdokumentet (bare iPhone, protokollen delvis fulgt)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utlogging uten dekning sletter mellomlageret før den feiler (utsatt)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — delingssiden har utdatert merknad om destinasjonen (utsatt)
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — les og kjør migrasjonen `202612090001_deltaker_dubletter.sql` (`db push`), legg ut appen rett etterpå og kjør `npm run test:live` (løst 2026-12-09: migrasjon og live-tester; utlegging av appen står som eget punkt)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — rydd de tre dobbeltføringene på «Rebus på Grünerløkka» med «Fjern» i Admin
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: feltfeilen i Welcome og arrangørraden uten «Fjern» er ikke testet i nettleseren, og en fjernet deltaker med appen åpen får ingen egen beskjed
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — funn 6 (bilder under Laget, bare eget lag) gjenstår, deretter Story 6.1 (funn 6 løst 2026-12-09, commit 280e59c)
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kodegjennomgang av funn 2 (legge til og fjerne i utkastet) er ikke kjørt (løst 2026-12-09)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv å legge til og fjerne poster og programposter i utkastet for hånd i live på iPhone
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — kritisk: migrasjonen for dobbeltføringer er i produksjon, men appen er ikke lagt ut; push `oslo-funn` og lag PR til main (løst 2026-12-09, PR #81)
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: gammel utkastfane kan sette inn eller slette poster i en publisert tur (krever migrasjon), og `readOnly` i utkastet er utestet
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — prøv Laget med bildebevis for hånd på iPhone i live
+- [ ] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — utsatt: signerte bilde-URL-er varer en time, så sider som står åpne lenge kan vise ødelagte bilder
+- [x] 2026-12-09 [oslo-funn](988-2026-12-09-21-01-12-oslo-funn.md) — Story 6.1 (arrangøren regenererer en post) gjenstår (bygget 2026-12-09 på `story-6-1-regenerer-post`, utlegging står i eget punkt)
+- [x] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — les migrasjonen `202612090002`, så `db push`, `sync:edge` og `functions deploy regenerate-part`, og så `npm run test:live` (løst 2026-12-09)
+- [x] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — `submissions.live.js` blir avbrutt i `before` (14 tester), også uten Story 6.1. Finn årsaken (løst 2026-12-09: grensen for innlogginger, 14/14 alene)
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — se på forslaget i postkortet for hånd på 390 px og 1280 px, og prøv med ekte KI
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — AD-12 i spinen sier «validateTrip på hele turen», men kontrollen gjelder bare denne posten (Kevins beslutning). Vurder å oppdatere teksten
+- [x] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — rekkefølge ved utlegging: migrasjon og `functions deploy regenerate-part` før frontend merges, ellers feiler «Nytt forslag» i live (løst 2026-12-09: begge er lagt ut, PR #83 kan merges)
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — utsatt: feilmeldingen i postkortet er utestet i nettleseren, og et forslag som lages, kan ikke avbrytes
+- [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — grensetesten og mock-testen i `regenerate.live.js` hoppes over uten `GENERATE_TRIP_MOCK=1` i `.env`; kjør dem med mock, eller la grensetesten kjøre uten (den kaller aldri KI-en)

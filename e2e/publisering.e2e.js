@@ -119,6 +119,18 @@ describe('publisering av en tur (Story 2.7)', () => {
     assert.equal(await storageItem('tripbuilder-demo-v2'), trialBefore)
   })
 
+  step('Admin har lenken til QR-koden på en publisert tur, men ikke på prøveturen', async () => {
+    await organizer.front()
+    await organizer.goto(`/t/${slug}/admin`)
+    await organizer.tap('.page-heading a', 'Del turen (QR-kode)')
+    await organizer.waitFor((s) => location.pathname === `/del/${s}` && document.querySelector('.share-code'), [slug], { message: 'delingssiden fra Admin' })
+    assert.equal(await organizer.run(() => document.querySelector('.share-code').textContent), code)
+    await organizer.goto('/t/provetur/admin')
+    await organizer.waitFor(() => document.querySelector('.admin-tabs'), [])
+    assert.equal(await organizer.run(() => [...document.querySelectorAll('a')].some((a) => a.getAttribute('href')?.startsWith('/del/'))), false, 'prøveturen har lenken')
+    assert.equal(await storageItem('tripbuilder-demo-v2'), trialBefore)
+  })
+
   step('en publisert tur oppdateres i den andre fanen også uten signal', async () => {
     await participant.front()
     await participant.goto(`/t/${slug}`)

@@ -1,6 +1,9 @@
+import { distanceMeters } from './geo.js'
+
 /**
  * Mock-agenten (Story 2.3, demo): bygger en gyldig TripDraft fra seed-turen, tilpasset en TripRequest.
- * Ren (importerer ingenting) og deterministisk: samme forespørsel gir samme utkast, også id-ene.
+ * Ren (importerer bare geo.js) og deterministisk: samme forespørsel gir samme utkast, også id-ene.
+ * `buildMockPost` (Story 6.1) gir faste forslag til én post.
  */
 const DAY_MS = 24 * 60 * 60 * 1000
 const toUtc = (value) => { const [y, m, d] = value.split('-').map(Number); return Date.UTC(y, m - 1, d) }
@@ -89,4 +92,99 @@ export function buildMockDraft(req, seed) {
   })
 
   return { trip, program_items, checkpoints, teams }
+}
+
+/**
+ * Faste forslag per post i prøveturen (Story 6.1, beslutning Kevin 2026-12-03), slått opp på seed-postens id.
+ * Et forslag endrer bare feltene det har. `move` er en liten flytting i grader (breddegrad, lengdegrad), cirka 50–110 m,
+ * og gjøres bare når posten fortsatt ligger innenfor turens område.
+ */
+const POST_VARIANTS = {
+  'c2f9408a-63fb-5f40-9c96-f076d610d23b': [ // Palasset
+    { description: 'Syng en sang sammen som lag, med minst én linje på ungarsk', points: 20 },
+    { description: 'Ta et lagbilde der alle peker mot palasset', points: 5 },
+    { description: 'Finn den beste utsikten mot palasset og ta et lagbilde der', move: [0.0008, -0.0006] },
+  ],
+  'b5baf4c7-16a9-5a89-b3ef-5b560b9b39ff': [ // Donau
+    { description: 'Ta et lagbilde ved elven der alle står på ett bein', points: 25 },
+    { description: 'Ta et bilde av en båt på elven', points: 10 },
+    { title: 'Donaupromenaden', description: 'Gå et stykke langs promenaden og ta et kreativt lagbilde', move: [-0.0007, 0.0004] },
+  ],
+  '4498d2eb-8ffd-5615-9183-e9754024f784': [ // Badet
+    { description: 'Ta et gruppebilde utenfor badet der alle later som de svømmer', points: 25 },
+    { description: 'Ta et bilde av inngangen til badet', points: 10 },
+  ],
+  '12f8aa6d-fef8-5e32-a71c-a1ac42e8479e': [ // Ruinbar
+    { description: 'Finn det morsomste skiltet, ta et lagbilde og skriv en ny tekst til det i notatet', points: 15 },
+    { description: 'Ta et lagbilde i bakgården', points: 5 },
+    { radius_m: 90, move: [0.0005, 0.0005] },
+  ],
+  '4655ff01-36b0-5064-8af4-f5c2d82d8b74': [ // Broen
+    { description: 'Lag en menneskepyramide med broen i bakgrunnen', points: 30, requires_location: true },
+    { description: 'Form en bro med kroppene deres og ta et bilde', points: 15 },
+  ],
+  '45761e24-58c6-59f8-8554-9a53dc2a47dd': [ // Markedet
+    { description: 'Finn en frukt dere aldri har smakt, smak på den og ta et bilde av ansiktene', points: 15 },
+    { description: 'Ta et bilde av den fineste boden', points: 5 },
+    { requires_location: true, radius_m: 80, move: [-0.0006, -0.0005] },
+  ],
+}
+
+/** Forslag for poster som ikke finnes i prøveturen (for eksempel en post arrangøren har lagt til). */
+const GENERIC_VARIANTS = [
+  { description: 'Ta et lagbilde der alle gjør samme positur', points: 15 },
+  { description: 'Ta et bilde av noe dere ikke har sett før', points: 10 },
+  { radius_m: 80, move: [0.0006, 0.0004] },
+]
+
+const round5 = (value) => Number(value.toFixed(5))
+const isNum = (value) => typeof value === 'number' && Number.isFinite(value)
+
+/**
+ * Et fast forslag til posten med gitt id (Story 6.1, demo og GENERATE_TRIP_MOCK). Posten på plass i utkastet hører
+ * til seed-posten på plass `i % antall` (som i `buildMockDraft`). `index` velger forslaget (neste klikk gir neste).
+ * Gir posten med samme `id` og forslagets felt, eller null når posten ikke finnes. Plasseringen holdes innenfor
+ * `trip.area`: ligger den flyttede posten utenfor, flyttes den ikke.
+ * @param {import('./validate.js').TripDraft} draft
+ * @param {string} id
+ * @param {import('./validate.js').TripDraft} seed seed-turen
+ * @param {number} index
+ */
+export function buildMockPost(draft, id, seed, index) {
+  const list = Array.isArray(draft?.checkpoints) ? draft.checkpoints : []
+  const at = list.findIndex((cp) => cp && cp.id === id)
+  if (at < 0) return null
+  const post = list[at]
+  const seedPosts = Array.isArray(seed?.checkpoints) ? seed.checkpoints : []
+  const seedPost = seedPosts.length ? seedPosts[at % seedPosts.length] : null
+  const variants = (seedPost && POST_VARIANTS[seedPost.id]) || GENERIC_VARIANTS
+  const n = Number.isInteger(index) && index >= 0 ? index : 0
+  const { move, ...fields } = variants[n % variants.length]
+  const next = {
+    id: post.id,
+    title: post.title,
+    description: post.description,
+    points: post.points,
+    radius_m: post.radius_m,
+    requires_location: post.requires_location,
+    latitude: post.latitude,
+    longitude: post.longitude,
+    ...fields,
+  }
+  if (!isText(next.title)) next.title = seedPost?.title ?? 'Ny post'
+  if (!isText(next.description)) next.description = GENERIC_VARIANTS[0].description
+  if (!Number.isInteger(next.radius_m) || next.radius_m < 1) next.radius_m = 60
+  if (!Number.isInteger(next.points) || next.points < 1 || next.points > 500) next.points = 10
+  if (typeof next.requires_location !== 'boolean') next.requires_location = false
+  const area = draft?.trip?.area
+  if (move && isNum(post.latitude) && isNum(post.longitude) && isNum(area?.center?.lat) && isNum(area?.center?.lng) && isNum(area?.radius_m)) {
+    const lat = round5(post.latitude + move[0])
+    const lng = round5(post.longitude + move[1])
+    if (distanceMeters(area.center.lat, area.center.lng, lat, lng) <= area.radius_m) Object.assign(next, { latitude: lat, longitude: lng })
+  }
+  return next
+}
+
+function isText(value) {
+  return typeof value === 'string' && value.trim().length > 0
 }

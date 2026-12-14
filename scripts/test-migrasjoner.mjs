@@ -1,7 +1,8 @@
 // Kjører alle migrasjonene i supabase/migrations/ mot en tom Postgres i minnet (PGlite), og prøver join_trip med
 // lagplassering (Story 3.1), publikasjonen for sanntid, og innsendinger, godkjenning, poeng, lag og bilder (samme
 // scenario som tests/live/submissions.live.js, men uten lagrings-API-et, filtyper og sanntid), og den dokumenterte SQL-en
-// for å slette en publisert tur (docs/sql/slett-publisert-tur.sql). Supabase-objektene migrasjonene bruker (auth, storage,
+// for å slette en publisert tur (docs/sql/slett-publisert-tur.sql). Til slutt unike navn per tur og fjerning av deltakere
+// (samme rader som tests/live/members.live.js), og grensene for KI: 10 utkast og 30 forslag til poster (Story 6.1). Supabase-objektene migrasjonene bruker (auth, storage,
 // rollene) er enkle stubber, så testen erstatter ikke `npm run test:live`. Den viser at migrasjonene går gjennom på en
 // ren database (AD-8) og at SQL-en gjør det den skal, før noe kjøres mot Supabase.
 //
@@ -237,3 +238,121 @@ assert.equal((await db.query(`select count(*)::int as n from private.trip_access
 assert.equal((await db.query(`select count(*)::int as n from public.trips where slug = 'budapest'`)).rows[0].n, 1, 'andre turer står')
 await db.query(`delete from auth.users where id = any($1)`, [[p1, p2, p3]])
 ok('den dokumenterte SQL-en sletter en publisert tur med innsendinger og bilder, men ikke mens det ligger filer igjen')
+
+// Ingen dobbeltføringer av deltakere (202612090001_deltaker_dubletter.sql): unike navn per tur og «Fjern» i Admin
+for (let i = 18; i <= 29; i++) await db.exec(`insert into auth.users values ('${uid(i)}')`)
+const [boss, kevin, nyKevin, ola, oystein, kari, liv, per, perGammel, gjest, ase, kort] = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29].map(uid)
+const oslo = await newTrip(boss, 'oslo', 'Oslo')
+const [lagA, lagB, osloPost] = [0, 0, 0].map(() => crypto.randomUUID())
+await rows(boss, `insert into public.teams (id, trip_id, name, color) values ($1, $3, 'Lag A', 'team-1'), ($2, $3, 'Lag B', 'team-2')`, [lagA, lagB, oslo])
+await rows(boss, `insert into public.checkpoints (id, trip_id, title, description, points, latitude, longitude, position) values ($1, $2, 'Operaen', 'Ta bilde på taket', 20, 59.907, 10.753, 1)`, [osloPost, oslo])
+await rows(boss, `select public.publish_trip($1)`, [oslo])
+await rows(boss, `update public.trips set destination_revealed = true where id = $1`, [oslo])
+const [{ code: osloCode }] = await rows(boss, `select public.get_join_code($1) as code`, [oslo])
+const joinOslo = (user, name) => rows(user, `select public.join_trip('oslo', $1, $2) as id`, [osloCode, name])
+const memberOf = async (user) => (await db.query(`select id, display_name, team_id, role from public.trip_members where trip_id = $1 and user_id = $2`, [oslo, user])).rows[0] ?? null
+const taken = (user, name, label) => assert.rejects(joinOslo(user, name), /Navnet er i bruk/, label)
+
+await joinOslo(kevin, 'Kevin')
+for (const name of ['kevin', 'Kevin  ', 'Kevin\t', '\u00a0KEVIN', ' kEvIn \u2003']) await taken(nyKevin, name, JSON.stringify(name))
+for (const [name, label] of [['Ke\u200bvin', 'nullbredde mellomrom'], ['\ufeffKe\u00advin\u2060', 'BOM, myk bindestrek og ordskjøt'], ['\uff2b\uff45\uff56\uff49\uff4e', 'full bredde']]) await taken(nyKevin, name, label)
+assert.equal(await memberOf(nyKevin), null); ok('tatt navn: små bokstaver, blanke tegn i endene, usynlige tegn og full bredde avvises, og ingen rad lages')
+await joinOslo(oystein, 'Øystein')
+await joinOslo(ase, '\u00c5se') // Å som ett tegn
+for (const [name, label] of [['øystein', 'ø'], ['ØYSTEIN', 'store'], ['åse', 'å'], ['A\u030ase', 'Å som A + ring (NFC)']]) await taken(nyKevin, name, label)
+assert.equal((await db.query(`select private.member_name_key('ÆRLIG ØYSTEIN ÅSE') as k`)).rows[0].k, 'ærlig øystein åse')
+ok('Æ, Ø og Å er like uansett store eller små bokstaver, også når Å er skrevet som A + ring')
+await joinOslo(kari, 'Kari Nordmann')
+for (const name of ['Kari  Nordmann', 'Kari\u00a0Nordmann', 'kari \t nordmann']) await taken(nyKevin, name, JSON.stringify(name))
+ok('indre mellomrom og blanke tegn slås sammen før sammenligningen')
+await joinOslo(liv, '  Liv \u00a0 Berg\t')
+assert.equal((await memberOf(liv)).display_name, 'Liv Berg')
+assert.equal((await db.query(`select private.clean_member_name($1) as n`, ['A\u030ase'])).rows[0].n, '\u00c5se')
+ok('navnet lagres trimmet, med indre mellomrom slått sammen og i NFC')
+for (const name of [' \t\u00a0x\u00a0 ', '\u200bx\u200b']) await assert.rejects(joinOslo(kort, name), /Navn må være 2–50 tegn/, JSON.stringify(name))
+ok('lengden sjekkes på det renskede navnet (uten blanke og usynlige tegn), med samme melding som før')
+
+const bossName = (await memberOf(boss)).display_name
+await joinOslo(gjest, bossName)
+assert.deepEqual([(await memberOf(gjest)).display_name, (await memberOf(gjest)).role], [bossName, 'participant']); ok(`arrangørens navn («${bossName}») teller ikke`)
+
+// Dubletter fra før migrasjonen blir stående, og den som blir med på nytt med samme navn, godtas
+await joinOslo(per, 'Per')
+await db.query(`insert into public.trip_members (trip_id, user_id, display_name, team_id) values ($1, $2, 'Per', $3)`, [oslo, perGammel, lagB])
+await joinOslo(perGammel, 'Per')
+assert.deepEqual(await memberOf(perGammel).then((m) => [m.display_name, m.team_id]), ['Per', lagB])
+await joinOslo(per, 'per')
+assert.equal((await memberOf(per)).display_name, 'per'); ok('samme økt, samme navn: godtas selv med dubletter, og laget beholdes')
+
+await joinOslo(ola, 'Ola')
+await taken(ola, 'Kevin', 'egen rad bytter til tatt navn')
+assert.equal((await memberOf(ola)).display_name, 'Ola'); ok('samme økt, tatt navn: avvises, og navnet blir «Ola»')
+
+// Kevin sender inn og laster opp bilde, og godkjennes. Så mister han innloggingen, og arrangøren fjerner den gamle raden.
+const kevinRow = await memberOf(kevin)
+const proofPath = `${oslo}/${kevin}/${crypto.randomUUID()}.jpg`
+await rows(kevin, `insert into storage.objects (bucket_id, name) values ('trip-media', $1)`, [proofPath])
+const [proof] = await rows(kevin, `insert into public.submissions (trip_id, team_id, checkpoint_id, submitted_by, note, storage_path) values ($1, $2, $3, $4, 'På taket', $5) returning id`, [oslo, kevinRow.team_id, osloPost, kevin, proofPath])
+await rows(boss, `update public.submissions set status = 'approved' where id = $1`, [proof.id])
+const galleryPath = `${oslo}/${kevin}/${crypto.randomUUID()}.jpg`
+await rows(kevin, `insert into storage.objects (bucket_id, name) values ('trip-media', $1)`, [galleryPath])
+const [kevinPhoto] = await rows(kevin, `insert into public.photos (trip_id, uploaded_by, storage_path) values ($1, $2, $3) returning id`, [oslo, kevin, galleryPath])
+const osloScores = async (user) => (await rows(user, `select team_id, points, completed from public.team_scores where trip_id = $1 order by team_id`, [oslo]))
+const scoresBefore = await osloScores(ola)
+assert.ok(scoresBefore.some((s) => s.team_id === kevinRow.team_id && s.points === 20))
+
+// Uvedkommende og arrangørraden
+assert.equal((await rows(ola, `delete from public.trip_members where id = $1 returning id`, [kevinRow.id])).length, 0, 'deltaker sletter')
+assert.equal((await rows(A, `delete from public.trip_members where id = $1 returning id`, [kevinRow.id])).length, 0, 'arrangøren av en annen tur sletter')
+assert.equal((await rows(boss, `delete from public.trip_members where trip_id = $1 and user_id = $2 returning id`, [oslo, boss])).length, 0, 'arrangørraden')
+assert.ok(await memberOf(kevin) && await memberOf(boss)); ok('en deltaker, arrangøren av en annen tur og arrangørens egen rad: 0 rader slettes')
+await fails(ola, `update public.trip_members set role = 'organizer' where trip_id = $1 and user_id = $2`, [oslo, ola], 'deltaker endrer egen rolle', /permission denied/)
+await fails(boss, `update public.trip_members set role = 'organizer' where id = $1`, [kevinRow.id], 'arrangøren endrer rolle', /permission denied/)
+await fails(boss, `update public.trip_members set display_name = 'Kevin 2' where id = $1`, [kevinRow.id], 'arrangøren endrer navn', /permission denied/)
+await fails(A, `update public.trip_members set role = 'participant' where trip_id = $1 and user_id = $2`, [oslo, boss], 'annen tur endrer rolle', /permission denied/)
+await rows(boss, `update public.trip_members set team_id = $1 where id = $2`, [lagB, (await memberOf(ola)).id])
+assert.equal((await memberOf(ola)).team_id, lagB); ok('rolle og navn kan ikke endres av klienten, men arrangøren kan fortsatt flytte deltakere')
+
+// Den nye økten får ikke «Kevin» før den gamle er fjernet
+await taken(nyKevin, 'Kevin', 'ny økt før fjerning')
+assert.deepEqual((await rows(boss, `delete from public.trip_members where id = $1 returning id`, [kevinRow.id])).map((r) => r.id), [kevinRow.id])
+assert.equal(await memberOf(kevin), null)
+assert.equal((await rows(boss, `delete from public.trip_members where id = $1 returning id`, [kevinRow.id])).length, 0, 'andre gang')
+assert.deepEqual(await osloScores(ola), scoresBefore)
+assert.equal((await rows(ola, `select id from public.submissions where id = $1 and team_id = $2 and status = 'approved'`, [proof.id, kevinRow.team_id])).length, 1)
+assert.equal((await rows(ola, `select id from public.photos where id = $1`, [kevinPhoto.id])).length, 1)
+assert.equal((await rows(ola, `select name from storage.objects where name = any($1)`, [[proofPath, galleryPath]])).length, 2)
+ok('arrangøren fjerner en deltaker: 1 rad, deretter 0. Laget beholder poeng og innsendinger, og bildene blir liggende')
+
+const counts = async () => (await db.query(`select t.id, count(m.id)::int as n from public.teams t left join public.trip_members m on m.team_id = t.id where t.trip_id = $1 group by t.id, t.color order by count(m.id), t.color`, [oslo])).rows
+const fewest = (await counts())[0].id
+await joinOslo(nyKevin, 'Kevin')
+assert.equal((await memberOf(nyKevin)).team_id, fewest); ok('den nye økten blir med som «Kevin» etter fjerningen, på laget med færrest')
+
+const livRow = await memberOf(liv)
+assert.equal((await rows(boss, `delete from public.trip_members where id = $1 returning id`, [livRow.id])).length, 1)
+const fewestNow = (await counts())[0].id
+await joinOslo(liv, 'Liv Berg')
+const back = await memberOf(liv)
+assert.notEqual(back.id, livRow.id)
+assert.equal(back.team_id, fewestNow); ok('den fjernede blir med igjen med samme navn og kode, på laget med færrest')
+
+// Grensene for KI (202612030001 og 202612090002, Story 6.1): 10 utkast og 30 forslag til poster, som teller hver for seg
+for (let i = 30; i <= 32; i++) await db.exec(`insert into auth.users values ('${uid(i)}')`)
+const [kiA, kiB, kiAnon] = [30, 31, 32].map(uid)
+const claim = async (user, kind) => (await as(user, kind === undefined ? `select public.claim_ai_generation() as ok` : `select public.claim_ai_generation($1) as ok`, kind === undefined ? [] : [kind]))[0].ok
+const claims = async (user, kind, n) => { const out = []; for (let i = 0; i < n; i++) out.push(await claim(user, kind)); return out }
+assert.deepEqual(await claims(kiA, undefined, 11), [...Array(10).fill(true), false]); ok('kallet uten argument gir fortsatt 10 utkast, så nei')
+assert.deepEqual(await claims(kiA, 'post', 31), [...Array(30).fill(true), false]); ok('forslag til poster har 30 plasser, også når utkastene er brukt opp')
+assert.equal(await claim(kiA, 'draft'), false); ok('utkastene er fortsatt brukt opp etter forslagene')
+assert.deepEqual(await claims(kiB, 'post', 31), [...Array(30).fill(true), false])
+assert.deepEqual(await claims(kiB, 'draft', 10), Array(10).fill(true)); ok('30 brukte forslag stopper ikke nye utkast (eget tak på 10)')
+for (const kind of ['annet', '', 'DRAFT']) assert.equal(await claim(kiB, kind), false, kind)
+assert.equal((await db.query(`select count(*)::int as n from private.ai_generations where user_id = $1`, [kiB])).rows[0].n, 40); ok('ukjent type gir nei og tar ingen plass')
+await assert.rejects(db.query(`insert into private.ai_generations (user_id, kind) values ($1, 'annet')`, [kiB]), /check/i); ok('kolonnen kind godtar bare draft og post')
+await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify({ sub: kiAnon, is_anonymous: true })}', false); set role authenticated;`)
+try { assert.equal((await db.query(`select public.claim_ai_generation('post') as ok`)).rows[0].ok, false) } finally { await db.exec('reset role') }
+ok('anonym bruker får ingen plass')
+await assert.rejects((async () => { await db.exec(`set role anon`); try { await db.query(`select public.claim_ai_generation('post')`) } finally { await db.exec('reset role') } })(), /permission denied/); ok('rollen anon kan ikke kalle claim_ai_generation')
+const claimDefs = (await db.query(`select pg_get_function_identity_arguments(oid) as args, prosecdef from pg_proc where proname = 'claim_ai_generation'`)).rows
+assert.deepEqual(claimDefs, [{ args: 'p_kind text', prosecdef: true }]); ok('bare én claim_ai_generation (med p_kind), så kallet uten argument ikke er tvetydig')

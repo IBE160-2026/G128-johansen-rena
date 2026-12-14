@@ -40,3 +40,50 @@ export function memberCounts(members, teams) {
   }
   return { counts, withoutTeam }
 }
+
+export const REMOVE_TEXTS = {
+  GONE: 'Fant ikke deltakeren. Den kan alt være fjernet.',
+  ORGANIZER: 'Arrangøren kan ikke fjernes fra turen.',
+}
+
+/**
+ * Fjerner en deltaker fra turen (Admin → Lag). Arrangøren og ukjente id-er avvises, og da gis samme liste tilbake.
+ * Innsendinger og bilder berøres ikke: laget beholder poengene.
+ * @returns {{ members: object[], changed: boolean, error?: string }}
+ */
+export function removeMember(members, memberId) {
+  const member = (members ?? []).find((entry) => entry?.id === memberId)
+  if (!member) return { members, changed: false, error: REMOVE_TEXTS.GONE }
+  if (member.role === 'organizer') return { members, changed: false, error: REMOVE_TEXTS.ORGANIZER }
+  return { members: members.filter((entry) => entry?.id !== memberId), changed: true }
+}
+
+const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember']
+const pad = (n) => String(n).padStart(2, '0')
+
+/**
+ * Når deltakeren ble med, og hvor mange innsendinger hen har sendt, for eksempel «ble med kl. 14.02 · 2 innsendinger».
+ * Datoen tas med når det ikke er i dag. Uten gyldig `joined_at` (demo) vises bare antallet. Klokka er enhetens lokale tid.
+ */
+export function memberDetails(member, submissions, now = new Date()) {
+  const parts = []
+  const joined = member?.joined_at ? new Date(member.joined_at) : null
+  if (joined && !Number.isNaN(joined.getTime())) {
+    const sameDay = joined.getFullYear() === now.getFullYear() && joined.getMonth() === now.getMonth() && joined.getDate() === now.getDate()
+    const day = sameDay ? '' : `${joined.getDate()}. ${MONTHS[joined.getMonth()]}${joined.getFullYear() === now.getFullYear() ? '' : ` ${joined.getFullYear()}`} `
+    parts.push(`ble med ${day}kl. ${pad(joined.getHours())}.${pad(joined.getMinutes())}`)
+  }
+  const count = (submissions ?? []).filter((entry) => entry && member?.user_id && entry.submitted_by === member.user_id).length
+  parts.push(`${count} ${count === 1 ? 'innsending' : 'innsendinger'}`)
+  return parts.join(' · ')
+}
+
+/**
+ * Spørsmålet før arrangøren fjerner en deltaker. Laget nevnes, så arrangøren vet hvor hen skal flyttes tilbake.
+ * Demo har ingen innmelding med kode: der kommer deltakeren tilbake når demoen nullstilles.
+ */
+export function removeQuestion({ name, details, team = null, demo = false }) {
+  const kept = team ? `Laget ${team} beholder poengene og innsendingene.` : 'Lagene beholder poengene og innsendingene.'
+  const back = demo ? `I demoen kommer ${name} tilbake når demoen nullstilles (Nullstill under Oversikt).` : `${name} kan bli med igjen med turkoden.`
+  return `Fjerne ${name} (${details}) fra turen? ${kept} ${back}`
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText, destinationTexts } from '../src/lib/core.js'
+import { DEMO_ORGANIZER_ID, currentTripDay, distanceMeters, sortEvents, standings, validateImage, countText, destinationTexts, uploaderName } from '../src/lib/core.js'
 
 test('viser første dag før avreise og siste dag etter hjemkomst', () => {
   assert.equal(currentTripDay('2026-04-24', '2026-04-27', new Date('2026-04-20T12:00:00Z')), '2026-04-24')
@@ -52,4 +52,12 @@ test('destinationTexts sier at rebusen åpner når destinasjonen vises, og at kn
   assert.equal(shown.button, 'Skjul igjen')
   assert.match(shown.description, /rebusen er åpen/)
   assert.match(shown.description, /stenges rebusen/)
+})
+
+test('opplasteren i galleriet: medlemmets navn, demoarrangøren og en fjernet deltaker', () => {
+  const members = [{ user_id: 'u1', display_name: 'Kevin' }]
+  assert.equal(uploaderName(members, 'u1'), 'Kevin')
+  assert.equal(uploaderName(members, DEMO_ORGANIZER_ID), 'Arrangør')
+  assert.equal(uploaderName(members, 'fjernet'), 'Tidligere deltaker')
+  assert.equal(uploaderName(undefined, 'fjernet'), 'Tidligere deltaker')
 })

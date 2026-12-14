@@ -13,3 +13,7 @@ verify_jwt = false
 # headeren x-purge-token mot secret-en PURGE_MEDIA_TOKEN, så gatewayens JWT-sjekk er slått av (som generate-trip).
 [functions.purge-media]
 verify_jwt = false
+
+# Story 6.1: regenerate-part sjekker selv innloggingen (e-postbruker, ikke anonym) og eierskapet, som generate-trip.
+[functions.regenerate-part]
+verify_jwt = false

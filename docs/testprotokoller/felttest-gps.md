@@ -13,7 +13,7 @@ Protokoll for den delen av SM-4 som krever ekte GPS: *I en felttest med ekte GPS
 1. **Velg fire steder utendørs**, for eksempel rundt campus. De skal ligge minst 150 m fra hverandre, og hvert sted skal ha et fast kjennemerke, for eksempel en lyktestolpe eller en inngang. Finn koordinatene med et kart. Minst ett sted bør ligge mellom høye bygg, der GPS er dårligst.
 2. **Velg et kontrollpunkt utenfor hver post**, omtrent 100 m unna (mer enn to ganger radius). Mål avstanden med målefunksjonen i et kart på forhånd, og noter den.
 3. **Lag en testtur i live:** én tur med de fire postene som geolåste poster («Krever at laget er på stedet»), radius 40 m, og ett lag. Publiser turen, og trykk «Vis destinasjon» i Admin. Før det er postene skjult for deltakerne.
-4. **Enheter:** minst to telefoner, helst én iPhone (Safari) og én Android (Chrome). På iPhone må «Nøyaktig posisjon» være på for nettleseren. Noter modell, operativsystem og nettleser.
+4. **Enheter:** minst to telefoner, helst én iPhone (Safari) og én Android (Chrome). Gruppen har ingen Android-telefon, så felttesten gjøres med iPhone. Noter det i resultatet (se «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md)). På iPhone må «Nøyaktig posisjon» være på for nettleseren. Noter modell, operativsystem og nettleser.
 5. Hver testperson blir med på turen fra telefonen sin og godtar posisjonsdeling når nettleseren spør.
 
 En publisert tur kan ikke slettes i appen. Bruk et turnavn som viser at det er en test, og be den som har tilgang til Supabase, slette den etterpå.
