@@ -86,6 +86,6 @@
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — utsatt: feilmeldingen i postkortet er utestet i nettleseren, og et forslag som lages, kan ikke avbrytes
 - [ ] 2026-12-09 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — grensetesten og mock-testen i `regenerate.live.js` hoppes over uten `GENERATE_TRIP_MOCK=1` i `.env`; kjør dem med mock, eller la grensetesten kjøre uten (den kaller aldri KI-en)
 - [ ] 2026-12-14 [story-6-1-regenerer-post](987-2026-12-09-22-54-10-story-6-1-regenerer-post.md) — retrospektiv for Epic 6 (fase E); epicen er lukket med bare 6.1, og 6.2 og 6.3 er utsatt til etter V1
-- [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — slå på «Allow new users to sign up» i Supabase, og prøv en ny adresse og en anonym deltaker på Vercel etter deploy
+- [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — prøv en ny adresse og en anonym deltaker på Vercel etter deploy («Allow new users to sign up» sto alt på i Supabase)
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — legg Vercel-adressen inn i SENSOR.md før innlevering
 - [ ] 2026-12-14 [apen-registrering](986-2026-12-14-17-36-07-apen-registrering.md) — vurder å stenge registreringen etter sensuren, sammen med sletting av Claude-nøkkelen
