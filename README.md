@@ -45,7 +45,7 @@ Destinasjonen kan være høyst 200 tegn og beskrivelsen høyst 4000, regnet av t
 
 **Rekkefølge ved utlegging:** Kjør `npx supabase db push` **før** funksjonen legges ut. Uten migrasjonen kan funksjonen ikke sjekke grensen, og da lager den ingen utkast.
 
-En administrator kan nullstille utkastene for én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>' and kind = 'draft';` (uten `and kind = …` nullstilles også forslagene fra Story 6.1). Grensen gjelder per konto. Fra Story 7.4 kan bare inviterte arrangører logge inn, så en ny adresse gir ikke lenger 10 nye utkast (se Live-oppsett og deploy). Det gjelder bare så lenge registrering er slått av (Supabase-steg 5). Må registrering slås på igjen (reserveløsningen i steg 6), kan en ny adresse igjen gi 10 nye utkast. Før en ekte nøkkel legges inn, bør det settes en kostnadsgrense hos Anthropic.
+En administrator kan nullstille utkastene for én bruker i SQL Editor: `delete from private.ai_generations where user_id = '<bruker-id>' and kind = 'draft';` (uten `and kind = …` nullstilles også forslagene fra Story 6.1). Grensen gjelder per konto. Fra 14. desember 2026 er registreringen åpen (Supabase-steg 5 under Live-oppsett og deploy), så hver nye adresse gir 10 nye utkast. Kostnaden holdes nede av robotsjekken ved hver bestilling av innloggingslenke, av at hver adresse må åpne lenken i sin egen e-post, og av at Claude-nøkkelen har 20 dollar forhåndsbetalt uten automatisk påfylling. Brukes kreditten opp, stopper utkast og forslag fra Claude for alle til gruppen fyller på. Før en ekte nøkkel legges inn, bør det settes en kostnadsgrense hos Anthropic.
 
 **Se også:** Publisering i live (Story 2.7) og å bli med (Story 3.1) under. Genereringen kjører som ett kall mens siden er åpen, uten jobbstatus i bakgrunnen.
 
@@ -164,9 +164,9 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 2. **Funksjonene:** `npm run sync:edge` og `npx supabase functions deploy generate-trip`, som under Story 2.4 steg 2, og `npx supabase functions deploy regenerate-part` (Story 6.1). Kjør `db push` først.
 3. **Secrets:** Inntil betaling og kostnadsgrense er avklart, kjører funksjonen med mock: `npx supabase secrets set GENERATE_TRIP_MOCK=1`. Når det er avklart, setter du kostnadsgrensen hos Anthropic, så `npx supabase secrets set ANTHROPIC_API_KEY=<nøkkelen>` og `npx supabase secrets unset GENERATE_TRIP_MOCK` (Story 2.4 steg 3–4). Nøkkelen settes aldri i Vercel.
 4. **Site URL og redirect-URL:** Under Authentication → URL Configuration settes Site URL til Vercel-adressen (`https://<prosjekt>.vercel.app`), og `https://<prosjekt>.vercel.app/**` legges til under Redirect URLs ved siden av `http://localhost:5173/**` (Story 2.1 steg 2). Uten dette sender lenken i e-posten til feil adresse.
-5. **Registrering av:** Under Authentication → Sign In / Providers slås «Allow new users to sign up» av. Appen lager heller ingen nye brukere ved innlogging (`shouldCreateUser: false`), så en ukjent adresse får meldingen «Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.».
-6. **Anonym innlogging på:** «Allow anonymous sign-ins» skal fortsatt være på, fordi deltakerne blir med anonymt med turkode. Sjekk etter deploy at en deltaker fortsatt kan bli med (se under). Stopper registrering av også anonym innlogging, slås registrering på igjen. `shouldCreateUser: false` beholdes, og hullet noteres i `implementation-artifacts/deferred-work.md` til CAPTCHA er på.
-7. **Inviter arrangører:** Authentication → Users → «Invite user» med e-postadressen. Bare de som er invitert, kan logge inn som arrangør.
+5. **Registrering på (fra 14. desember 2026):** Under Authentication → Sign In / Providers står «Allow new users to sign up» på, og appen lager en konto ved første innlogging (`shouldCreateUser: true`). Gruppen valgte dette for at sensor og andre skal kunne lage en tur i live uten invitasjon, siden kostnaden alt har et tak (se Grense per bruker). Story 7.4 hadde registreringen av, slik at bare inviterte arrangører kom inn. Skal det tilbake, slås innstillingen av. Da får en ukjent adresse meldingen «Registrering av nye arrangører er stengt nå. Spør gruppen som drifter appen.», og arrangører inviteres som i steg 7.
+6. **Anonym innlogging på:** «Allow anonymous sign-ins» skal være på, fordi deltakerne blir med anonymt med turkode. Sjekk etter deploy at en deltaker fortsatt kan bli med (se under).
+7. **Inviter arrangører (bare når registreringen er av):** Authentication → Users → «Invite user» med e-postadressen. Med åpen registrering trengs ingen invitasjon.
 
 **Vercel** (prosjektet eies av Stians konto):
 
@@ -178,8 +178,8 @@ Frontenden legges ut på Vercel som statisk Vite-build i live-modus. Modus avgj�
 
 1. `npm run build && npm run check:dist` lokalt. `check:dist` (`scripts/check-dist.mjs`) feiler med fil og treff hvis `dist/` inneholder en hel `sb_secret_`-nøkkel, en Anthropic-nøkkel (`sk-ant-…`), en JWT med rollen `service_role`, teksten `service_role`, `SUPABASE_SECRET_KEY` eller `ANTHROPIC_API_KEY`, og da stopper Vercel-deployen.
 2. `npm run test:live` mot `tripbuilder-ai`. Resultatet og koblingen til tilgangskravene står i [docs/maalinger/tilgangstest-live-2026-12-03.md](docs/maalinger/tilgangstest-live-2026-12-03.md).
-3. Første innlogging: en invitert arrangør åpner lenken i invitasjonseposten, havner på Vercel-adressen og er logget inn.
-4. På Vercel-adressen: en invitert arrangør logger inn og kommer tilbake til adressen, en ikke-invitert adresse får invitasjonsmeldingen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
+3. Første innlogging: en ny adresse ber om lenke på `/logg-inn`, åpner lenken i e-posten, havner på Vercel-adressen og er logget inn med en ny konto.
+4. På Vercel-adressen: en arrangør logger inn og kommer tilbake til adressen, en deltaker blir med anonymt fra mobil, og en preview-deploy viser demo.
 5. Flyten i live gjøres for hånd på to mobiler etter [docs/testprotokoller/live-telefon.md](docs/testprotokoller/live-telefon.md), som er live-utgaven av testprotokollen i [SENSOR.md](SENSOR.md).
 
 ## CAPTCHA (Turnstile) på innlogging i live
@@ -203,7 +203,7 @@ Anonym innlogging er åpen for alle som har den publiserte nøkkelen, og et skri
 **Sjekk etter oppsett:**
 
 1. Et skript som kaller `signInAnonymously()` uten token, avvises av Supabase (`captcha_failed`).
-2. På Vercel-adressen fra mobil: en deltaker blir med etter at Turnstile er løst, og en invitert arrangør får lenke.
+2. På Vercel-adressen fra mobil: en deltaker blir med etter at Turnstile er løst, og en arrangør får lenke.
 
 **Resultat av `updateUser`-testen** (anonym bruker kaller `updateUser({ email })`, risiko fra Story 7.4):
 

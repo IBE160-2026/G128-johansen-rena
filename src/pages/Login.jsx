@@ -54,7 +54,7 @@ export default function Login() {
           </>
         ) : (
           <>
-            <p className="muted">Bare inviterte arrangører kan logge inn. Vi sender deg en lenke på e-post, du trenger ikke passord.</p>
+            <p className="muted">Vi sender deg en lenke på e-post, du trenger ikke passord. Første gang lager vi en konto for deg.</p>
             {error && <div className="notice danger" role="alert">{error}</div>}
             <form onSubmit={handleSubmit} className="form-stack" noValidate>
               <label htmlFor="login-email">E-postadresse</label>

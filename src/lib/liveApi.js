@@ -19,11 +19,11 @@ export async function removeTripMemberWith(client, memberId) {
 }
 
 /**
- * Sender en magisk lenke (Story 2.1). Lager aldri nye brukere: bare inviterte arrangører får lenke (Story 7.4).
+ * Sender en magisk lenke (Story 2.1). En ny adresse får en konto ved første innlogging (åpen registrering fra 14. desember, se README). Robotsjekken og grensen på 10 utkast per konto holder kostnaden nede.
  * `redirectTo` er adressen lenken sender brukeren tilbake til. `captchaToken` (Turnstile) sendes med når det finnes.
  */
 export async function sendMagicLinkWith(client, email, redirectTo, captchaToken = null) {
-  const options = { shouldCreateUser: false, emailRedirectTo: redirectTo, ...(captchaToken ? { captchaToken } : {}) }
+  const options = { shouldCreateUser: true, emailRedirectTo: redirectTo, ...(captchaToken ? { captchaToken } : {}) }
   const { error } = await client.auth.signInWithOtp({ email: String(email).trim(), options })
   if (error) throw error
 }

@@ -5,7 +5,7 @@ Protokoll for gruppen. Den prøver kjerneflyten i live-modus på Vercel-adressen
 ## Forutsetninger
 
 - Vercel-adressen kjører i **live-modus**. Det står ikke DEMOMODUS øverst. Bygget må ha `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` og `VITE_TURNSTILE_SITE_KEY` for Production.
-- **Telefon A** er arrangøren, en invitert konto. **Telefon B** er deltakeren, gjerne i et privat vindu. Bruk helst én iPhone og én Android. Gruppen har ingen Android-telefon: bruk iPhone som den ene og PC (Chrome, privat vindu) som den andre, og noter hvilke enheter som ble brukt. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
+- **Telefon A** er arrangøren, logget inn med e-post. **Telefon B** er deltakeren, gjerne i et privat vindu. Bruk helst én iPhone og én Android. Gruppen har ingen Android-telefon: bruk iPhone som den ene og PC (Chrome, privat vindu) som den andre, og noter hvilke enheter som ble brukt. Avgrensningen står under «Kjente begrensninger» i [SENSOR.md](../../SENSOR.md).
 - Claude-nøkkelen er satt, og mock er av. Ett utkast koster omtrent 0,05–0,35 dollar, og hver konto kan lage 10.
 - Del ikke adressen utenfor gruppen under testen.
 
@@ -15,7 +15,7 @@ Protokoll for gruppen. Den prøver kjerneflyten i live-modus på Vercel-adressen
 |---|---|---|---|
 | 1 | A | Åpne Vercel-adressen og trykk **Lag en tur**. Skriv e-postadressen din, løs robotsjekken og trykk **Send lenke**. | «Vi har sendt deg en innloggingslenke. Sjekk e-posten din.» |
 | 2 | A | Åpne lenken i e-posten **på samme telefon**. | Du havner på Vercel-adressen, logget inn, på **Mine turer**. |
-| 3 | A | Prøv å logge inn med en adresse som ikke er invitert. | «Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.» |
+| 3 | A | Logg ut, og logg inn med en adresse som ikke har brukt appen før. Åpne lenken. Logg så inn igjen med adressen fra steg 1. | Den nye adressen får lenke og en ny konto med tom **Mine turer** (åpen registrering fra 14. desember 2026). |
 | 4 | A | Trykk **Ny tur** og fyll inn en ekte destinasjon (ikke Budapest), datoer, deltakere, lag og poster, og en beskrivelse. Trykk **Lag utkast**. | Fremdriften vises, og utkastet kommer innen 60 s. Postene ligger i destinasjonen. |
 | 5 | A | I **Utkast**: endre navnet på turen, og endre tittel og poeng på en post. | Statusen viser «Lagrer …» og så «Lagret». Ingen felt viser «Ikke lagret». |
 | 6 | A | Last siden på nytt. | Endringene står. |

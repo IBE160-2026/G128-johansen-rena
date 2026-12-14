@@ -139,12 +139,12 @@ describe('RLS for turer med to arrangører', { skip }, () => {
     assert.deepEqual(data.map((m) => m.user_id), [a.id])
   })
 
-  test('ukjent e-post får ingen lenke, ingen bruker lages, og meldingen er invitasjonsmeldingen (Story 7.4)', async (t) => {
+  test('ukjent e-post uten å lage bruker får ingen lenke, ingen bruker lages, og meldingen er om stengt registrering', async (t) => {
     const email = `rls-ukjent-${run}@example.com`
     const res = await client().auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
     if (isCaptchaError(res.error)) { t.skip(`CAPTCHA (Turnstile) er slått på i Supabase, så signInWithOtp uten token avvises før e-posten sjekkes (${res.error.message})`); return }
     assert.ok(res.error, 'Supabase skal avvise en ukjent adresse når appen ikke lager brukere')
-    assert.equal(authErrorMessage(res.error), 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.', `fikk ${res.error.code}: ${res.error.message}`)
+    assert.equal(authErrorMessage(res.error), 'Registrering av nye arrangører er stengt nå. Spør gruppen som drifter appen.', `fikk ${res.error.code}: ${res.error.message}`)
     const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 })
     assert.ifError(error)
     assert.equal(data.users.some((u) => u.email === email), false)

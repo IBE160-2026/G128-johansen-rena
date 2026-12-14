@@ -46,9 +46,9 @@ export function authErrorMessage(error) {
   if (code === 'email_provider_disabled') {
     return 'Innlogging med e-post er ikke slått på ennå. Kontakt den som drifter appen.'
   }
-  // Bare inviterte arrangører kan logge inn (Story 7.4). Supabase svarer otp_disabled («Signups not allowed for otp») for en ukjent adresse.
+  // Er registrering slått av i Supabase igjen (Story 7.4), svarer Supabase otp_disabled eller signup_disabled for en ukjent adresse.
   if (code === 'otp_disabled' || code === 'signup_disabled' || message.includes('signups not allowed')) {
-    return 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.'
+    return 'Registrering av nye arrangører er stengt nå. Spør gruppen som drifter appen.'
   }
   // supabase-js gjør både nettbrudd (status 0) og svar med 5xx fra Supabase til AuthRetryableFetchError. Har serveren
   // svart med en feil (for eksempel når e-posten ikke kunne sendes fordi SMTP er satt opp feil), er nettet i orden.

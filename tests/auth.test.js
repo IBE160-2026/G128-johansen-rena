@@ -67,8 +67,8 @@ test('organizerTrips gir bare arrangørturer, nyeste først', () => {
   assert.deepEqual(organizerTrips(null), [])
 })
 
-test('ukjent e-post når registrering er av, gir invitasjonsmeldingen (Story 7.4)', () => {
-  const invite = 'Denne e-postadressen har ikke fått invitasjon. Spør gruppen som drifter appen.'
+test('ukjent e-post når registrering er slått av i Supabase, gir meldingen om stengt registrering', () => {
+  const invite = 'Registrering av nye arrangører er stengt nå. Spør gruppen som drifter appen.'
   assert.equal(authErrorMessage({ status: 422, code: 'otp_disabled', message: 'Signups not allowed for otp' }), invite)
   assert.equal(authErrorMessage({ code: 'signup_disabled', message: 'Signups not allowed for this instance' }), invite)
   assert.equal(authErrorMessage({ message: 'Signups not allowed for otp' }), invite)
